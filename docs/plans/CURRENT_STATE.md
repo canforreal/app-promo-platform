@@ -18,6 +18,13 @@ Documentation Review & Implementation Gate: Complete at final unresolved counts
 Foundation: COMPLETE AND LIVE-CERTIFIED. Task 3 — Deterministic Resources, Exact-Six Fixtures &
 Final Profile: COMPLETE AND LIVE-CERTIFIED. Tasks 4–6: NOT STARTED.
 
+Task 4 mandatory preflight documentation blockers are resolved by documentation-only remediation:
+profile zero-match failure ownership, inspect complete-replacement/rollback semantics, the exact
+inspect-artifact `.gitignore` rule, and validate/update/inspect output framing are now canonical.
+Task 4 implementation remains NOT STARTED. Next, re-run
+`PHASE_5_TASK_4_GOLDEN_ORACLE_VALIDATION_COMMANDS_SAFE_WRITEBACK.md` from its mandatory preflight;
+Task 5 remains NOT STARTED.
+
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
 Dockerfile/runtime, exact host launcher and cleanup boundaries, development-only validation route,

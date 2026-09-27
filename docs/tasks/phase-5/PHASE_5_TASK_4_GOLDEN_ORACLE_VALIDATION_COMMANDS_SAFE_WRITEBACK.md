@@ -22,17 +22,21 @@ Required implementation baseline ancestor:
 feat: complete phase 5 task 3 live-certified validation catalog
 ```
 
-The Task 4 task document itself MAY be committed after `07ba645`.
-Therefore DO NOT require `HEAD == 07ba645`; that would create a self-referential
-baseline guard once this task document is committed.
+`07ba645` remains the immutable Task 3 implementation baseline ancestor. Do NOT
+require `HEAD == 07ba645` and do not pin implementation to a later docs-only
+commit hash.
 
-Mandatory baseline checks:
+### Step A — clean working tree
 
 ```text
 git status --short
 ```
 
-must be empty.
+MUST be empty when Task 4 implementation is about to begin. Otherwise STOP,
+report the exact blocker, and do not implement Task 4. The remediation and
+guard-fix documents must therefore be committed first.
+
+### Step B — baseline ancestry
 
 Then verify:
 
@@ -42,30 +46,71 @@ git merge-base --is-ancestor 07ba645 HEAD
 
 must exit `0`.
 
+### Step C — exact post-baseline path audit
+
 Then inspect:
 
 ```text
-git diff --name-status 07ba645..HEAD
+git diff --name-only 07ba645..HEAD
 ```
 
-Before Task 4 implementation begins, every commit/diff after `07ba645` MUST be
-limited to this Task 4 planning document (and, only if necessary, a docs-only
-correction of this same task document):
+Every returned path MUST be a member of this exact reviewed documentation
+allowlist:
 
 ```text
+docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md
+docs/index.md
+docs/plans/CURRENT_STATE.md
+docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md
 docs/tasks/phase-5/PHASE_5_TASK_4_GOLDEN_ORACLE_VALIDATION_COMMANDS_SAFE_WRITEBACK.md
+docs/tasks/phase-5/PHASE_5_TASK_4_PREFLIGHT_DOCUMENTATION_BLOCKERS_FIX.md
+docs/tasks/phase-5/PHASE_5_TASK_4_PREFLIGHT_BASELINE_AUTHORIZATION_FIX.md
 ```
 
-No application source, test implementation, resource, profile, package,
-lockfile, canonical architecture/status document, or unrelated task file may
-have changed after `07ba645` before this implementation starts.
+Do not generalize this to `docs/**`, all phase task documents, or all Markdown.
+Report every unexpected path and STOP before implementation.
+
+### Step D — explicit forbidden path classes
+
+As defense in depth, the post-`07ba645` diff MUST contain no path under:
+
+```text
+apps/**
+packages/**
+scripts/**
+test/**
+.github/**
+```
+
+and no change to:
+
+```text
+package.json
+pnpm-lock.yaml
+pnpm-workspace.yaml
+turbo.json
+tsconfig.base.json
+.gitignore
+```
+
+Any such path requires STOP even if it resembles documentation.
+
+### Step E — canonical status check
+
+Verify Task 2 and Task 3 are `COMPLETE AND LIVE-CERTIFIED`, Task 4 and Task 5
+are `NOT STARTED`, and the four Task 4 preflight documentation blockers are
+recorded as resolved.
 
 Record the actual current `HEAD` in the preflight report, but do not pin the task
 to that self-containing commit hash.
 
-If the working tree is not clean, `07ba645` is not an ancestor of `HEAD`, the
-post-`07ba645` diff contains anything other than the allowed Task 4 planning
-document, or Task 3 is not recorded as `COMPLETE AND LIVE-CERTIFIED`:
+Post-baseline changes are authorized only for the exact reviewed Task 4
+documentation-remediation set above. No source, test, resource, profile,
+package, lockfile, `.gitignore`, or CI mutation is authorized. This permits
+canonical documentation repair without moving or redefining the immutable Task
+3 implementation baseline.
+
+If any step fails:
 
 ```text
 STOP
@@ -495,6 +540,11 @@ The static alpha sentinel checks remain active.
 
 Use the exact ACTIVE failure code/stage matrix.
 
+Profile selection is split exactly: malformed/invalid/ambiguous registry or
+bootstrap metadata is `profile_manifest_failure / profile_bootstrap`; a valid
+registry with zero exact runtime matches is
+`unsupported_environment / profile_bootstrap`.
+
 At minimum preserve already-frozen distinctions such as:
 
 ```text
@@ -725,9 +775,12 @@ Do not emit extra logs/stacks as artifact files.
 
 ---
 
-# 21. Inspect Diagnostic JSON
+# 21. Inspect Diagnostic JSON V1
 
-Use the exact CURRENT ACTIVE diagnostic JSON version/schema.
+Use `ImageValidationInspectDiagnosticV1` with `schemaVersion: 1` and the exact
+ACTIVE schema. `diffSha256` is nullable: match requires zero mismatches, null,
+and no diff PNG; pixel mismatch requires at least one mismatch, a lowercase
+raw-diff-PNG SHA-256, and a diff PNG.
 
 The currently frozen behavior includes:
 
@@ -814,7 +867,20 @@ Write only to:
 
 according to ACTIVE V1.
 
-Implement the exact artifact replacement/cleanliness behavior.
+Implement complete replacement of the active profile artifact directory. Before
+mutation, accept only an absent destination or a safe real directory containing
+only canonical regular artifact filenames for the exact tuple matrix. Reject
+unsafe/reparse paths as `filesystem_path_failure / host_writeback` and safe but
+unexpected entries as `filesystem_write_failure / host_writeback`.
+
+Stage the complete verified set under
+`.artifacts/image-output-validation/.inspect-stage-<runId>` and reserve
+`.inspect-backup-<runId>`; both must be absent and safely owned. For an absent
+destination, rename stage to the active profile. For an existing destination,
+rename destination to backup, stage to destination, then remove backup. This
+must remove a stale mismatch diff when the new tuple matches. Failures restore
+the exact old destination according to ACTIVE V1; writeback remains primary and
+rollback failure is secondary. Success leaves neither transaction directory.
 
 Do not mutate:
 
@@ -830,9 +896,15 @@ from inspect.
 
 Task 4 owns the required `.gitignore` behavior for inspect artifacts.
 
-Add only the exact ACTIVE ignored path/pattern.
+Add exactly this repository-root line:
+
+```gitignore
+.artifacts/image-output-validation/
+```
 
 Do NOT ignore canonical goldens.
+
+Do NOT replace the exact Task 4 line with a broader `.artifacts/` rule.
 
 Do NOT broadly ignore:
 
@@ -1067,15 +1139,31 @@ do not invent names
 
 ---
 
-# 34. Update/inspect stdout/stderr
+# 34. Validate/update/inspect stdout/stderr
 
-Follow the exact ACTIVE machine/human output contract.
+Use the exact ACTIVE success schemas:
 
-Do not mix human diagnostic text into machine-readable stdout if a command mode
-requires canonical JSON.
+```text
+ImageValidationValidateSuccessOutputV1
+ImageValidationUpdateSuccessOutputV1
+ImageValidationInspectSummaryOutputV1
+```
 
-Do not print secrets, absolute sensitive paths, raw resource data, or full
-environment dumps.
+Success JSON is recursively key-sorted compact UTF-8 without BOM and with
+exactly one LF. Validate success reports the active profile, `match`, and eight
+tuples. Update emits its eight-entry created/replaced/unchanged/removed and
+manifest-changed summary only after host transaction success. Inspect match
+reports 8 tuples, zero mismatches, and 24 artifacts. Trusted inspect mismatch
+with successful artifact writeback emits the summary on stdout, the primary
+`pixel_golden_mismatch / pixel_compare` JSON line on stderr, and exits nonzero;
+its artifact count is `3 * tupleCount + mismatchCount`.
+
+Every ordinary failure has empty stdout, one canonical primary failure JSON
+line on stderr followed by deterministic same-shaped secondary lines, and a
+nonzero exit. A mismatch plus writeback failure has empty stdout and preserves
+the mismatch primary with host-writeback secondary. No ANSI, progress text,
+extra blank line, absolute path, stack, binary/base64, secret, or environment
+dump is allowed.
 
 ---
 
@@ -1182,6 +1270,15 @@ Inspect Result V3 strict schema
 unexpected artifact rejected
 artifact root exact
 goldens unchanged
+absent artifact destination installs successfully
+existing canonical destination is completely replaced
+old mismatch diff disappears when the new result matches
+old match gains a diff when the new result mismatches
+unexpected file, subdirectory, symlink/reparse, stage collision, or backup collision refuses before mutation
+failure before swap preserves old state
+failure after old-to-backup restores old state
+failure after new install but before backup cleanup attempts rollback
+success leaves no stage/backup transaction directory
 ```
 
 ---

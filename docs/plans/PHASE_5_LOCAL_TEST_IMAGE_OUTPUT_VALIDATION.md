@@ -8,7 +8,9 @@ LIVE-CERTIFIED; TASK 4 NOT STARTED
 Phase 4 Browser Live Preview is COMPLETE AND CLOSED. The independent Phase 5 documentation review
 passed at `Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate. Task 2 is
 COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Desktop authority. Task 3
-is COMPLETE AND LIVE-CERTIFIED from the same authority; Task 4 is NOT STARTED.
+is COMPLETE AND LIVE-CERTIFIED from the same authority; Task 4 is NOT STARTED. Its four
+mandatory-preflight documentation blockers are resolved; implementation must be re-run from that
+preflight. Task 5 is NOT STARTED.
 
 Canonical contract:
 [`LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`](../architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md).
@@ -173,9 +175,9 @@ The simplification does not change:
 - the existing public Canvas adapter/controller chain;
 - late async tracking, finalizer acknowledgements, and resource quiescence before page close;
 - safe writer, update rollback, final-leaf/reparse/volume security, active-profile golden root;
-- Diagnostic JSON V2, three base artifacts per tuple plus a mismatch-only bridge diff, Inspect
+- Diagnostic JSON V1, three base artifacts per tuple plus a mismatch-only bridge diff, Inspect
   Result V3, all-mismatch ordering, and mismatch/write-back precedence;
-- Update Transfer Result V1, Diagnostic JSON V2, and Inspect Result V3 exact active schemas,
+- Update Transfer Result V1, Diagnostic JSON V1, and Inspect Result V3 exact active schemas,
   canonical `result.json`/`result.sha256` bytes, payload exact-set verification, and safe paths;
 - Private Browser Bridge V1 exact global, comparison-discriminated request/response unions, base64
   byte ownership, literal Scene Graph `"1.1"` receipt, closed error code/stage types,
@@ -250,12 +252,23 @@ and zero external requests. Cleanup left zero owned containers, run-unique image
 ### Task 4 — Golden Oracle, Validation Commands & Safe Host Write-Back
 
 Owns final validate/update/inspect orchestration and input selection; Golden Manifest V1; committed
-golden validation; Update Transfer Result V1; Inspect Result V3/Diagnostic JSON V2; conditional
+golden validation; Update Transfer Result V1; Inspect Result V3/Diagnostic JSON V1; conditional
 three/four-file artifact cardinality; exact update payload-to-repository mapping; exchange
 validation; safe atomic writer; update transaction/rollback; `.gitignore` acceptance; golden-root
 policy; and initial goldens via ordinary update. It supplies expected PNG bytes to the bridge,
 consumes its comparison/diff result without a Node-side pixel oracle, and owns exact inspect paths
 and raw-PNG SHA semantics. It is the sole runtime repository writer.
+
+Task 4 acceptance additionally freezes these implementation-significant rules. A malformed,
+invalid, or ambiguous profile registry is `profile_manifest_failure / profile_bootstrap`; a valid
+registry with zero exact runtime matches is `unsupported_environment / profile_bootstrap`. Inspect
+performs a same-filesystem complete replacement of the active artifact profile using the
+run-owned `.inspect-stage-<runId>` and `.inspect-backup-<runId>` siblings, with verified old
+contents, exact swap/rollback behavior, and stale-diff removal on mismatch-to-match. Task 4 adds the
+exact repository-root ignore line `.artifacts/image-output-validation/` and does not ignore
+canonical goldens. Validate/update/inspect use the canonical compact-JSON-plus-LF success and
+failure framing defined by the architecture. Diagnostic JSON V1 has `diffSha256=null` on match;
+inspect artifacts total `3 * tupleCount + mismatchCount`.
 
 ### Task 5 — CI, Security, Determinism & Lifecycle Hardening
 

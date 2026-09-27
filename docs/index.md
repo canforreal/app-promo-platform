@@ -658,6 +658,8 @@ profile, Task 4 sole safe writer and initial goldens, and Task 5 CI/security har
 
 The independent review passed at `0/0/0/0`. Phase 5 implementation is in progress; Task 2 is
 `COMPLETE AND LIVE-CERTIFIED`; Task 3 is `COMPLETE AND LIVE-CERTIFIED`; and Task 4 is `NOT STARTED`.
+Task 4's four mandatory-preflight documentation blockers are resolved in ACTIVE V1; its
+implementation must be re-run from mandatory preflight. Task 5 is `NOT STARTED`.
 
 ---
 

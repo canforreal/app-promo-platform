@@ -6,7 +6,8 @@ AVAILABLE — self-contained canonical Phase 5 normative V1 contract. The indepe
 exact final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Phase 5 implementation is in
 progress: Task 2 is COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker
 Desktop authority; Task 3 is COMPLETE AND LIVE-CERTIFIED from the same authority; and Task 4 is NOT
-STARTED.
+STARTED. Task 4's four mandatory-preflight documentation blockers are resolved in this ACTIVE V1;
+implementation must restart from its mandatory preflight. Task 5 is NOT STARTED.
 
 ## 1. Purpose and boundary
 
@@ -707,8 +708,8 @@ interface ImageValidationUpdateTransferResultV1 {
   readonly files: readonly ImageValidationTransferFileV1[];
 }
 
-interface ImageValidationInspectDiagnosticV2 {
-  readonly schemaVersion: 2;
+interface ImageValidationInspectDiagnosticV1 {
+  readonly schemaVersion: 1;
   readonly profileId: string;
   readonly profileFingerprintSha256: string;
   readonly fixtureId: string;
@@ -827,6 +828,90 @@ An untrusted transfer is `filesystem_write_failure` at `host_writeback` and carr
 mismatch. Trusted match plus write-back failure selects that filesystem failure. Trusted mismatch
 keeps first canonical `pixel_golden_mismatch` primary; write-back failure is secondary.
 
+Inspect write-back is a complete replacement of
+`.artifacts/image-output-validation/<activeProfileId>/`, not a per-file merge. Before mutation, the
+host proves the artifact-root ancestry and final leaf are safe. The destination profile directory
+may be absent or an existing real directory. An existing directory may contain only regular files
+whose names are one of the exact required tuple filenames with `.actual.png`, `.expected.png`,
+`.diff.png`, or `.json`; subdirectories, symlinks/reparse points, unknown tuples, alternate
+extensions, editor files, and other entries are rejected before deletion. Unsafe paths map to
+`filesystem_path_failure / host_writeback`; a safe but unowned entry maps to
+`filesystem_write_failure / host_writeback`.
+
+Only after the complete exchange is verified, the host constructs and verifies the complete new
+artifact set in the same-filesystem transaction directory
+`.artifacts/image-output-validation/.inspect-stage-<runId>`. Its sibling backup is
+`.inspect-backup-<runId>`. Both names are launcher-derived, must not pre-exist, and must pass the
+normal final-leaf checks. If the destination is absent, commit is the single rename of stage to the
+active profile ID. If it exists, commit is exactly: rename destination to backup; rename stage to
+destination; remove backup only after installation. Consequently, a prior mismatch-only diff is
+removed when the new result matches.
+
+A failure before the old destination rename leaves it unchanged and removes only the owned stage.
+A failure after old-to-backup but before installation restores backup and removes the owned stage.
+If backup removal fails after installation, rollback renames the new destination back to owned
+stage, restores backup, then removes stage. The primary remains
+`filesystem_write_failure / host_writeback`; rollback/cleanup failure is a sanitized secondary.
+Inspect never recursively deletes an unsafe/unrecognized structure. Success proves the destination
+equals the verified new exact set and that neither transaction directory remains.
+
+The repository-root ignore rule owned by Task 4 is exactly:
+
+```gitignore
+.artifacts/image-output-validation/
+```
+
+It does not ignore `.artifacts/` generally or any path under
+`test/image-output-validation/goldens/`; canonical goldens remain tracked.
+
+Validate, update, and inspect use machine-readable stdout only and failure diagnostics only on
+stderr. JSON is recursively key-sorted compact UTF-8 without BOM and with exactly one final LF; no
+ANSI, progress text, absolute path, stack, binary/base64 payload, environment dump, or extra blank
+line is permitted. On an ordinary failure stdout is empty. Stderr contains the primary canonical
+`{code,message,stage}` JSON line followed by one same-shaped line per secondary failure in
+deterministic occurrence order; exit is nonzero.
+
+```ts
+interface ImageValidationValidateSuccessOutputV1 {
+  readonly schemaVersion: 1;
+  readonly command: "validate";
+  readonly profileId: string;
+  readonly outcome: "match";
+  readonly validatedTupleCount: number;
+}
+interface ImageValidationUpdateSuccessOutputV1 {
+  readonly schemaVersion: 1;
+  readonly command: "update";
+  readonly profileId: string;
+  readonly entryCount: number;
+  readonly createdCount: number;
+  readonly replacedCount: number;
+  readonly unchangedByteCount: number;
+  readonly removedObsoleteCount: number;
+  readonly manifestChanged: boolean;
+}
+interface ImageValidationInspectSummaryOutputV1 {
+  readonly schemaVersion: 1;
+  readonly command: "inspect";
+  readonly profileId: string;
+  readonly outcome: "match" | "pixel_mismatch";
+  readonly tupleCount: number;
+  readonly mismatchCount: number;
+  readonly artifactFileCount: number;
+}
+```
+
+Validate success has `outcome="match"`, `validatedTupleCount=8`, empty stderr, and exit zero.
+Update success is emitted only after host transaction success: `entryCount=8`, nonnegative counts,
+`createdCount + replacedCount + unchangedByteCount = entryCount`, and `manifestChanged` compares
+old/new canonical manifest bytes (true without a prior manifest). Inspect match has `tupleCount=8`,
+zero mismatches, 24 artifacts, empty stderr, and exit zero. A trusted pixel mismatch whose artifact
+write-back succeeds emits its summary on stdout, then the primary
+`pixel_golden_mismatch / pixel_compare` line on stderr, and exits nonzero. Its artifact count is
+`3 * tupleCount + mismatchCount`. If write-back also fails, stdout is empty and the pixel mismatch
+remains primary with `filesystem_write_failure / host_writeback` secondary. Every other inspect
+failure has empty stdout. Profile-probe retains its separate pre-existing stdout contract.
+
 ### 4.11 Profile-probe stdout-only attestation
 
 Profile-probe has no exchange mount, `result.json`, hash file, transfer stage, or repository write.
@@ -846,7 +931,7 @@ Section 4.1 is the sole command-context input matrix. Runtime outputs are:
 | `profile-probe` | canonical attestation stdout only |
 | `validate` | no exchange and no repository write |
 | `update` | complete Update Transfer V1 replacement |
-| `inspect` | Diagnostic JSON V2 + Inspect Result V3 artifacts |
+| `inspect` | Diagnostic JSON V1 + Inspect Result V3 artifacts |
 
 Every command independently builds and verifies one derived image, runs by exact image ID under the
 same isolation, and cleans only its owned container/tag/run root. Prepare and probe work before a
@@ -1624,16 +1709,18 @@ comparison is segment- and case-sensitive.
 Allowed writes use an unpredictable exclusive sibling temp, complete write plus close/fsync where
 supported, full parent/final-target revalidation, and same-directory atomic rename. Rename/replace
 failure has no copy/unlink fallback. Update alone may replace exact registry-owned golden files;
-inspect alone may write fixed-suffix artifacts. Task 4 must add and test the required
-`.gitignore` coverage before inspect writes are enabled.
+inspect alone may write fixed-suffix artifacts. Task 4 must add and test the exact repository-root
+`.gitignore` line `.artifacts/image-output-validation/` before inspect writes are enabled; canonical
+goldens are not ignored.
 
 Profile-probe has zero repository or exchange writes and therefore no Task 4 writer or `.gitignore`
 prerequisite. Its canonical attestation exists only on stdout and in Task 3's consuming process
 memory. No command before Task 4 writes `.artifacts/image-output-validation/`.
 
 All three commands—validate, update, and inspect—require exactly one committed matching runtime
-profile. There is no profileless inspect mode. Zero matches returns `unsupported_environment`
-before server/browser launch or artifact/golden output; inspect uses only
+profile. There is no profileless inspect mode. A valid registry with zero exact runtime matches
+returns `unsupported_environment / profile_bootstrap` before server/browser launch or
+artifact/golden output; inspect uses only
 `.artifacts/image-output-validation/<profileId>/`. No `unknown`, `profileless`, or `local` fallback
 directory exists.
 
@@ -2049,7 +2136,8 @@ No other active table maps an operation to a primary code or stage.
 | runtime root UID/GID identity | all/runtime | `unsupported_environment` | `runtime_identity` | `getuid()` and `getgid()` must exist and both equal `0` before `/tmp/home`. |
 | base operational ENV and runtime PATH verification | all/runtime | `unsupported_environment` | `prepared_runtime` | Exact `LANG`, `LC_ALL`, `PLAYWRIGHT_BROWSERS_PATH`, and nonempty NUL-free `PATH` before Next/browser work. |
 | runtime `/tmp/home` creation/containment/ownership | all/runtime | `filesystem_path_failure` | `prepared_runtime` | Must begin absent, become root:root mode-0700, and realpath exactly to `/tmp/home`. |
-| profile manifest exact-one-match | validate/update/inspect | `profile_manifest_failure` | `profile_bootstrap` | Covers syntax, schema, identity, uniqueness, or active-profile mismatch. |
+| profile registry syntax/schema/identity/uniqueness | validate/update/inspect | `profile_manifest_failure` | `profile_bootstrap` | Registry corruption, invalid derivation, duplicate/ambiguous identity, or bootstrap metadata contradiction. |
+| valid registry with zero exact runtime matches | validate/update/inspect | `unsupported_environment` | `profile_bootstrap` | The registry is valid; the observed runtime is unsupported. |
 | resource manifest and byte integrity | validate/update/inspect | `resource_integrity_failure` | `resource_bootstrap` | Covers absent/invalid manifest, path, size, SHA, provenance, and font inventory. |
 | fixture registry and exact-six integrity | validate/update/inspect | `resource_integrity_failure` | `fixture_bootstrap` | Covers registry/template/runtime/resource binding and canonical tuple set. |
 | profile-probe executable verification | profile-probe | `browser_installation_failure` | `profile_probe` | Sole owner of `executablePath()` throw, empty/invalid path, missing/non-regular/unreadable file, and raw executable SHA read failure. |
@@ -2095,6 +2183,7 @@ No other active table maps an operation to a primary code or stage.
 | update transfer schema/hash/exact payload | update | `filesystem_write_failure` | `host_writeback` | Untrusted transfer prevents destination mutation. |
 | inspect transfer schema/hash/exact payload | inspect | `filesystem_write_failure` | `host_writeback` | Untrusted transfer carries no trusted mismatch. |
 | destination containment and final-leaf proof | update/inspect | `filesystem_path_failure` | `host_writeback` | Must pass before any write. |
+| inspect existing destination exact ownership | inspect | `filesystem_write_failure` | `host_writeback` | A safe but unexpected file or directory is refused before mutation. |
 | atomic host writeback | update/inspect | `filesystem_write_failure` | `host_writeback` | Trusted mismatch remains primary; this becomes secondary for that case. |
 | first-golden/update rollback | update | `filesystem_write_failure` | `host_writeback` | Rollback failure is secondary when an earlier primary exists. |
 | resource-finalizer quiescence | all runtime commands | `cleanup_failure` | `resource_quiescence` | Sole failure only; otherwise secondary cleanup metadata. |
@@ -2176,7 +2265,7 @@ verified stdout attestation with `resourceManifestSha256` and `fixtureRegistrySh
 golden.
 
 Task 4 starts only after Tasks 2–3 and owns validate/update/inspect orchestration, Golden Manifest
-V1, Update Transfer Result V1, Diagnostic JSON V2, Inspect Result V3, exchange verification, safe
+V1, Update Transfer Result V1, Diagnostic JSON V1, Inspect Result V3, exchange verification, safe
 atomic host writer, update rollback/orphan policy, `.gitignore` acceptance, initial goldens through
 ordinary update, and inspect artifacts. It supplies exact committed PNG bytes to the bridge,
 consumes the bridge comparison/diff result without a Node-side pixel oracle, and owns the exact
