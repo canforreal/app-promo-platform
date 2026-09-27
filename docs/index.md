@@ -75,7 +75,7 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_4_PREVIEW_DOCUMENTATION_REVIEW.md` | AVAILABLE   | Phase 4 implementation gate evidence                  |
 | `/docs/plans/PHASE_4_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 4 closure                                       |
 | `/docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 documentation review and implementation       |
-| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Task 2 complete                 |
+| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Task 2 complete and live-certified; Task 3 not started |
 | `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 gate evidence; independent review passed 0/0/0/0 |
 | `/docs/architecture/TEMPLATE_STUDIO.md`    | REQUIRED BEFORE PHASE | Template Studio implementation                         |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
@@ -657,7 +657,8 @@ including Task 2 immutable image/private bridge foundation, Task 3 deterministic
 profile, Task 4 sole safe writer and initial goldens, and Task 5 CI/security hardening.
 
 The independent review passed at `0/0/0/0`. Phase 5 implementation is in progress; Task 2 is
-complete and Task 3 requires explicit review/start.
+`COMPLETE AND LIVE-CERTIFIED`, and Task 3 is `NOT STARTED` pending review of the Task 2 closure
+report and a separate explicit start.
 
 ---
 
@@ -665,7 +666,8 @@ complete and Task 3 requires explicit review/start.
 
 Defines the independent Phase 5 documentation review protocol and implementation-gate evidence for
 the repaired normative V1 contract. The source-of-truth review recorded final unresolved
-Blocker/High/Medium/Low counts of `0/0/0/0`, which opened Task 2 implementation.
+Blocker/High/Medium/Low counts of `0/0/0/0`, which opened Task 2 implementation; Task 2 subsequently
+completed its user-host live certification without starting Task 3.
 
 ---
 

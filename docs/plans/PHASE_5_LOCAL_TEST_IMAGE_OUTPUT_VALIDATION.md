@@ -2,11 +2,12 @@
 
 ## Status
 
-IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE
+IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE AND LIVE-CERTIFIED; TASK 3 NOT STARTED
 
 Phase 4 Browser Live Preview is COMPLETE AND CLOSED. The independent Phase 5 documentation review
 passed at `Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate. Task 2 is
-complete; Task 3 has not started and requires review of the Task 2 completion evidence first.
+COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Desktop authority; Task 3
+is NOT STARTED.
 
 Canonical contract:
 [`LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`](../architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md).
@@ -56,10 +57,12 @@ superseded and non-authoritative.
 - One authoritative Linux/x64 OCI raster profile is used from Linux CI and Windows Docker hosts.
 - Base is exactly `mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27`
   for `linux/amd64`; raster contract is `pw-1.63.0-noble-amd64-v1`.
-- The OCI index digest is distinct from the exact expected Linux/amd64 local image/config ID
+- The OCI index digest is distinct from the exact expected selected Linux/amd64 image/config `.Id`
   `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`;
-  exact platform pull plus `.Id`/`.Os`/`.Architecture` inspection is authoritative, while
-  `.RepoDigests` is diagnostic-only.
+  exact platform pull plus platform-aware immutable-reference inspection is authoritative. The
+  expected digest is compared to the returned `.Id` and is not required to be independently
+  addressable by `docker image inspect <digest>` under the containerd image store;
+  `.RepoDigests` remains diagnostic-only.
 - Exact direct root devDependency is `playwright@1.63.0`; Task 2 chooses no environment version.
 - The image-supplied Chromium is used; no browser install/download occurs.
 - Root `pnpm@11.19.0` is activated by Corepack and verified before frozen install.
@@ -145,11 +148,13 @@ only the verified CID and removes only the verified run-unique tag without force
 by image ID or prunes shared state.
 
 Before build, direct argv runs exactly
-`docker image pull --platform=linux/amd64 <immutable-index-reference>`, then inspects both the
-frozen expected image/config ID and the immutable reference with `--platform=linux/amd64`. Both
-must resolve to `.Id == sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
+`docker image pull --platform=linux/amd64 <immutable-index-reference>`, then runs exactly one
+authoritative `docker image inspect --platform=linux/amd64 <immutable-index-reference>`. The
+selected object must resolve to
+`.Id == sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
 `.Os == "linux"`, and `.Architecture == "amd64"`. `.RepoDigests` is diagnostic-only. Pull,
 platform-inspect support, absence, or identity mismatch is `unsupported_environment / base_image`.
+The expected config/image digest is not used as a standalone `docker image inspect <digest>` target.
 Runtime inherits exact root UID/GID `0:0`; Dockerfile `USER` changes and `docker run --user`/`-u`
 are forbidden. Entrypoint verifies UID/GID before creating root:root mode-0700 `/tmp/home`; identity
 mismatch is `unsupported_environment / runtime_identity`.
@@ -189,7 +194,11 @@ The simplification does not change:
 
 ### Task 2 — Immutable Validation Image & Browser Capture Foundation
 
-**Complete.**
+**Complete and live-certified.** The containerd image-store compatibility fix makes the single
+platform-aware immutable-reference inspect authoritative. On the user-host Windows PowerShell +
+Docker Desktop authority, `pnpm image:validate:prepare` passed, then
+`pnpm image:validate:profile-probe -- --json` passed and matched the frozen
+`pw-1.63.0-noble-amd64-v1` raster environment contract.
 
 Owns `source-files.json`, literal pinned bootstrap, Dockerfile, exact `playwright@1.63.0`
 dependency/lockfile change, sanitized directory context builder, Source Identity V1, Build Context
@@ -203,6 +212,12 @@ mandatory prepare smoke, prepare/probe, network-none/read-only launcher, inherit
 exact timed run-root/CID/tag cleanup, host-only Docker metadata verification, existing Canvas adapters,
 Task 4 resource + Task 5 controller foundation, same-realm decode, closed bridge error unions,
 late-result tracking, and quiescence foundation. It owns no final profile catalog or golden writer.
+
+Post-run verification found no owned validation container, no run-unique validation image tag, and
+no new host run root. Early-failure cleanup paths are covered by the recorded 8 focused test files
+and 42 passing tests. One stale run root from a pre-fix failed invocation was inspected, confirmed
+as historical sanitized-context residue, and manually removed after the cleanup fix was applied and
+successful runs were re-certified.
 
 ### Task 3 — Deterministic Resources, Fixtures & Environment Profile
 
@@ -237,8 +252,8 @@ Independently audit source, tests, fixtures/resources/goldens/manifests, declara
 security, filesystem behavior, public boundaries, and docs. Close only at zero findings. Do not
 begin Template Studio automatically.
 
-Task 2 is COMPLETE. Tasks 3–6 are NOT STARTED. Review the Task 2 completion evidence before
-authorizing Task 3.
+Task 2 is COMPLETE AND LIVE-CERTIFIED. Tasks 3–6 are NOT STARTED. Task 3 may be prepared only after
+the Task 2 closure report is reviewed and a separate explicit start is requested.
 
 ## 7. Planned commands
 
@@ -301,8 +316,9 @@ contracts, regressions, and Task 6 counts `Blocker 0 / High 0 / Medium 0 / Low 0
 ## 11. Current implementation gate
 
 ```text
-OPEN — TASK 2 COMPLETE; TASK 3 REQUIRES EXPLICIT REVIEW/START
+TASK 2 — COMPLETE AND LIVE-CERTIFIED
+TASK 3 — NOT STARTED
 ```
 
-Next: review the Task 2 completion evidence, then prepare and explicitly authorize Task 3. Do not
-begin Task 3 automatically.
+Next: review the Task 2 live-certification closure report. Do not begin Task 3 without a separate
+explicit start request.

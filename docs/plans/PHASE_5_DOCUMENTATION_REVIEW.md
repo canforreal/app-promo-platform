@@ -2,10 +2,12 @@
 
 ## Status
 
-AVAILABLE — FRESH REVIEW REQUIRED AFTER PRE-IMPLEMENTATION FINAL CONTRACT FIX
+COMPLETE — INDEPENDENT REVIEW PASSED; TASK 2 COMPLETE AND LIVE-CERTIFIED
 
-No review has yet certified the self-contained normative V1 contract. The implementation gate is
-CLOSED. Prior reviews/remediations are not authority or success proof.
+The independent source-of-truth review certified the self-contained normative V1 contract with
+final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Task 2 subsequently passed prepare
+and profile-probe in the user-host Windows PowerShell + Docker Desktop environment and is COMPLETE
+AND LIVE-CERTIFIED. Task 3 is NOT STARTED.
 
 ## 1. Purpose
 
@@ -38,11 +40,11 @@ Task/remediation completion reports are not authority.
 
 ## 3. Independence and mutation rule
 
-Review from source of truth from the beginning. Do not assume any previous finding is closed.
-During review, do not change production source, tests, fixtures, resources/goldens, scripts,
-Dockerfile, manifests, `.gitignore`, package manifests, lockfile, CI, database, or migrations. Do
-not begin Task 2. Only already-canonical non-semantic documentation/link corrections may be made;
-a new decision requires a dedicated remediation task and keeps the gate closed.
+The completed review started from source of truth and did not assume any previous finding was
+closed. It did not change production source, tests, fixtures, resources/goldens, scripts, Dockerfile,
+manifests, `.gitignore`, package manifests, lockfile, CI, database, or migrations, and it did not
+begin Task 2. Only already-canonical non-semantic documentation/link corrections were permitted; a
+new decision required a dedicated remediation task and would have kept the gate closed.
 
 ## 4. Active review matrix
 
@@ -80,9 +82,12 @@ The review must explicitly verify every item below.
 
 - Bootstrap fixes Playwright `1.63.0`, tag `v1.63.0-noble`, the official immutable digest,
   `linux/amd64`, locale/timezone/DPR, and `pw-1.63.0-noble-amd64-v1` with no Task 2 choice.
-- Base-image preflight distinguishes the immutable OCI index digest from the frozen Linux/amd64
-  image/config ID, performs the exact platform pull and two inspections, and proves exact
-  `.Id`/`.Os`/`.Architecture`; `.RepoDigests` is explicitly diagnostic-only.
+- Base-image preflight distinguishes the immutable OCI index digest from the frozen expected
+  Linux/amd64 image/config `.Id`, performs the exact platform pull and one platform-aware
+  immutable-reference inspection, and proves exact `.Id`/`.Os`/`.Architecture`. The expected
+  config/image digest is not required to be independently addressable by
+  `docker image inspect <digest>` under the containerd image store; `.RepoDigests` is explicitly
+  diagnostic-only.
 - `pnpm@11.19.0` Corepack activation/verification and frozen install are exact.
 - Workspace build order and validation-flagged Next build are feasible from a clean checkout.
 - Exact direct root dependency is `playwright@1.63.0` without range or browser download.
@@ -255,14 +260,16 @@ Medium:  N
 Low:     N
 ```
 
-Only exact `0/0/0/0` may set Task 1 Complete and open Task 2. Any nonzero count leaves:
+Only exact `0/0/0/0` could set Task 1 Complete and open Task 2. The completed review recorded that
+exact result. Any nonzero count would have left:
 
 ```text
 Implementation Gate: CLOSED
 ```
 
-A passing review authorizes only the next documented Task 2 execution; it does not automatically
-implement Task 2, begin Template Studio, or begin Production Render Infrastructure.
+The passing review authorized only the documented Task 2 execution; it did not automatically
+implement Task 2, begin Template Studio, or begin Production Render Infrastructure. Task 2 later
+completed its user-host live certification. Task 3 remains NOT STARTED.
 
 ## 7. Evidence required
 

@@ -24,5 +24,9 @@ try {
           message: "Image validation foundation failed safely.",
         };
   process.stderr.write(`${JSON.stringify(failure)}\n`);
+  if (Array.isArray(error?.secondaryFailures)) {
+    for (const secondary of error.secondaryFailures)
+      process.stderr.write(`${JSON.stringify(secondary)}\n`);
+  }
   process.exitCode = 1;
 }

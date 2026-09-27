@@ -15,7 +15,7 @@ Phase 5 — Local/Test Image Output Validation: IMPLEMENTATION IN PROGRESS.
 Task 0 — Scope Recovery, Canonical Contract & Documentation Freeze: Complete. Task 1 — Independent
 Documentation Review & Implementation Gate: Complete at final unresolved counts
 `Blocker 0 / High 0 / Medium 0 / Low 0`. Task 2 — Immutable Validation Image & Browser Capture
-Foundation: Complete. Tasks 3–6: NOT STARTED.
+Foundation: COMPLETE AND LIVE-CERTIFIED. Tasks 3–6: NOT STARTED.
 
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
@@ -24,15 +24,24 @@ and private comparison-aware Browser Bridge V1. It reuses the existing public Ca
 browser resource session, and Task 5 controller; it adds no public package export, final profile,
 canonical resource set, exact-six fixture registry, golden writer, or production export path.
 
-Focused Task 2 tests and repository format/lint/typecheck/test/build, Scene Renderer visual,
-secret, dependency, public-boundary, and diff checks pass. Docker/buildx is unavailable on this
-host, so the immutable image build, mandatory prepare smoke, and live profile-probe were not
-executed; deterministic launcher/context/Dockerfile tests cover the unavailable-host acceptance
-path without claiming live Docker evidence.
+The Task 2 base-image preflight compatibility fix removes the invalid standalone inspection of the
+selected Linux/amd64 config/image digest. The user-host Windows PowerShell + Docker Desktop authority
+successfully ran `pnpm image:validate:prepare` and `pnpm image:validate:profile-probe -- --json`.
+The observed profile matched the frozen `pw-1.63.0-noble-amd64-v1` raster contract, including
+Playwright `1.63.0`, Chromium `153.0.8010.12`, the pinned immutable image digest, Linux/x64,
+`en-US`, UTC, and device scale factor `1`.
 
-Next recommended task: review the Task 2 completion evidence, then prepare and explicitly authorize
-Task 3 — Deterministic Resources, Fixtures & Environment Profile. Do not begin Task 3
-automatically.
+The Task 2 early-failure host run-root cleanup defect is fixed. Focused coverage now proves Docker-
+unavailable, base-image, build, launch, success-cleanup, sibling/base-protection, and primary/
+secondary precedence paths; the recorded focused result is 8 files and 42 passing tests. After the
+successful user-host live runs, no owned validation container, run-unique validation image tag, or
+new host run root remained. One stale run root from a pre-fix failed invocation was inspected,
+confirmed as historical sanitized-context residue, and manually removed after the cleanup fix was
+applied and successful runs were re-certified. Repository format, lint, typecheck, test, build,
+Scene Renderer visual, secret, dependency-audit, and diff gates were recorded passing.
+
+Next recommended task: review the Task 2 live-certification closure report. Task 3 remains NOT
+STARTED and may be prepared only after that review and a separate explicit start request.
 
 ## Phase 4 Planning
 

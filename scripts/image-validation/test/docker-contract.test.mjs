@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 import {
+  assertImageInspectionV1,
   baseInspectArgsV1,
   buildArgsV1,
   containerInspectArgsV1,
@@ -14,6 +15,10 @@ import {
   runArgsV1,
 } from "../docker.mjs";
 import { discoverRepositoryRootV1 } from "../filesystem.mjs";
+import { verifyBaseImageV1 } from "../host.mjs";
+
+const expectedBaseId =
+  "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7";
 
 const manifest = {
   command: "prepare",
@@ -33,7 +38,8 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
     expect(baseInspectArgsV1()).toEqual([
       "image",
       "inspect",
-      expect.stringMatching(/^sha256:/u),
+      "--platform=linux/amd64",
+      expect.stringContaining("@sha256:"),
     ]);
     const build = buildArgsV1({
       contextRoot: "C:/safe/context",
@@ -71,6 +77,126 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
     expect(containerKillArgsV1("cid")).toEqual(["container", "kill", "cid"]);
     expect(containerRemoveArgsV1("cid")).toEqual(["container", "rm", "cid"]);
     expect(imageTagRemoveArgsV1("tag")).toEqual(["image", "rm", "tag"]);
+  });
+
+  it("uses the selected immutable-reference object as the sole base-image proof", () => {
+    const expectedId = `sha256:${"b".repeat(64)}`;
+    expect(
+      assertImageInspectionV1(
+        [
+          {
+            Id: expectedId,
+            Os: "linux",
+            Architecture: "amd64",
+            RepoDigests: ["diagnostic-only@example"],
+          },
+        ],
+        expectedId,
+      ),
+    ).toMatchObject({ Id: expectedId, Os: "linux", Architecture: "amd64" });
+    expect(() =>
+      assertImageInspectionV1(
+        [
+          {
+            Id: `sha256:${"c".repeat(64)}`,
+            Os: "linux",
+            Architecture: "amd64",
+          },
+        ],
+        expectedId,
+      ),
+    ).toThrow(/identity/u);
+    expect(() =>
+      assertImageInspectionV1(
+        [{ Id: expectedId, Os: "windows", Architecture: "amd64" }],
+        expectedId,
+      ),
+    ).toThrow(/identity/u);
+    expect(() =>
+      assertImageInspectionV1(
+        [{ Id: expectedId, Os: "linux", Architecture: "arm64" }],
+        expectedId,
+      ),
+    ).toThrow(/identity/u);
+  });
+
+  it("maps launcher and base-image preflight failures to their exact stages", async () => {
+    const successCalls = [];
+    const success = async (_executable, args) => {
+      successCalls.push(args);
+      if (args[0] === "version") return { stdout: Buffer.alloc(0) };
+      if (args[1] === "pull") return { stdout: Buffer.alloc(0) };
+      return {
+        stdout: Buffer.from(
+          JSON.stringify([
+            {
+              Id: expectedBaseId,
+              Os: "linux",
+              Architecture: "amd64",
+              RepoDigests: [],
+            },
+          ]),
+        ),
+      };
+    };
+    await expect(verifyBaseImageV1(success)).resolves.toBeUndefined();
+    expect(successCalls).toEqual([
+      ["version"],
+      pullArgsV1(),
+      baseInspectArgsV1(),
+    ]);
+    expect(successCalls.flat()).not.toContain(expectedBaseId);
+
+    await expect(
+      verifyBaseImageV1(async () => {
+        throw new Error("unavailable");
+      }),
+    ).rejects.toMatchObject({
+      code: "unsupported_environment",
+      stage: "oci_launcher",
+    });
+
+    await expect(
+      verifyBaseImageV1(async (_executable, args) => {
+        if (args[0] === "version") return { stdout: Buffer.alloc(0) };
+        throw new Error("base failure");
+      }),
+    ).rejects.toMatchObject({
+      code: "unsupported_environment",
+      stage: "base_image",
+    });
+
+    await expect(
+      verifyBaseImageV1(async (_executable, args) => {
+        if (args[0] === "version" || args[1] === "pull")
+          return { stdout: Buffer.alloc(0) };
+        throw new Error("inspect failure");
+      }),
+    ).rejects.toMatchObject({
+      code: "unsupported_environment",
+      stage: "base_image",
+    });
+
+    await expect(
+      verifyBaseImageV1(async (_executable, args) => {
+        if (args[0] === "version" || args[1] === "pull")
+          return { stdout: Buffer.alloc(0) };
+        return {
+          stdout: Buffer.from(
+            JSON.stringify([
+              {
+                Id: `sha256:${"0".repeat(64)}`,
+                Os: "linux",
+                Architecture: "amd64",
+              },
+            ]),
+          ),
+        };
+      }),
+    ).rejects.toMatchObject({
+      code: "unsupported_environment",
+      stage: "base_image",
+    });
   });
 
   it("has exactly one networked install RUN and network-none later RUNs", async () => {

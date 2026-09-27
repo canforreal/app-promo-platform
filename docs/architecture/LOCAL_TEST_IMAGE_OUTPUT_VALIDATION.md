@@ -2,12 +2,10 @@
 
 ## Status
 
-AVAILABLE — self-contained canonical Phase 5 normative V1 contract. The pre-implementation final
-contract fix is applied but has not been independently reviewed. Phase 5 implementation
-is NOT STARTED; the
-implementation gate is CLOSED until
-[`PHASE_5_DOCUMENTATION_REVIEW.md`](../plans/PHASE_5_DOCUMENTATION_REVIEW.md) records
-`Blocker: 0, High: 0, Medium: 0, Low: 0` in a fresh review of this consolidated contract.
+AVAILABLE — self-contained canonical Phase 5 normative V1 contract. The independent review recorded
+exact final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Phase 5 implementation is in
+progress: Task 2 is COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker
+Desktop authority, and Task 3 is NOT STARTED.
 
 ## 1. Purpose and boundary
 
@@ -203,11 +201,13 @@ interface ImageValidationEnvironmentBootstrapV1 {
 
 There are no optional or unknown fields. The exact immutable base reference is
 `mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27`,
-the expected local Linux/amd64 image/config identity is
+the expected selected Linux/amd64 image/config `.Id` is
 `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
 the target platform is `linux/amd64`, and callers have no override. The immutable OCI index digest
-and the platform-specific local image/config ID are distinct identities and are never treated as
-interchangeable. `environmentBootstrapSha256`
+and the platform-specific image/config ID are distinct identities and are never treated as
+interchangeable. Under a containerd image store the selected config/image digest is not required to
+be independently addressable by `docker image inspect <digest>`; it is the expected `.Id` returned
+by the platform-aware immutable-reference inspection. `environmentBootstrapSha256`
 is lowercase SHA-256 over compact UTF-8 JSON after exact
 schema validation and recursive Unicode-code-unit object-key sorting, with arrays preserved, no
 BOM, and no final LF. The bootstrap is independent of `profiles.json`. Normal commands require the
@@ -392,19 +392,20 @@ pull
 mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
 ```
 
-It then performs both exact direct-argv inspections:
+It then performs this single authoritative exact direct-argv inspection:
 
 ```text
-docker image inspect sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
 docker image inspect --platform=linux/amd64 mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
 ```
 
-Each command must return exactly one selected object whose `.Id` is
+The command must return exactly one selected object whose `.Id` is
 `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
 `.Os` is `"linux"`, and `.Architecture` is `"amd64"`. Missing platform-specific inspect support,
-pull/inspect failure, a missing expected object, or any field mismatch is
+pull/inspect failure, a missing selected object, or any field mismatch is
 `unsupported_environment` at `base_image`; there is no fallback to another version, tag, platform,
-or locally related Playwright object. `.RepoDigests` is diagnostic-only because Docker stores may
+or locally related Playwright object. The selected object `.Id` is compared as an expected value;
+the host never attempts a standalone `docker image inspect <expected-config-id>` correctness gate.
+`.RepoDigests` is diagnostic-only because Docker stores may
 expose the OCI index or platform-child representation differently; it is not a Phase 5 correctness
 authority and no exact `.RepoDigests` string is required.
 
@@ -2027,7 +2028,7 @@ No other active table maps an operation to a primary code or stage.
 | sanitized context final file/directory enumeration and manifest verification | all/context | `filesystem_write_failure` | `build_context` | `observedFiles` or `observedDirectories` differs from its exact set, or length/SHA/Linux mode normalization fails; no transport-byte identity exists. |
 | Docker executable or daemon | all/host | `unsupported_environment` | `oci_launcher` | Fails before base-image pull. |
 | exact immutable index/platform pull | all/base preflight | `unsupported_environment` | `base_image` | Pull failure; mutable tag or omitted platform has no fallback. |
-| expected Linux/amd64 image/config ID presence | all/base preflight | `unsupported_environment` | `base_image` | The exact expected ID must exist after pull. |
+| selected Linux/amd64 object presence | all/base preflight | `unsupported_environment` | `base_image` | Platform-aware immutable-reference inspect must return exactly one object; the expected config/image digest need not be independently addressable. |
 | expected object `.Id` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal the frozen Linux/amd64 image/config ID. |
 | expected object `.Os` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal `linux`. |
 | expected object `.Architecture` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal `amd64`. |
@@ -2191,4 +2192,5 @@ or runtime.
 
 Phase 5 closes only after the authoritative profile, Linux CI, all lower-layer regressions, command and
 filesystem security, cleanup/redaction, dependency/import/public-export boundaries, and a final
-audit pass. The current implementation gate remains CLOSED pending a fresh independent review.
+audit pass. The independent documentation gate passed at `0/0/0/0`; Task 2 is COMPLETE AND
+LIVE-CERTIFIED, Task 3 is NOT STARTED, and Phase 5 remains implementation in progress.

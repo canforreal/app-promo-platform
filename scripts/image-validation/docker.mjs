@@ -4,7 +4,6 @@ import path from "node:path";
 
 import {
   BASE_IMAGE_LABELS,
-  EXPECTED_LINUX_AMD64_IMAGE_ID,
   PHASE5_IMAGE_LABEL_PREFIX,
   PLAYWRIGHT_BASE_IMAGE_REFERENCE,
   TARGET_PLATFORM,
@@ -19,10 +18,13 @@ export function pullArgsV1() {
   ];
 }
 
-export function baseInspectArgsV1(reference = EXPECTED_LINUX_AMD64_IMAGE_ID) {
-  return reference === PLAYWRIGHT_BASE_IMAGE_REFERENCE
-    ? ["image", "inspect", `--platform=${TARGET_PLATFORM}`, reference]
-    : ["image", "inspect", reference];
+export function baseInspectArgsV1() {
+  return [
+    "image",
+    "inspect",
+    `--platform=${TARGET_PLATFORM}`,
+    PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+  ];
 }
 
 export function imageLabelsV1(manifest) {

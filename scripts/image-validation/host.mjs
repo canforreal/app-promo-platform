@@ -9,8 +9,8 @@ import {
   CONTAINER_STATE_POLL_TIMEOUT_MS,
   CONTAINER_STOP_TIMEOUT_SECONDS,
   EXPECTED_LINUX_AMD64_IMAGE_ID,
+  HOST_RUN_ROOT_CLEANUP_TIMEOUT_MS,
   PHASE5_IMAGE_LABEL_PREFIX,
-  PLAYWRIGHT_BASE_IMAGE_REFERENCE,
 } from "./constants.mjs";
 import { buildSanitizedContextV1 } from "./context.mjs";
 import {
@@ -35,6 +35,88 @@ import {
 
 function parseInspect(bytes) {
   return JSON.parse(bytes.toString("utf8"));
+}
+
+function hostRunRootCleanupFailureV1() {
+  return new ImageValidationFailureV1(
+    "cleanup_failure",
+    "host_run_root",
+    "The owned host run root could not be removed safely.",
+  );
+}
+
+function attachSecondaryFailureV1(primary, secondary) {
+  if (
+    primary === null ||
+    (typeof primary !== "object" && typeof primary !== "function")
+  )
+    return;
+  const existing = Array.isArray(primary.secondaryFailures)
+    ? primary.secondaryFailures
+    : [];
+  Object.defineProperty(primary, "secondaryFailures", {
+    configurable: true,
+    enumerable: false,
+    writable: false,
+    value: Object.freeze([
+      ...existing,
+      Object.freeze({
+        code: secondary.code,
+        stage: secondary.stage,
+        message: secondary.message,
+      }),
+    ]),
+  });
+}
+
+async function removeOwnedRunRootWithinDeadlineV1(
+  ownership,
+  removeOwnedRunRoot,
+) {
+  let timer;
+  try {
+    await Promise.race([
+      removeOwnedRunRoot(ownership),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(hostRunRootCleanupFailureV1()),
+          HOST_RUN_ROOT_CLEANUP_TIMEOUT_MS,
+        );
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+export async function runWithOwnedRunRootV1({
+  basePath,
+  runId,
+  operation,
+  createOwnedRunRoot = createOwnedRunRootV1,
+  removeOwnedRunRoot = removeOwnedRunRootV1,
+}) {
+  const ownership = await createOwnedRunRoot(basePath, runId);
+  let primaryFailure = null;
+  let result;
+  try {
+    result = await operation(ownership);
+  } catch (error) {
+    primaryFailure = error;
+  }
+  let cleanupFailure = null;
+  try {
+    await removeOwnedRunRootWithinDeadlineV1(ownership, removeOwnedRunRoot);
+  } catch {
+    cleanupFailure = hostRunRootCleanupFailureV1();
+  }
+  if (primaryFailure !== null) {
+    if (cleanupFailure !== null)
+      attachSecondaryFailureV1(primaryFailure, cleanupFailure);
+    throw primaryFailure;
+  }
+  if (cleanupFailure !== null) throw cleanupFailure;
+  return result;
 }
 
 function parseRuntimeFailureV1(error) {
@@ -73,19 +155,29 @@ async function inspectOrNull(reference, run, kind = "image") {
   }
 }
 
-async function verifyBaseImageV1(run) {
-  await run("docker", pullArgsV1());
-  assertImageInspectionV1(
-    parseInspect((await run("docker", baseInspectArgsV1())).stdout),
-    EXPECTED_LINUX_AMD64_IMAGE_ID,
-  );
-  assertImageInspectionV1(
-    parseInspect(
-      (await run("docker", baseInspectArgsV1(PLAYWRIGHT_BASE_IMAGE_REFERENCE)))
-        .stdout,
-    ),
-    EXPECTED_LINUX_AMD64_IMAGE_ID,
-  );
+export async function verifyBaseImageV1(run) {
+  try {
+    await run("docker", ["version"]);
+  } catch {
+    throw new ImageValidationFailureV1(
+      "unsupported_environment",
+      "oci_launcher",
+      "Docker CLI or daemon is unavailable.",
+    );
+  }
+  try {
+    await run("docker", pullArgsV1());
+    assertImageInspectionV1(
+      parseInspect((await run("docker", baseInspectArgsV1())).stdout),
+      EXPECTED_LINUX_AMD64_IMAGE_ID,
+    );
+  } catch {
+    throw new ImageValidationFailureV1(
+      "unsupported_environment",
+      "base_image",
+      "The frozen linux/amd64 Playwright base image could not be verified.",
+    );
+  }
 }
 
 function verifyContainerOwnershipV1(item, ownership) {
@@ -131,7 +223,7 @@ async function waitForContainerStateV1(containerId, run, requireAbsent) {
   throw new Error("Container state transition timed out.");
 }
 
-async function cleanupContainerV1(ownership, run) {
+export async function cleanupContainerV1(ownership, run) {
   if (ownership.containerId === null) return;
   const inspected = await inspectOrNull(
     ownership.containerId,
@@ -159,6 +251,20 @@ async function cleanupContainerV1(ownership, run) {
   await waitForContainerStateV1(ownership.containerId, run, true);
 }
 
+export async function cleanupImageTagV1(
+  { buildSucceeded, tag, derivedImageId },
+  run,
+) {
+  if (!buildSucceeded) return;
+  const tagged = assertImageInspectionV1(
+    await inspectOrNull(tag, run),
+    derivedImageId,
+  );
+  if (tagged.Id !== derivedImageId)
+    throw new Error("Run tag no longer resolves to the owned image.");
+  await run("docker", ["image", "rm", tag]);
+}
+
 export async function runImageValidationFoundationV1(command) {
   if (command !== "prepare" && command !== "profile-probe")
     throw new Error("Task 2 command is unsupported.");
@@ -173,125 +279,129 @@ export async function runImageValidationFoundationV1(command) {
     });
   };
   const runId = randomBytes(16).toString("hex");
-  const ownership = await createOwnedRunRootV1(
-    path.join(os.tmpdir(), "app-promo-image-validation"),
+  return runWithOwnedRunRootV1({
+    basePath: path.join(os.tmpdir(), "app-promo-image-validation"),
     runId,
-  );
-  const repoRoot = await discoverRepositoryRootV1(import.meta.url);
-  const tag = `app-promo-image-validation:${runId}`;
-  const containerOwnership = {
-    containerId: null,
-    runId,
-    derivedImageId: null,
-    expectedImageLabels: null,
-  };
-  let buildSucceeded = false;
-  let cidfile = null;
-  let primaryError = null;
-  try {
-    const context = await buildSanitizedContextV1({
-      repoRoot,
-      runRoot: ownership.runRoot,
-      command,
-    });
-    await verifyBaseImageV1(run);
-    if ((await inspectOrNull(tag, run)) !== null)
-      throw new Error("Run-unique image tag already exists.");
-    await run(
-      "docker",
-      buildArgsV1({
-        contextRoot: context.contextRoot,
-        runRoot: ownership.runRoot,
+    operation: async (ownership) => {
+      const repoRoot = await discoverRepositoryRootV1(import.meta.url);
+      const tag = `app-promo-image-validation:${runId}`;
+      const containerOwnership = {
+        containerId: null,
         runId,
-        manifest: context.manifest,
-      }),
-    );
-    buildSucceeded = true;
-    containerOwnership.derivedImageId = await readDerivedImageIdV1(
-      ownership.runRoot,
-    );
-    containerOwnership.expectedImageLabels = imageLabelsV1(context.manifest);
-    assertImageInspectionV1(
-      parseInspect(
-        (
-          await run("docker", [
-            "image",
-            "inspect",
-            containerOwnership.derivedImageId,
-          ])
-        ).stdout,
-      ),
-      containerOwnership.derivedImageId,
-      containerOwnership.expectedImageLabels,
-    );
-    cidfile = path.join(ownership.runRoot, "container.cid");
-    let result;
-    try {
-      result = await run(
-        "docker",
-        runArgsV1({
-          derivedImageId: containerOwnership.derivedImageId,
-          runId,
-          cidfile,
-        }),
-      );
-    } catch (error) {
-      throw parseRuntimeFailureV1(error);
-    }
-    containerOwnership.containerId = (await readFile(cidfile, "utf8")).trim();
-    if (!/^[a-f0-9]{64}$/u.test(containerOwnership.containerId))
-      throw new Error("Docker cidfile is invalid.");
-    const inspected = await inspectOrNull(
-      containerOwnership.containerId,
-      run,
-      "container",
-    );
-    if (inspected === null || inspected.length !== 1)
-      throw new Error("Owned container is unavailable.");
-    verifyContainerOwnershipV1(inspected[0], containerOwnership);
-    if (command === "profile-probe") {
-      parseEnvironmentAttestationLineV1(result.stdout, context.bootstrap);
-      process.stdout.write(result.stdout);
-    } else if (result.stdout.length !== 0)
-      throw new Error("Prepare runtime emitted unexpected stdout.");
-  } catch (error) {
-    primaryError = error;
-  }
-  let cleanupError = null;
-  if (containerOwnership.containerId === null && cidfile !== null) {
-    try {
-      const candidate = (await readFile(cidfile, "utf8")).trim();
-      if (/^[a-f0-9]{64}$/u.test(candidate))
-        containerOwnership.containerId = candidate;
-    } catch {
-      // A failed launch may not have created a cidfile.
-    }
-  }
-  try {
-    await cleanupContainerV1(containerOwnership, run);
-  } catch (error) {
-    cleanupError = error;
-  }
-  if (buildSucceeded) {
-    try {
-      const tagged = assertImageInspectionV1(
-        await inspectOrNull(tag, run),
-        containerOwnership.derivedImageId,
-      );
-      if (tagged.Id !== containerOwnership.derivedImageId)
-        throw new Error("Run tag no longer resolves to the owned image.");
-      await run("docker", ["image", "rm", tag]);
-    } catch (error) {
-      cleanupError ??= error;
-    }
-  }
-  try {
-    await removeOwnedRunRootV1(ownership);
-  } catch (error) {
-    cleanupError ??= error;
-  }
-  if (primaryError) throw primaryError;
-  if (cleanupError) throw cleanupError;
+        derivedImageId: null,
+        expectedImageLabels: null,
+      };
+      let buildSucceeded = false;
+      let cidfile = null;
+      let primaryError = null;
+      try {
+        const context = await buildSanitizedContextV1({
+          repoRoot,
+          runRoot: ownership.runRoot,
+          command,
+        });
+        await verifyBaseImageV1(run);
+        if ((await inspectOrNull(tag, run)) !== null)
+          throw new Error("Run-unique image tag already exists.");
+        await run(
+          "docker",
+          buildArgsV1({
+            contextRoot: context.contextRoot,
+            runRoot: ownership.runRoot,
+            runId,
+            manifest: context.manifest,
+          }),
+        );
+        buildSucceeded = true;
+        containerOwnership.derivedImageId = await readDerivedImageIdV1(
+          ownership.runRoot,
+        );
+        containerOwnership.expectedImageLabels = imageLabelsV1(
+          context.manifest,
+        );
+        assertImageInspectionV1(
+          parseInspect(
+            (
+              await run("docker", [
+                "image",
+                "inspect",
+                containerOwnership.derivedImageId,
+              ])
+            ).stdout,
+          ),
+          containerOwnership.derivedImageId,
+          containerOwnership.expectedImageLabels,
+        );
+        cidfile = path.join(ownership.runRoot, "container.cid");
+        let commandResult;
+        try {
+          commandResult = await run(
+            "docker",
+            runArgsV1({
+              derivedImageId: containerOwnership.derivedImageId,
+              runId,
+              cidfile,
+            }),
+          );
+        } catch (error) {
+          throw parseRuntimeFailureV1(error);
+        }
+        containerOwnership.containerId = (
+          await readFile(cidfile, "utf8")
+        ).trim();
+        if (!/^[a-f0-9]{64}$/u.test(containerOwnership.containerId))
+          throw new Error("Docker cidfile is invalid.");
+        const inspected = await inspectOrNull(
+          containerOwnership.containerId,
+          run,
+          "container",
+        );
+        if (inspected === null || inspected.length !== 1)
+          throw new Error("Owned container is unavailable.");
+        verifyContainerOwnershipV1(inspected[0], containerOwnership);
+        if (command === "profile-probe") {
+          parseEnvironmentAttestationLineV1(
+            commandResult.stdout,
+            context.bootstrap,
+          );
+          process.stdout.write(commandResult.stdout);
+        } else if (commandResult.stdout.length !== 0) {
+          throw new Error("Prepare runtime emitted unexpected stdout.");
+        }
+      } catch (error) {
+        primaryError = error;
+      }
+      let cleanupError = null;
+      if (containerOwnership.containerId === null && cidfile !== null) {
+        try {
+          const candidate = (await readFile(cidfile, "utf8")).trim();
+          if (/^[a-f0-9]{64}$/u.test(candidate))
+            containerOwnership.containerId = candidate;
+        } catch {
+          // A failed launch may not have created a cidfile.
+        }
+      }
+      try {
+        await cleanupContainerV1(containerOwnership, run);
+      } catch (error) {
+        cleanupError = error;
+      }
+      try {
+        await cleanupImageTagV1(
+          {
+            buildSucceeded,
+            tag,
+            derivedImageId: containerOwnership.derivedImageId,
+          },
+          run,
+        );
+      } catch (error) {
+        cleanupError ??= error;
+      }
+      if (primaryError) throw primaryError;
+      if (cleanupError) throw cleanupError;
+    },
+  });
 }
 
 export async function inspectTask2ContextV1(command, runRoot) {
