@@ -1,0 +1,53 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "phase5-transition",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Phase 5 transition", "locale": "en-US" },
+  "category": { "categoryId": "validation" },
+  "accessTier": "creator",
+  "canvas": { "width": 128, "height": 128 },
+  "themeTokens": {
+    "primary": "#3366FF",
+    "secondary": "#9933CC",
+    "accent": "#FF6600",
+    "background": "#FFFFFF",
+    "text": "#111111"
+  },
+  "transitions": [
+    {
+      "fromSceneId": "first",
+      "toSceneId": "second",
+      "type": "fade",
+      "durationMs": 500,
+      "easing": "linear"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "first",
+      "durationMs": 750,
+      "layers": [
+        {
+          "id": "first-shape",
+          "type": "shape",
+          "transform": { "x": 0, "y": 0, "width": 128, "height": 128 },
+          "shape": "rectangle",
+          "fill": { "kind": "static", "value": "#3366FF" }
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "durationMs": 750,
+      "layers": [
+        {
+          "id": "second-shape",
+          "type": "shape",
+          "transform": { "x": 0, "y": 0, "width": 128, "height": 128 },
+          "shape": "rectangle",
+          "fill": { "kind": "static", "value": "#FF6600" }
+        }
+      ]
+    }
+  ]
+}

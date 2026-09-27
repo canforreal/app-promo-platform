@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "phase5-text-font",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Phase 5 text-font", "locale": "en-US" },
+  "category": { "categoryId": "validation" },
+  "accessTier": "creator",
+  "canvas": { "width": 320, "height": 80 },
+  "themeTokens": {
+    "primary": "#3366FF",
+    "secondary": "#9933CC",
+    "accent": "#FF6600",
+    "background": "#FFFFFF",
+    "text": "#111111"
+  },
+  "inputs": [
+    {
+      "id": "validation-font",
+      "type": "font",
+      "label": "Validation font",
+      "required": true,
+      "defaultValue": "font-phase5"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependencyId": "font-phase5",
+      "type": "font",
+      "resourceId": "font-phase5-v1",
+      "version": "1.0.0"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1,
+      "layers": [
+        {
+          "id": "text",
+          "type": "text",
+          "transform": { "x": 0, "y": 0, "width": 320, "height": 80 },
+          "content": { "kind": "static", "value": "Phase5 AaZz 0123456789" },
+          "fontDependencyId": "font-phase5",
+          "fontInputId": "validation-font",
+          "fontSize": 24,
+          "fontWeight": 400,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "color": { "kind": "static", "value": "#111111" },
+          "overflow": "clip"
+        }
+      ]
+    }
+  ]
+}

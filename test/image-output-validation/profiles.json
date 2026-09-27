@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "activeProfileId": "linux-x64-726837e5b87a",
+  "profiles": [
+    {
+      "profileId": "linux-x64-726837e5b87a",
+      "profileFingerprintSha256": "726837e5b87a94acb94357ef82efd39932c9985732a95237b069862bdd6b2acf",
+      "identity": {
+        "platform": "linux",
+        "arch": "x64",
+        "osIdentity": "sha256:b38fdf08b70a6b7b9092dbb3bde51411a61cc10d234bc5f4d75d592e9def6bef",
+        "linuxContainerImage": {
+          "repository": "mcr.microsoft.com/playwright",
+          "tag": "v1.63.0-noble",
+          "digest": "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27"
+        },
+        "playwrightVersion": "1.63.0",
+        "chromiumExecutableSha256": "8c599d43aec53f2460a31ae2f4af6bd863f8258b34ff519564bc5d4726bfaa1e",
+        "chromiumVersion": "153.0.8010.12",
+        "nodeVersion": "v24.20.0",
+        "locale": "en-US",
+        "timezone": "UTC",
+        "deviceScaleFactor": 1,
+        "resourceManifestSha256": "e549cd631119e377308910021a80b6e023dcd83b3b5a2ca41c25435b8e64eede",
+        "fixtureRegistrySha256": "4383aee8065d95d26e85d2bbb4ad30cc9a89ea2d7259e23633a909d622ed4970",
+        "rasterContractId": "pw-1.63.0-noble-amd64-v1"
+      }
+    }
+  ]
+}

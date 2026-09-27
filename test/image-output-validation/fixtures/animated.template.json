@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "phase5-animated",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Phase 5 animated", "locale": "en-US" },
+  "category": { "categoryId": "validation" },
+  "accessTier": "creator",
+  "canvas": { "width": 128, "height": 128 },
+  "themeTokens": {
+    "primary": "#3366FF",
+    "secondary": "#9933CC",
+    "accent": "#FF6600",
+    "background": "#FFFFFF",
+    "text": "#111111"
+  },
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1000,
+      "layers": [
+        {
+          "id": "shape",
+          "type": "shape",
+          "transform": { "x": 8, "y": 48, "width": 24, "height": 24 },
+          "shape": "rectangle",
+          "fill": { "kind": "static", "value": "#3366FF" },
+          "animations": [
+            {
+              "property": "x",
+              "keyframes": [
+                { "timeMs": 0, "value": 8, "easing": "linear" },
+                { "timeMs": 1000, "value": 96, "easing": "linear" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

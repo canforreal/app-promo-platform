@@ -5,7 +5,8 @@
 AVAILABLE — self-contained canonical Phase 5 normative V1 contract. The independent review recorded
 exact final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Phase 5 implementation is in
 progress: Task 2 is COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker
-Desktop authority, and Task 3 is NOT STARTED.
+Desktop authority; Task 3 is COMPLETE AND LIVE-CERTIFIED from the same authority; and Task 4 is NOT
+STARTED.
 
 ## 1. Purpose and boundary
 
@@ -2193,4 +2194,5 @@ or runtime.
 Phase 5 closes only after the authoritative profile, Linux CI, all lower-layer regressions, command and
 filesystem security, cleanup/redaction, dependency/import/public-export boundaries, and a final
 audit pass. The independent documentation gate passed at `0/0/0/0`; Task 2 is COMPLETE AND
-LIVE-CERTIFIED, Task 3 is NOT STARTED, and Phase 5 remains implementation in progress.
+LIVE-CERTIFIED, Task 3 is COMPLETE AND LIVE-CERTIFIED, Task 4 is NOT STARTED, and
+Phase 5 remains implementation in progress.

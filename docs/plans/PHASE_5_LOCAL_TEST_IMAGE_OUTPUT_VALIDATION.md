@@ -2,12 +2,13 @@
 
 ## Status
 
-IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE AND LIVE-CERTIFIED; TASK 3 NOT STARTED
+IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE AND LIVE-CERTIFIED; TASK 3 COMPLETE AND
+LIVE-CERTIFIED; TASK 4 NOT STARTED
 
 Phase 4 Browser Live Preview is COMPLETE AND CLOSED. The independent Phase 5 documentation review
 passed at `Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate. Task 2 is
-COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Desktop authority; Task 3
-is NOT STARTED.
+COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Desktop authority. Task 3
+is COMPLETE AND LIVE-CERTIFIED from the same authority; Task 4 is NOT STARTED.
 
 Canonical contract:
 [`LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`](../architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md).
@@ -221,10 +222,30 @@ successful runs were re-certified.
 
 ### Task 3 — Deterministic Resources, Fixtures & Environment Profile
 
+**Complete and live-certified.**
+
 Owns resource manifest/resources/licenses; exact-six fixture registry/files; image/font/device
 preparation/mapping/finalizer proof; alpha and encode/decode oracle tests; and final profile. It
 verifies Task 2 probe stdout and combines attestation with resource/fixture hashes into
 `profiles.json`. It writes no golden.
+
+The Task 3 live browser/resource proof is an opt-in repository-test-runner path, not a sixth
+canonical command. It reuses the pinned Task 2 derived-image and cleanup contracts, supplies only the
+exact source-controlled validation inputs through a temporary sanitized context, and leaves normal
+`image:validate:test`, `prepare`, and `profile-probe` semantics unchanged. The user-host execution
+passed prepare, profile probe, and the pinned Docker/Chromium live smoke at 10/10 across all eight
+fixture/time tuples.
+
+The initial user-host run reached the real Browser Bridge and identified a fixture-only anchor
+error in `static-core`. Its partial and opaque rectangles now use explicit top-left anchors while
+the frozen sentinel coordinates, RGBA values, renderer, and Browser Bridge contract remain
+unchanged. Canonical regeneration produced fixture registry hash
+`4383aee8065d95d26e85d2bbb4ad30cc9a89ea2d7259e23633a909d622ed4970` and active profile
+`linux-x64-726837e5b87a`; resource manifest identity is unchanged. A subsequent live attempt exposed
+and closed the catalog-font exact-identity mapping gap without changing fixture, resource, profile,
+Engine, Renderer, or public resource-session semantics. The final live run passed exact sentinels,
+font readiness, image/device mapping, dimensions, deterministic repeats, six quiescent disposals,
+and zero external requests. Cleanup left zero owned containers, run-unique images, or host run roots.
 
 ### Task 4 — Golden Oracle, Validation Commands & Safe Host Write-Back
 
@@ -252,8 +273,8 @@ Independently audit source, tests, fixtures/resources/goldens/manifests, declara
 security, filesystem behavior, public boundaries, and docs. Close only at zero findings. Do not
 begin Template Studio automatically.
 
-Task 2 is COMPLETE AND LIVE-CERTIFIED. Tasks 3–6 are NOT STARTED. Task 3 may be prepared only after
-the Task 2 closure report is reviewed and a separate explicit start is requested.
+Task 2 and Task 3 are COMPLETE AND LIVE-CERTIFIED. Tasks 4–6 are NOT STARTED. Task 4 requires a
+separate explicit start request.
 
 ## 7. Planned commands
 
@@ -317,8 +338,9 @@ contracts, regressions, and Task 6 counts `Blocker 0 / High 0 / Medium 0 / Low 0
 
 ```text
 TASK 2 — COMPLETE AND LIVE-CERTIFIED
-TASK 3 — NOT STARTED
+TASK 3 — COMPLETE AND LIVE-CERTIFIED
+TASK 4 — NOT STARTED
 ```
 
-Next: review the Task 2 live-certification closure report. Do not begin Task 3 without a separate
-explicit start request.
+Next: Phase 5 Task 4 — Golden Oracle, Validation Commands & Safe Host Write-Back. Do not begin it
+without a separate explicit request.

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "phase5-group-responsive",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Phase 5 group-responsive", "locale": "en-US" },
+  "category": { "categoryId": "validation" },
+  "accessTier": "creator",
+  "canvas": { "width": 320, "height": 180 },
+  "themeTokens": {
+    "primary": "#3366FF",
+    "secondary": "#9933CC",
+    "accent": "#FF6600",
+    "background": "#FFFFFF",
+    "text": "#111111"
+  },
+  "aspectVariants": [
+    {
+      "id": "square",
+      "canvas": { "width": 256, "height": 256 },
+      "layerOverrides": {
+        "group": { "transform": { "width": 256, "height": 256 } }
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1,
+      "layers": [
+        {
+          "id": "child",
+          "type": "shape",
+          "transform": { "x": 10, "y": 10, "width": 40, "height": 40 },
+          "shape": "rectangle",
+          "fill": { "kind": "static", "value": "#3366FF" }
+        },
+        {
+          "id": "group",
+          "type": "group",
+          "transform": { "x": 0, "y": 0, "width": 320, "height": 180 },
+          "childLayerIds": ["child"]
+        }
+      ]
+    }
+  ]
+}

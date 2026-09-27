@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "fixtureId": "animated",
+      "fixtureClass": "animated",
+      "templatePath": "test/image-output-validation/fixtures/animated.template.json",
+      "runtimePath": "test/image-output-validation/fixtures/animated.runtime.json",
+      "templateSha256": "2bab29b402d70af2a956f27dd12c7eb0190af8ac730cc1d2b83c94a2a5359aed",
+      "runtimeSha256": "62d045d85fc60b087f92fee650c0c6d8d98e4b5d0ac0f5319fbb648500500a24",
+      "expectedWidth": 128,
+      "expectedHeight": 128,
+      "timesMs": [0, 500, 1000],
+      "resourceIds": []
+    },
+    {
+      "fixtureId": "group-responsive",
+      "fixtureClass": "group-responsive",
+      "templatePath": "test/image-output-validation/fixtures/group-responsive.template.json",
+      "runtimePath": "test/image-output-validation/fixtures/group-responsive.runtime.json",
+      "templateSha256": "ea14673349db3026750d7e5b1960ccdc281aff057cd138f4be9d8c61fdd73be8",
+      "runtimeSha256": "eac96f05ddbbb818db1d7196522add5f8310a01f07d791e976bb7e8b12dfb08b",
+      "expectedWidth": 256,
+      "expectedHeight": 256,
+      "timesMs": [0],
+      "resourceIds": []
+    },
+    {
+      "fixtureId": "media-device",
+      "fixtureClass": "media-device",
+      "templatePath": "test/image-output-validation/fixtures/media-device.template.json",
+      "runtimePath": "test/image-output-validation/fixtures/media-device.runtime.json",
+      "templateSha256": "c745be842a27a2d303acaa30309b84bdc84f169c7248dc23b51318655aa7fbee",
+      "runtimeSha256": "62d045d85fc60b087f92fee650c0c6d8d98e4b5d0ac0f5319fbb648500500a24",
+      "expectedWidth": 256,
+      "expectedHeight": 256,
+      "timesMs": [0],
+      "resourceIds": ["device-phase5-v1", "image-phase5-v1"]
+    },
+    {
+      "fixtureId": "static-core",
+      "fixtureClass": "static-core",
+      "templatePath": "test/image-output-validation/fixtures/static-core.template.json",
+      "runtimePath": "test/image-output-validation/fixtures/static-core.runtime.json",
+      "templateSha256": "55dfc7df4023b8c8d71dae488af112853581ca4a8a26d141823f261e54d9c0d7",
+      "runtimeSha256": "62d045d85fc60b087f92fee650c0c6d8d98e4b5d0ac0f5319fbb648500500a24",
+      "expectedWidth": 64,
+      "expectedHeight": 64,
+      "timesMs": [0],
+      "resourceIds": []
+    },
+    {
+      "fixtureId": "text-font",
+      "fixtureClass": "text-font",
+      "templatePath": "test/image-output-validation/fixtures/text-font.template.json",
+      "runtimePath": "test/image-output-validation/fixtures/text-font.runtime.json",
+      "templateSha256": "1d5e94b008bcf17689135c197ba286d2d18724aae6258e9f36b0dfdba03d519f",
+      "runtimeSha256": "7eedacc7414bd2a1afb2b9ef69c78125ed0a46a117498fb3e3e41fed9ef6021a",
+      "expectedWidth": 320,
+      "expectedHeight": 80,
+      "timesMs": [0],
+      "resourceIds": ["font-phase5-v1"]
+    },
+    {
+      "fixtureId": "transition",
+      "fixtureClass": "transition",
+      "templatePath": "test/image-output-validation/fixtures/transition.template.json",
+      "runtimePath": "test/image-output-validation/fixtures/transition.runtime.json",
+      "templateSha256": "9dab5b1e8130fb51a43223b8364ddc6db08342a7760d4401f063bf8fe5e9d1af",
+      "runtimeSha256": "62d045d85fc60b087f92fee650c0c6d8d98e4b5d0ac0f5319fbb648500500a24",
+      "expectedWidth": 128,
+      "expectedHeight": 128,
+      "timesMs": [500],
+      "resourceIds": []
+    }
+  ]
+}

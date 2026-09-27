@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "phase5-media-device",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Phase 5 media-device", "locale": "en-US" },
+  "category": { "categoryId": "validation" },
+  "accessTier": "creator",
+  "canvas": { "width": 256, "height": 256 },
+  "themeTokens": {
+    "primary": "#3366FF",
+    "secondary": "#9933CC",
+    "accent": "#FF6600",
+    "background": "#FFFFFF",
+    "text": "#111111"
+  },
+  "dependencies": [
+    {
+      "dependencyId": "device-phase5",
+      "type": "device",
+      "resourceId": "device-phase5-v1",
+      "version": "1.0.0"
+    },
+    {
+      "dependencyId": "image-phase5",
+      "type": "asset",
+      "mediaType": "image",
+      "resourceId": "image-phase5-v1",
+      "version": "1.0.0"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1,
+      "layers": [
+        {
+          "id": "image",
+          "type": "image",
+          "transform": { "x": 0, "y": 0, "width": 64, "height": 64 },
+          "source": { "kind": "asset", "dependencyId": "image-phase5" },
+          "fit": "fill"
+        },
+        {
+          "id": "device",
+          "type": "device",
+          "transform": { "x": 68, "y": 8, "width": 120, "height": 240 },
+          "deviceDependencyId": "device-phase5",
+          "screenSource": { "kind": "asset", "dependencyId": "image-phase5" },
+          "screenFit": "fill"
+        }
+      ]
+    }
+  ]
+}

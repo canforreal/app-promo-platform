@@ -15,7 +15,8 @@ Phase 5 — Local/Test Image Output Validation: IMPLEMENTATION IN PROGRESS.
 Task 0 — Scope Recovery, Canonical Contract & Documentation Freeze: Complete. Task 1 — Independent
 Documentation Review & Implementation Gate: Complete at final unresolved counts
 `Blocker 0 / High 0 / Medium 0 / Low 0`. Task 2 — Immutable Validation Image & Browser Capture
-Foundation: COMPLETE AND LIVE-CERTIFIED. Tasks 3–6: NOT STARTED.
+Foundation: COMPLETE AND LIVE-CERTIFIED. Task 3 — Deterministic Resources, Exact-Six Fixtures &
+Final Profile: COMPLETE AND LIVE-CERTIFIED. Tasks 4–6: NOT STARTED.
 
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
@@ -40,8 +41,47 @@ confirmed as historical sanitized-context residue, and manually removed after th
 applied and successful runs were re-certified. Repository format, lint, typecheck, test, build,
 Scene Renderer visual, secret, dependency-audit, and diff gates were recorded passing.
 
-Next recommended task: review the Task 2 live-certification closure report. Task 3 remains NOT
-STARTED and may be prepared only after that review and a separate explicit start request.
+Task 3 adds the three integrity-bound image/font/device resources and their licenses, the exact-six
+fixture registry with template/runtime pairs, deterministic catalog validation/generation tooling,
+and the single authoritative Linux profile derived from the verified Task 2 attestation plus the
+resource and fixture hashes. The Browser Bridge now prepares only resources required by the active
+fixture and performs the canonical exact font readiness check. Focused validation passes 10 files and
+61 tests; repository format, lint, typecheck, test, build, Scene Renderer visual, secret,
+dependency-audit, and diff gates pass. No golden, Golden Manifest, Task 4 command/writer, dependency,
+package-manifest, or lockfile change was introduced.
+
+The missing Task 3 live browser/resource smoke gate now exists as an opt-in, test-only Vitest path.
+It safely bakes the exact profile/resource/fixture input set into a temporary sanitized Docker build
+context, reuses the pinned Linux/amd64 image and private Browser Bridge, and checks all eight frozen
+fixture/time tuples, exact dimensions, font readiness, image/device mapping, static RGBA sentinels,
+same-environment repeated-capture determinism, and quiescent disposal. It adds no CLI command or npm
+script and does not change `prepare` or `profile-probe`. The normal focused suite remains Docker-free.
+The user-host Windows PowerShell + Docker Desktop authority subsequently passed prepare, profile
+probe, and the opt-in live test at 10/10, covering all eight fixture/time tuples.
+
+The first user-host live smoke exposed a fixture-only `static-core` anchor defect at the frozen
+alpha sentinels. The generator now emits explicit `anchorX: 0` / `anchorY: 0` for the partial and
+opaque rectangles, preserving the renderer, Browser Bridge checks, coordinates, and RGBA values.
+Canonical regeneration changed the fixture registry hash to
+`4383aee8065d95d26e85d2bbb4ad30cc9a89ea2d7259e23633a909d622ed4970` and the active profile to
+`linux-x64-726837e5b87a`; the resource manifest hash remains
+`e549cd631119e377308910021a80b6e023dcd83b3b5a2ca41c25435b8e64eede`. Static and repository gates
+pass. The corrected static fixture passed the final user-host live smoke.
+
+The next user-host live attempt passed `static-core` and exposed an exact-key font mapping gap at
+`text-font`: the private Browser Bridge registered the verified WOFF2 only under its
+`templateDependency` identity while the runtime resolves the selected font as `catalog`. The bridge
+now retains the dependency mapping and additionally registers matching runtime catalog identities,
+deduplicating identical `{source,fontId,version}` values deterministically while keeping distinct
+versions separate. A real resource-session regression test proves both identities prepare, an
+unrelated catalog font remains unavailable, and duplicate catalog selections create one mapping.
+All Task 3 resource, fixture, profile, and environment identities remain unchanged. The final live
+run proved exact sentinels, font readiness, image/device mapping, dimensions, animation endpoint,
+transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
+Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
+
+Next recommended task: Phase 5 Task 4 — Golden Oracle, Validation Commands & Safe Host Write-Back.
+Task 4 remains NOT STARTED and requires a separate explicit start request.
 
 ## Phase 4 Planning
 

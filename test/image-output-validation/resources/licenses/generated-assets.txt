@@ -1,0 +1,5 @@
+App Promo Platform Phase 5 deterministic validation assets
+
+The image and device-frame PNG files in this directory tree were generated
+specifically for this repository. They may be used, modified, and redistributed
+with the App Promo Platform source code for testing and validation purposes.

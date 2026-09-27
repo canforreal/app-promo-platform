@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "resources": [
+    {
+      "resourceId": "device-phase5-v1",
+      "kind": "device",
+      "relativePath": "images/device-phase5-v1.png",
+      "sha256": "4eaca6c9d11ed1cc3dac09b7479d3cfaf430ce77e397d4c5c7b0e9ecc743f799",
+      "byteLength": 406,
+      "mimeType": "image/png",
+      "provenance": "repository-generated deterministic RGBA frame",
+      "licenseId": "app-promo-generated-assets",
+      "licenseFile": "licenses/generated-assets.txt",
+      "width": 100,
+      "height": 200,
+      "screen": {
+        "xRatio": 0.1,
+        "yRatio": 0.1,
+        "widthRatio": 0.8,
+        "heightRatio": 0.8,
+        "cornerRadiusRatio": 0.05
+      }
+    },
+    {
+      "resourceId": "font-phase5-v1",
+      "kind": "font",
+      "relativePath": "fonts/app-promo-phase5-validation-v1.woff2",
+      "sha256": "e03013e0baa5690a803c188da2214d920c3245b25ad78421ecc8ae86cd842ae9",
+      "byteLength": 12680,
+      "mimeType": "font/woff2",
+      "provenance": "Google Fonts Roboto Mono v31 Latin subset",
+      "licenseId": "OFL-1.1",
+      "licenseFile": "licenses/ofl-1.1-roboto-mono.txt",
+      "font": {
+        "family": "AppPromoPhase5ValidationV1",
+        "style": "normal",
+        "weight": "400",
+        "stretch": "normal",
+        "requiredCodePoints": [
+          "U+0020",
+          "U+0030",
+          "U+0031",
+          "U+0032",
+          "U+0033",
+          "U+0034",
+          "U+0035",
+          "U+0036",
+          "U+0037",
+          "U+0038",
+          "U+0039",
+          "U+0041",
+          "U+0050",
+          "U+005A",
+          "U+0061",
+          "U+0065",
+          "U+0068",
+          "U+0073",
+          "U+007A"
+        ],
+        "requiredCodePointsSha256": "61d7e2065c1b7c9980430894b5be87150f27ff3acf6cd613ccb23536e0f7b40f",
+        "coverageProof": "reviewed-cmap:e03013e0baa5690a803c188da2214d920c3245b25ad78421ecc8ae86cd842ae9:61d7e2065c1b7c9980430894b5be87150f27ff3acf6cd613ccb23536e0f7b40f"
+      }
+    },
+    {
+      "resourceId": "image-phase5-v1",
+      "kind": "image",
+      "relativePath": "images/image-phase5-v1.png",
+      "sha256": "e414055b3e2acd97740f8514cf7f2b46ce9fb9444ae4dac421433ac5b3a7fc18",
+      "byteLength": 178,
+      "mimeType": "image/png",
+      "provenance": "repository-generated deterministic RGBA checkerboard",
+      "licenseId": "app-promo-generated-assets",
+      "licenseFile": "licenses/generated-assets.txt",
+      "width": 64,
+      "height": 64
+    }
+  ]
+}

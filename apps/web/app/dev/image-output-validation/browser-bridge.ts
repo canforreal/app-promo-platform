@@ -6,10 +6,14 @@ import {
   createDocumentBrowserResourceEnvironmentV1,
   createDocumentCanvasEnvironmentV1,
   type BrowserLivePreviewControllerV1,
+  type BrowserPreviewFontIdentityV1,
   type BrowserPreviewResourceSessionV1,
   type CreateBrowserLivePreviewControllerInputV1,
 } from "@app-promo/browser-live-preview";
-import { templateRuntimeContextV1Schema } from "@app-promo/template-engine";
+import {
+  resolvedFontRefV1Schema,
+  templateRuntimeContextV1Schema,
+} from "@app-promo/template-engine";
 import { parseTemplateV1, type TemplateV1 } from "@app-promo/template-schema";
 
 const FRAME_COMMIT_TIMEOUT_MS = 15_000;
@@ -641,6 +645,95 @@ function assertAlphaSentinelsV1(bytes: Uint8Array, width: number) {
   }
 }
 
+function fontIdentityKeyV1(identity: BrowserPreviewFontIdentityV1): string {
+  return identity.source === "templateDependency"
+    ? JSON.stringify([
+        identity.source,
+        identity.dependencyId,
+        identity.resourceId,
+        identity.version,
+      ])
+    : identity.source === "catalog"
+      ? JSON.stringify([identity.source, identity.fontId, identity.version])
+      : JSON.stringify([identity.source, identity.fontId, identity.assetId]);
+}
+
+function registerFontResourceMappingsV1(
+  session: Pick<BrowserPreviewResourceSessionV1, "setFontMapping">,
+  dependencies: readonly {
+    type: string;
+    dependencyId: string;
+    resourceId: string;
+    version: string;
+  }[],
+  fontSelections: Readonly<
+    Record<
+      string,
+      | { source: "catalog"; fontId: string; version: string }
+      | { source: "projectCustom"; fontId: string; assetId: string }
+    >
+  >,
+  entry: ResourceEntry,
+  bytes: Uint8Array,
+): number {
+  const source = {
+    kind: "local_font" as const,
+    blob: new Blob([Uint8Array.from(bytes).buffer], { type: entry.mimeType }),
+    format: "woff2" as const,
+    cssFamily: entry.font!.family,
+  };
+  const registered = new Set<string>();
+  let mappings = 0;
+  const register = (identity: BrowserPreviewFontIdentityV1) => {
+    const key = fontIdentityKeyV1(identity);
+    if (registered.has(key)) return;
+    const result = session.setFontMapping(identity, source);
+    if (!result.ok)
+      throw bridgeError(
+        "browser_resource_failure",
+        "browser_resource",
+        "Font mapping failed.",
+      );
+    registered.add(key);
+    mappings += 1;
+  };
+
+  for (const dependency of dependencies) {
+    if (
+      dependency.type !== "font" ||
+      dependency.resourceId !== entry.resourceId
+    )
+      continue;
+    register(
+      resolvedFontRefV1Schema.parse({
+        source: "templateDependency",
+        dependencyId: dependency.dependencyId,
+        resourceId: dependency.resourceId,
+        version: dependency.version,
+      }),
+    );
+  }
+  for (const inputId of Object.keys(fontSelections).sort((left, right) =>
+    left < right ? -1 : left > right ? 1 : 0,
+  )) {
+    const selection = fontSelections[inputId];
+    if (
+      selection === undefined ||
+      selection.source !== "catalog" ||
+      selection.fontId !== entry.resourceId
+    )
+      continue;
+    register(
+      resolvedFontRefV1Schema.parse({
+        source: "catalog",
+        fontId: selection.fontId,
+        version: selection.version,
+      }),
+    );
+  }
+  return mappings;
+}
+
 async function waitForReady(
   controller: BrowserLivePreviewControllerV1,
   timeMs: number,
@@ -838,7 +931,22 @@ export function installImageValidationBrowserBridgeV1(
     const session = createBrowserPreviewResourceSessionV1(resourceEnvironment);
     const finalizers = { expected: 0, acknowledged: 0 };
     try {
-      for (const entry of manifest) {
+      const selectedManifest = manifest.filter((entry) =>
+        supplied.has(entry.resourceId),
+      );
+      if (
+        selectedManifest.length !== supplied.size ||
+        [...supplied.keys()].some(
+          (resourceId) =>
+            !manifest.some((entry) => entry.resourceId === resourceId),
+        )
+      )
+        throw bridgeError(
+          "browser_resource_failure",
+          "browser_resource",
+          "Supplied resources are not declared by the manifest.",
+        );
+      for (const entry of selectedManifest) {
         const bytes = supplied.get(entry.resourceId);
         if (bytes === undefined || bytes.byteLength !== entry.byteLength)
           throw bridgeError(
@@ -850,30 +958,13 @@ export function installImageValidationBrowserBridgeV1(
           (dependency) => dependency.resourceId === entry.resourceId,
         );
         if (entry.kind === "font") {
-          let mappings = 0;
-          for (const dependency of dependencies.filter(
-            (value) => value.type === "font",
-          )) {
-            const identity = {
-              source: "templateDependency",
-              dependencyId: dependency.dependencyId,
-              resourceId: dependency.resourceId,
-              version: dependency.version,
-            } as unknown as Parameters<typeof session.setFontMapping>[0];
-            const result = session.setFontMapping(identity, {
-              kind: "local_font",
-              blob: new Blob([bytes.slice().buffer], { type: entry.mimeType }),
-              format: "woff2",
-              cssFamily: entry.font!.family,
-            });
-            if (!result.ok)
-              throw bridgeError(
-                "browser_resource_failure",
-                "browser_resource",
-                "Font mapping failed.",
-              );
-            mappings += 1;
-          }
+          const mappings = registerFontResourceMappingsV1(
+            session,
+            template.dependencies,
+            runtime.fontSelections,
+            entry,
+            bytes,
+          );
           if (mappings === 0)
             throw bridgeError(
               "browser_resource_failure",
@@ -1029,6 +1120,18 @@ export function installImageValidationBrowserBridgeV1(
       const snapshot = await waitForReady(controller, 0);
       if (snapshot.status !== "ready" || snapshot.totalDurationMs === null)
         mapControllerDiagnostic(snapshot);
+      if (
+        selectedManifest.some((entry) => entry.kind === "font") &&
+        !document.fonts.check(
+          'normal 400 16px "AppPromoPhase5ValidationV1"',
+          "Phase5 AaZz 0123456789",
+        )
+      )
+        throw bridgeError(
+          "browser_resource_failure",
+          "browser_resource",
+          "The deterministic validation font is unavailable.",
+        );
       return {
         version: 1,
         requestId: request.requestId,
@@ -1257,6 +1360,7 @@ export const imageValidationBridgeTestV1 = Object.freeze({
   validateRequest,
   compareRgbaV1,
   createQuiescenceTracker: () => new QuiescenceTracker(),
+  registerFontResourceMappingsV1,
 });
 
 declare global {

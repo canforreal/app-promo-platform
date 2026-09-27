@@ -1,0 +1,406 @@
+# Codex Task — Phase 5 Task 3 Live Certification Closure
+
+## Purpose
+
+Close Phase 5 Task 3 after successful user-host live certification.
+
+This is a documentation/status closure task.
+
+Do NOT change implementation semantics.
+Do NOT regenerate resources/fixtures/profile.
+Do NOT start Task 4 implementation.
+
+---
+
+# 1. Authoritative live certification evidence
+
+The user ran the required commands from normal Windows PowerShell with Docker Desktop.
+
+## Prepare
+
+```text
+pnpm image:validate:prepare
+PREPARE_EXIT=0
+```
+
+Result:
+
+```text
+PASS
+```
+
+## Profile probe
+
+```text
+pnpm image:validate:profile-probe -- --json
+PROBE_EXIT=0
+```
+
+Observed attestation:
+
+```json
+{
+  "arch": "x64",
+  "chromiumExecutableSha256": "8c599d43aec53f2460a31ae2f4af6bd863f8258b34ff519564bc5d4726bfaa1e",
+  "chromiumVersion": "153.0.8010.12",
+  "deviceScaleFactor": 1,
+  "environmentBootstrapSha256": "62103af4a9e2bc21ae38fd1d1b447ad5a69a7cbb3466da899bbb919fbbf7b3c4",
+  "linuxContainerImage": {
+    "digest": "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27",
+    "repository": "mcr.microsoft.com/playwright",
+    "tag": "v1.63.0-noble"
+  },
+  "locale": "en-US",
+  "nodeVersion": "v24.20.0",
+  "osIdentity": "sha256:b38fdf08b70a6b7b9092dbb3bde51411a61cc10d234bc5f4d75d592e9def6bef",
+  "platform": "linux",
+  "playwrightVersion": "1.63.0",
+  "rasterContractId": "pw-1.63.0-noble-amd64-v1",
+  "timezone": "UTC",
+  "version": 1
+}
+```
+
+This matches the frozen Task 2 environment.
+
+## Task 3 pinned Docker/Chromium live smoke
+
+Command:
+
+```text
+APP_PROMO_TASK3_LIVE_SMOKE=1
+node .\node_modules\vitest\vitest.mjs run .\scripts\image-validation\test\task3-live-smoke.test.mjs
+```
+
+Windows PowerShell result:
+
+```text
+Test Files  1 passed (1)
+Tests       10 passed (10)
+Duration    89.87s
+TASK3_LIVE_EXIT=0
+```
+
+The live test:
+
+```text
+Task 3 pinned Docker/Chromium live smoke
+✓ executes the exact eight-tuple Browser Bridge matrix
+```
+
+Therefore the exact live matrix passed:
+
+```text
+static-core@0
+text-font@0
+media-device@0
+group-responsive@0
+animated@0
+animated@500
+animated@1000
+transition@500
+```
+
+The live contract assertions also prove:
+
+```text
+static-core alpha sentinels exact
+text-font live FontFace/document.fonts readiness
+image resource preparation/render
+device resource preparation/render
+exact output dimensions
+animated endpoint at 1000 ms
+transition midpoint at 500 ms
+static-core repeated PNG/RGBA determinism
+media-device repeated PNG/RGBA determinism
+six quiescent fixture disposals
+zero external network requests
+```
+
+Do not invent additional claims beyond what the live test actually asserts.
+
+---
+
+# 2. Cleanup evidence
+
+Immediately after the successful live smoke, the user ran:
+
+```text
+docker ps -a --filter "name=app-promo-image-validation" ...
+docker image ls --filter "reference=app-promo-image-validation:*" ...
+Get-ChildItem "$env:TEMP\app-promo-image-validation" ...
+```
+
+All three returned empty output.
+
+Therefore:
+
+```text
+owned validation containers remaining = 0
+run-unique validation image tags remaining = 0
+host validation run roots remaining = 0
+```
+
+Cleanup certification passes.
+
+---
+
+# 3. Current frozen Task 3 identities
+
+Retain exactly:
+
+```text
+resourceManifestSha256 =
+e549cd631119e377308910021a80b6e023dcd83b3b5a2ca41c25435b8e64eede
+
+fixtureRegistrySha256 =
+4383aee8065d95d26e85d2bbb4ad30cc9a89ea2d7259e23633a909d622ed4970
+
+profileFingerprintSha256 =
+726837e5b87a94acb94357ef82efd39932c9985732a95237b069862bdd6b2acf
+
+activeProfileId =
+linux-x64-726837e5b87a
+
+environmentBootstrapSha256 =
+62103af4a9e2bc21ae38fd1d1b447ad5a69a7cbb3466da899bbb919fbbf7b3c4
+```
+
+Do not regenerate or alter these in this closure task.
+
+---
+
+# 4. Required status changes
+
+Update active status documentation so it is consistent everywhere.
+
+Canonical status after this task:
+
+```text
+Phase 5 — Implementation in progress
+Phase 5 Task 2 — COMPLETE AND LIVE-CERTIFIED
+Phase 5 Task 3 — COMPLETE AND LIVE-CERTIFIED
+Phase 5 Task 4 — NOT STARTED
+```
+
+The next implementation step is:
+
+```text
+Phase 5 Task 4 — Golden Oracle, Validation Commands & Safe Host Write-Back
+```
+
+But Task 4 must NOT be started by this task.
+
+---
+
+# 5. Files to inspect/update
+
+At minimum inspect and update status-only text as required in:
+
+```text
+docs/plans/CURRENT_STATE.md
+docs/index.md
+docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md
+docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md
+```
+
+Also inspect the active Task 3 task/status references under:
+
+```text
+docs/tasks/phase-5/
+```
+
+If repository conventions mark completed task documents, update only the minimum status metadata/text necessary.
+
+Do not rewrite historical remediation documents.
+
+Do not modify archived/non-normative history merely to make old text look current.
+
+---
+
+# 6. No semantic changes
+
+This task MUST NOT modify:
+
+```text
+apps/**
+packages/**
+scripts/image-validation/**
+test/image-output-validation/**
+package.json
+pnpm-lock.yaml
+```
+
+except only if a documentation index is generated by an existing repository-owned documentation mechanism and that mechanism is already canonical.
+
+Expected implementation/source diff for this closure:
+
+```text
+none
+```
+
+If any source/resource/profile file changes:
+
+```text
+STOP
+report unexpected mutation
+```
+
+---
+
+# 7. Preserve Task 3 fix history
+
+The final status should acknowledge that live certification was achieved only after closing two real integration defects:
+
+```text
+1. static-core fixture anchor/sentinel geometry
+2. catalog-font exact identity mapping
+```
+
+Do not re-open or redesign those fixes.
+
+Do not include excessive incident narrative in canonical architecture if repository style keeps such detail in task history.
+
+Status docs may summarize them compactly if appropriate.
+
+---
+
+# 8. Phase boundary
+
+Task 3 closure does NOT mean Phase 5 is complete.
+
+Keep:
+
+```text
+Phase 5 — Implementation in progress
+```
+
+Task 4 and later tasks remain pending.
+
+Do NOT:
+
+```text
+create goldens
+create Golden Manifest
+implement validate/update/inspect
+implement writer/rollback
+start Task 5
+start Phase 6
+start Template Studio
+start production export/render
+```
+
+---
+
+# 9. Validation gates
+
+Because this task is documentation/status-only, at minimum run:
+
+```text
+pnpm format:check
+git diff --check
+```
+
+Also run any repository documentation/index consistency checks already defined.
+
+If repository convention requires the full standard gate set for every task, run it and report results.
+
+Do not skip an existing mandatory repository gate.
+
+---
+
+# 10. Git/worktree audit
+
+Before completion report:
+
+```text
+git status --short
+git diff --check
+git diff --name-status
+```
+
+Confirm the source/resource/profile modifications in the working tree are the already-reviewed Task 3 implementation/fixes, not new closure-task mutations.
+
+Do not commit automatically unless explicitly instructed by the user.
+
+---
+
+# 11. Completion report
+
+Return exactly these sections.
+
+## Files Changed
+
+List only closure-task documentation/status changes.
+
+## Live Certification Evidence
+
+Report:
+
+```text
+prepare exit 0
+profile-probe exit 0
+live smoke 10/10 PASS
+TASK3_LIVE_EXIT=0
+```
+
+## Live Matrix
+
+List the exact eight tuples.
+
+## Resource / Browser Proof
+
+State only the assertions actually proven by the live test:
+
+```text
+font readiness
+image/device mapping
+sentinels
+dimensions
+deterministic repeats
+quiescent disposals
+zero external requests
+```
+
+## Cleanup
+
+State:
+
+```text
+containers = 0
+run-unique images = 0
+host run roots = 0
+```
+
+## Frozen Identity
+
+Report the five current hashes/profile IDs unchanged.
+
+## Documentation Status
+
+Use exactly:
+
+```text
+Phase 5 — Implementation in progress
+Phase 5 Task 2 — COMPLETE AND LIVE-CERTIFIED
+Phase 5 Task 3 — COMPLETE AND LIVE-CERTIFIED
+Phase 5 Task 4 — NOT STARTED
+```
+
+## Repository Gates
+
+Report the closure-task gates.
+
+## Scope Audit
+
+Confirm no Task 4 implementation was started and no source/resource/profile semantics changed.
+
+## Git Status
+
+Report current branch and whether the working tree is still intentionally uncommitted.
+
+## Final Decision
+
+Use exactly:
+
+**Phase 5 Task 3 is COMPLETE AND LIVE-CERTIFIED. Task 4 remains NOT STARTED. Review this closure report before committing or starting Task 4.**
