@@ -1,0 +1,1360 @@
+{
+  "fixture": "text-edge",
+  "surfaces": [
+    {
+      "surface": "target",
+      "commands": [
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "drawImage",
+          "args": ["surface:scene-a", 0, 0]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        }
+      ]
+    },
+    {
+      "surface": "scratch",
+      "commands": [
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 2, 2]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "set:font",
+          "args": ["400 8px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "beginPath",
+          "args": []
+        },
+        {
+          "op": "rect",
+          "args": [0, 0, 8, 10]
+        },
+        {
+          "op": "clip",
+          "args": []
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["#112233"]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["#112233"]
+        },
+        {
+          "op": "fillRect",
+          "args": [0, 0, 1, 8]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 20, 3]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "beginPath",
+          "args": []
+        },
+        {
+          "op": "rect",
+          "args": [0, 0, 18, 24]
+        },
+        {
+          "op": "clip",
+          "args": []
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["#112233"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "fillText",
+          "args": ["A", 0, 8]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "fillText",
+          "args": [" ", 6, 8]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "fillText",
+          "args": [" ", 12, 8]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "fillText",
+          "args": [" ", 0, 18]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "fillText",
+          "args": [" ", 6, 18]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "fillText",
+          "args": ["…", 12, 18]
+        },
+        {
+          "op": "set:font",
+          "args": ["400 10px PromoFixture"]
+        },
+        {
+          "op": "set:textAlign",
+          "args": ["left"]
+        },
+        {
+          "op": "set:textBaseline",
+          "args": ["alphabetic"]
+        },
+        {
+          "op": "set:direction",
+          "args": ["ltr"]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["#112233"]
+        },
+        {
+          "op": "fillRect",
+          "args": [17, 10, 1, 10]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        }
+      ]
+    },
+    {
+      "surface": "scene-a",
+      "commands": [
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "drawImage",
+          "args": ["surface:scratch", 0, 0]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [0.75]
+        },
+        {
+          "op": "set:filter",
+          "args": ["blur(1px)"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "drawImage",
+          "args": ["surface:scratch", 0, 0]
+        },
+        {
+          "op": "restore",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

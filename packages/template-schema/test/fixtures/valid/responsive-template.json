@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "responsive-template",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Responsive", "locale": "en" },
+  "category": { "categoryId": "business" },
+  "accessTier": "pro",
+  "canvas": { "width": 1080, "height": 1920 },
+  "themeTokens": {
+    "primary": "#112233",
+    "secondary": "#223344",
+    "accent": "#334455",
+    "background": "#445566",
+    "text": "#FFFFFF"
+  },
+  "dependencies": [
+    {
+      "dependencyId": "font-main",
+      "type": "font",
+      "resourceId": "font-resource",
+      "version": "1.0.0"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1000,
+      "layers": [
+        {
+          "id": "headline",
+          "type": "text",
+          "transform": { "x": 100, "y": 100, "width": 880, "height": 300 },
+          "content": { "kind": "static", "value": "Responsive title" },
+          "fontDependencyId": "font-main",
+          "fontSize": 72,
+          "fontWeight": 700,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "color": { "kind": "theme", "token": "text" },
+          "overflow": "shrink",
+          "minFontSize": 24
+        }
+      ]
+    }
+  ],
+  "aspectVariants": [
+    {
+      "id": "square",
+      "canvas": { "width": 1080, "height": 1080 },
+      "layerOverrides": {
+        "headline": {
+          "transform": { "y": 80, "height": 240 },
+          "fontSize": 60,
+          "minFontSize": 20
+        }
+      }
+    },
+    {
+      "id": "landscape",
+      "canvas": { "width": 1920, "height": 1080 },
+      "layerOverrides": {
+        "headline": {
+          "transform": { "x": 300, "width": 1320 },
+          "visible": true,
+          "maxLines": 2
+        }
+      }
+    }
+  ]
+}

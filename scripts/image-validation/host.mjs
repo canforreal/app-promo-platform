@@ -1,0 +1,301 @@
+import { randomBytes } from "node:crypto";
+import { mkdir, readFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import {
+  COMMAND_TOTAL_TIMEOUT_MS,
+  CONTAINER_STATE_POLL_INTERVAL_MS,
+  CONTAINER_STATE_POLL_TIMEOUT_MS,
+  CONTAINER_STOP_TIMEOUT_SECONDS,
+  EXPECTED_LINUX_AMD64_IMAGE_ID,
+  PHASE5_IMAGE_LABEL_PREFIX,
+  PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+} from "./constants.mjs";
+import { buildSanitizedContextV1 } from "./context.mjs";
+import {
+  ImageValidationFailureV1,
+  parseEnvironmentAttestationLineV1,
+} from "./contracts.mjs";
+import {
+  assertImageInspectionV1,
+  baseInspectArgsV1,
+  buildArgsV1,
+  imageLabelsV1,
+  pullArgsV1,
+  readDerivedImageIdV1,
+  runArgsV1,
+  runProcessV1,
+} from "./docker.mjs";
+import {
+  createOwnedRunRootV1,
+  discoverRepositoryRootV1,
+  removeOwnedRunRootV1,
+} from "./filesystem.mjs";
+
+function parseInspect(bytes) {
+  return JSON.parse(bytes.toString("utf8"));
+}
+
+function parseRuntimeFailureV1(error) {
+  const bytes = error?.result?.stderr;
+  if (!Buffer.isBuffer(bytes)) return error;
+  const lines = bytes.toString("utf8").trim().split("\n");
+  try {
+    const value = JSON.parse(lines.at(-1));
+    if (
+      value !== null &&
+      typeof value === "object" &&
+      typeof value.code === "string" &&
+      typeof value.stage === "string" &&
+      typeof value.message === "string"
+    ) {
+      return new ImageValidationFailureV1(
+        value.code,
+        value.stage,
+        value.message,
+      );
+    }
+  } catch {
+    // Untrusted container stderr is never forwarded verbatim.
+  }
+  return error;
+}
+
+async function inspectOrNull(reference, run, kind = "image") {
+  try {
+    return parseInspect(
+      (await run("docker", [kind, "inspect", reference])).stdout,
+    );
+  } catch (error) {
+    if (error?.result?.code === 1) return null;
+    throw error;
+  }
+}
+
+async function verifyBaseImageV1(run) {
+  await run("docker", pullArgsV1());
+  assertImageInspectionV1(
+    parseInspect((await run("docker", baseInspectArgsV1())).stdout),
+    EXPECTED_LINUX_AMD64_IMAGE_ID,
+  );
+  assertImageInspectionV1(
+    parseInspect(
+      (await run("docker", baseInspectArgsV1(PLAYWRIGHT_BASE_IMAGE_REFERENCE)))
+        .stdout,
+    ),
+    EXPECTED_LINUX_AMD64_IMAGE_ID,
+  );
+}
+
+function verifyContainerOwnershipV1(item, ownership) {
+  if (
+    item?.Id !== ownership.containerId ||
+    item?.Name !== `/app-promo-image-validation-${ownership.runId}` ||
+    item?.Image !== ownership.derivedImageId ||
+    item?.Config?.Image !== ownership.derivedImageId
+  ) {
+    throw new Error("Container cleanup ownership proof failed.");
+  }
+  const expected = {
+    ...ownership.expectedImageLabels,
+    [`${PHASE5_IMAGE_LABEL_PREFIX}run-id`]: ownership.runId,
+    [`${PHASE5_IMAGE_LABEL_PREFIX}derived-image-id`]: ownership.derivedImageId,
+  };
+  const labels = item.Config?.Labels ?? {};
+  const keys = Object.keys(labels).filter((key) =>
+    key.startsWith(PHASE5_IMAGE_LABEL_PREFIX),
+  );
+  if (
+    keys.length !== Object.keys(expected).length ||
+    Object.entries(expected).some(([key, value]) => labels[key] !== value)
+  ) {
+    throw new Error("Container label ownership proof failed.");
+  }
+}
+
+async function waitForContainerStateV1(containerId, run, requireAbsent) {
+  const deadline = Date.now() + CONTAINER_STATE_POLL_TIMEOUT_MS;
+  while (Date.now() <= deadline) {
+    const inspected = await inspectOrNull(containerId, run, "container");
+    if (
+      (requireAbsent && inspected === null) ||
+      (!requireAbsent &&
+        (inspected === null || inspected[0]?.State?.Running === false))
+    )
+      return;
+    await new Promise((resolve) =>
+      setTimeout(resolve, CONTAINER_STATE_POLL_INTERVAL_MS),
+    );
+  }
+  throw new Error("Container state transition timed out.");
+}
+
+async function cleanupContainerV1(ownership, run) {
+  if (ownership.containerId === null) return;
+  const inspected = await inspectOrNull(
+    ownership.containerId,
+    run,
+    "container",
+  );
+  if (inspected === null || inspected.length !== 1)
+    throw new Error("Owned container is unavailable for cleanup.");
+  verifyContainerOwnershipV1(inspected[0], ownership);
+  if (inspected[0].State?.Running === true) {
+    try {
+      await run("docker", [
+        "container",
+        "stop",
+        `--time=${CONTAINER_STOP_TIMEOUT_SECONDS}`,
+        ownership.containerId,
+      ]);
+      await waitForContainerStateV1(ownership.containerId, run, false);
+    } catch {
+      await run("docker", ["container", "kill", ownership.containerId]);
+      await waitForContainerStateV1(ownership.containerId, run, false);
+    }
+  }
+  await run("docker", ["container", "rm", ownership.containerId]);
+  await waitForContainerStateV1(ownership.containerId, run, true);
+}
+
+export async function runImageValidationFoundationV1(command) {
+  if (command !== "prepare" && command !== "profile-probe")
+    throw new Error("Task 2 command is unsupported.");
+  const commandDeadline = Date.now() + COMMAND_TOTAL_TIMEOUT_MS;
+  const run = (executable, args, options = {}) => {
+    const remaining = commandDeadline - Date.now();
+    if (remaining <= 0)
+      throw new Error("Image validation command exceeded its total deadline.");
+    return runProcessV1(executable, args, {
+      ...options,
+      timeoutMs: Math.min(options.timeoutMs ?? remaining, remaining),
+    });
+  };
+  const runId = randomBytes(16).toString("hex");
+  const ownership = await createOwnedRunRootV1(
+    path.join(os.tmpdir(), "app-promo-image-validation"),
+    runId,
+  );
+  const repoRoot = await discoverRepositoryRootV1(import.meta.url);
+  const tag = `app-promo-image-validation:${runId}`;
+  const containerOwnership = {
+    containerId: null,
+    runId,
+    derivedImageId: null,
+    expectedImageLabels: null,
+  };
+  let buildSucceeded = false;
+  let cidfile = null;
+  let primaryError = null;
+  try {
+    const context = await buildSanitizedContextV1({
+      repoRoot,
+      runRoot: ownership.runRoot,
+      command,
+    });
+    await verifyBaseImageV1(run);
+    if ((await inspectOrNull(tag, run)) !== null)
+      throw new Error("Run-unique image tag already exists.");
+    await run(
+      "docker",
+      buildArgsV1({
+        contextRoot: context.contextRoot,
+        runRoot: ownership.runRoot,
+        runId,
+        manifest: context.manifest,
+      }),
+    );
+    buildSucceeded = true;
+    containerOwnership.derivedImageId = await readDerivedImageIdV1(
+      ownership.runRoot,
+    );
+    containerOwnership.expectedImageLabels = imageLabelsV1(context.manifest);
+    assertImageInspectionV1(
+      parseInspect(
+        (
+          await run("docker", [
+            "image",
+            "inspect",
+            containerOwnership.derivedImageId,
+          ])
+        ).stdout,
+      ),
+      containerOwnership.derivedImageId,
+      containerOwnership.expectedImageLabels,
+    );
+    cidfile = path.join(ownership.runRoot, "container.cid");
+    let result;
+    try {
+      result = await run(
+        "docker",
+        runArgsV1({
+          derivedImageId: containerOwnership.derivedImageId,
+          runId,
+          cidfile,
+        }),
+      );
+    } catch (error) {
+      throw parseRuntimeFailureV1(error);
+    }
+    containerOwnership.containerId = (await readFile(cidfile, "utf8")).trim();
+    if (!/^[a-f0-9]{64}$/u.test(containerOwnership.containerId))
+      throw new Error("Docker cidfile is invalid.");
+    const inspected = await inspectOrNull(
+      containerOwnership.containerId,
+      run,
+      "container",
+    );
+    if (inspected === null || inspected.length !== 1)
+      throw new Error("Owned container is unavailable.");
+    verifyContainerOwnershipV1(inspected[0], containerOwnership);
+    if (command === "profile-probe") {
+      parseEnvironmentAttestationLineV1(result.stdout, context.bootstrap);
+      process.stdout.write(result.stdout);
+    } else if (result.stdout.length !== 0)
+      throw new Error("Prepare runtime emitted unexpected stdout.");
+  } catch (error) {
+    primaryError = error;
+  }
+  let cleanupError = null;
+  if (containerOwnership.containerId === null && cidfile !== null) {
+    try {
+      const candidate = (await readFile(cidfile, "utf8")).trim();
+      if (/^[a-f0-9]{64}$/u.test(candidate))
+        containerOwnership.containerId = candidate;
+    } catch {
+      // A failed launch may not have created a cidfile.
+    }
+  }
+  try {
+    await cleanupContainerV1(containerOwnership, run);
+  } catch (error) {
+    cleanupError = error;
+  }
+  if (buildSucceeded) {
+    try {
+      const tagged = assertImageInspectionV1(
+        await inspectOrNull(tag, run),
+        containerOwnership.derivedImageId,
+      );
+      if (tagged.Id !== containerOwnership.derivedImageId)
+        throw new Error("Run tag no longer resolves to the owned image.");
+      await run("docker", ["image", "rm", tag]);
+    } catch (error) {
+      cleanupError ??= error;
+    }
+  }
+  try {
+    await removeOwnedRunRootV1(ownership);
+  } catch (error) {
+    cleanupError ??= error;
+  }
+  if (primaryError) throw primaryError;
+  if (cleanupError) throw cleanupError;
+}
+
+export async function inspectTask2ContextV1(command, runRoot) {
+  const repoRoot = await discoverRepositoryRootV1(import.meta.url);
+  await mkdir(runRoot, { recursive: false, mode: 0o700 });
+  return buildSanitizedContextV1({ repoRoot, runRoot, command });
+}

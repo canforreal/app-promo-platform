@@ -1,0 +1,44 @@
+{
+  "name": "app-promo-platform",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.19.0",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=11.0.0"
+  },
+  "scripts": {
+    "audit:dependencies": "pnpm audit --audit-level=high",
+    "build": "turbo run build",
+    "db:migrate": "pnpm --filter @app-promo/database build && pnpm --filter @app-promo/database db:migrate",
+    "db:status": "pnpm --filter @app-promo/database build && pnpm --filter @app-promo/database db:status",
+    "db:test": "pnpm --filter @app-promo/database test:integration",
+    "dev": "turbo run dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "image:validate:prepare": "node scripts/image-validation/cli.mjs prepare",
+    "image:validate:profile-probe": "node scripts/image-validation/cli.mjs profile-probe",
+    "image:validate:test": "vitest run scripts/image-validation/test apps/web/app/dev/image-output-validation",
+    "lint": "eslint apps packages scripts",
+    "queue:test": "pnpm --filter @app-promo/queue test:integration",
+    "security:secrets": "node scripts/check-secret-safety.mjs",
+    "storage:smoke": "node scripts/smoke-storage.mjs",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "26.6.2",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.3.5",
+    "globals": "17.12.0",
+    "prettier": "3.9.8",
+    "playwright": "1.63.0",
+    "turbo": "2.11.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.70.0",
+    "vitest": "5.0.1"
+  }
+}

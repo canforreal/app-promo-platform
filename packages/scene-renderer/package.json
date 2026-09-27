@@ -1,0 +1,25 @@
+{
+  "name": "@app-promo/scene-renderer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:visual": "vitest run test/visual-regression.test.ts",
+    "test:visual:update": "node test/update-visual-goldens.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@app-promo/template-engine": "workspace:*"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "missing-duration-scene",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Invalid", "locale": "en" },
+  "category": { "categoryId": "test" },
+  "accessTier": "free",
+  "canvas": { "width": 100, "height": 100 },
+  "themeTokens": {
+    "primary": "#111111",
+    "secondary": "#222222",
+    "accent": "#333333",
+    "background": "#444444",
+    "text": "#FFFFFF"
+  },
+  "scenes": [
+    { "id": "one", "durationMs": 1000, "layers": [] },
+    { "id": "two", "durationMs": 1000, "layers": [] }
+  ],
+  "durationVariants": [{ "id": "short", "sceneDurationsMs": { "one": 800 } }]
+}

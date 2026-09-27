@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "2.0",
+  "templateId": "invalid-version",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Invalid", "locale": "en" },
+  "category": { "categoryId": "test" },
+  "accessTier": "free",
+  "canvas": { "width": 1, "height": 1 },
+  "themeTokens": {
+    "primary": "#111111",
+    "secondary": "#222222",
+    "accent": "#333333",
+    "background": "#444444",
+    "text": "#FFFFFF"
+  },
+  "scenes": [{ "id": "scene", "durationMs": 1000, "layers": [] }]
+}

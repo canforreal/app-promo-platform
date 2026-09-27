@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "minimal-image-template",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Minimal Image", "locale": "en" },
+  "category": { "categoryId": "utilities" },
+  "accessTier": "free",
+  "canvas": { "width": 1080, "height": 1920 },
+  "themeTokens": {
+    "primary": "#112233",
+    "secondary": "#223344",
+    "accent": "#334455",
+    "background": "#445566",
+    "text": "#ffffff"
+  },
+  "inputs": [
+    {
+      "id": "hero-image",
+      "type": "image",
+      "label": "Hero image",
+      "required": true
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1000,
+      "layers": [
+        {
+          "id": "hero",
+          "type": "image",
+          "transform": { "x": 0, "y": 0, "width": 1080, "height": 1920 },
+          "source": { "kind": "input", "inputId": "hero-image" },
+          "fit": "cover"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "multi-scene-video-template",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Multi Scene Video", "locale": "en" },
+  "category": { "categoryId": "video" },
+  "accessTier": "creator",
+  "canvas": { "width": 1080, "height": 1920 },
+  "themeTokens": {
+    "primary": "#112233",
+    "secondary": "#223344",
+    "accent": "#334455",
+    "background": "#445566",
+    "text": "#FFFFFF"
+  },
+  "inputs": [
+    {
+      "id": "demo-video",
+      "type": "video",
+      "label": "Demo video",
+      "required": true
+    }
+  ],
+  "scenes": [
+    {
+      "id": "intro",
+      "durationMs": 2000,
+      "layers": [
+        {
+          "id": "demo",
+          "type": "video",
+          "transform": { "x": 0, "y": 0, "width": 1080, "height": 1920 },
+          "activeRange": { "startMs": 0, "endMs": 2000 },
+          "source": { "kind": "input", "inputId": "demo-video" },
+          "fit": "cover"
+        }
+      ]
+    },
+    { "id": "outro", "durationMs": 1500, "layers": [] }
+  ],
+  "transitions": [
+    {
+      "fromSceneId": "intro",
+      "toSceneId": "outro",
+      "type": "fade",
+      "durationMs": 500,
+      "easing": "easeInOut"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "device-template",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Device", "locale": "en" },
+  "category": { "categoryId": "technology" },
+  "accessTier": "creator",
+  "canvas": { "width": 1080, "height": 1920 },
+  "themeTokens": {
+    "primary": "#112233",
+    "secondary": "#223344",
+    "accent": "#334455",
+    "background": "#445566",
+    "text": "#FFFFFF"
+  },
+  "inputs": [
+    {
+      "id": "screen-image",
+      "type": "image",
+      "label": "Screen",
+      "required": true
+    }
+  ],
+  "dependencies": [
+    {
+      "dependencyId": "phone-frame",
+      "type": "device",
+      "resourceId": "phone-resource",
+      "version": "1.0.0"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1000,
+      "layers": [
+        {
+          "id": "phone",
+          "type": "device",
+          "transform": { "x": 100, "y": 100, "width": 880, "height": 1720 },
+          "deviceDependencyId": "phone-frame",
+          "screenSource": { "kind": "input", "inputId": "screen-image" },
+          "screenFit": "contain"
+        }
+      ]
+    }
+  ]
+}

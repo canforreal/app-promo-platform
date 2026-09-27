@@ -1,0 +1,511 @@
+# CURRENT_STATE.md
+
+## Current Phase
+
+Phase 5 — Local/Test Image Output Validation
+
+Status: IMPLEMENTATION IN PROGRESS
+
+Phase 4 — Browser Live Preview remains COMPLETE AND CLOSED.
+
+## Phase 5 Planning
+
+Phase 5 — Local/Test Image Output Validation: IMPLEMENTATION IN PROGRESS.
+
+Task 0 — Scope Recovery, Canonical Contract & Documentation Freeze: Complete. Task 1 — Independent
+Documentation Review & Implementation Gate: Complete at final unresolved counts
+`Blocker 0 / High 0 / Medium 0 / Low 0`. Task 2 — Immutable Validation Image & Browser Capture
+Foundation: Complete. Tasks 3–6: NOT STARTED.
+
+Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
+builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
+Dockerfile/runtime, exact host launcher and cleanup boundaries, development-only validation route,
+and private comparison-aware Browser Bridge V1. It reuses the existing public Canvas adapters,
+browser resource session, and Task 5 controller; it adds no public package export, final profile,
+canonical resource set, exact-six fixture registry, golden writer, or production export path.
+
+Focused Task 2 tests and repository format/lint/typecheck/test/build, Scene Renderer visual,
+secret, dependency, public-boundary, and diff checks pass. Docker/buildx is unavailable on this
+host, so the immutable image build, mandatory prepare smoke, and live profile-probe were not
+executed; deterministic launcher/context/Dockerfile tests cover the unavailable-host acceptance
+path without claiming live Docker evidence.
+
+Next recommended task: review the Task 2 completion evidence, then prepare and explicitly authorize
+Task 3 — Deterministic Resources, Fixtures & Environment Profile. Do not begin Task 3
+automatically.
+
+## Phase 4 Planning
+
+Phase 4 — Browser Live Preview: COMPLETE AND CLOSED.
+
+Task 1 — Complete. Task 2 — Independent Preview Documentation Review & Implementation Gate:
+Complete. Task 3 — Browser Preview Host Foundation & Canvas Adapters: Complete. Task 4 — Browser
+Resource Provider & Media Lifecycle: Complete. Task 5 — Compile / Resolve / Render Preview
+Controller: Complete. Task 6 — Visual Playback Scheduler & Interaction Lifecycle: Complete. Task 7
+— Preview Quality, Capability & Viewport Behavior: Complete. Task 8 — Minimal Web Preview
+Integration & Functional Fixtures: Complete. Task 9 — Determinism, Security, Performance & Browser
+Integration Hardening: Complete. Task 10 — Final Audit & Phase Closure: Complete.
+
+The canonical plan is `/docs/plans/PHASE_4_BROWSER_LIVE_PREVIEW.md`. Existing roadmap evidence
+places browser live preview after the completed Scene Renderer and before Template Studio and
+production render/export infrastructure. Phase 4 consumes the frozen Scene Graph 1.1, Template
+Engine, and Scene Renderer contracts through a browser-owned host/controller; it does not include
+production export, queue/worker, FFmpeg, storage artifacts, billing/credits, audio playback, or
+Template Studio.
+
+Phase 4 implementation has started with the isolated non-React browser host foundation. Task 1 and
+Task 2 were documentation-only gates.
+
+The first Task 1 mandatory preflight stopped correctly before `LIVE_PREVIEW.md` was created because
+playback interaction, hidden-tab progression, reduced-motion host behavior, outer viewport fit, and
+exact preview-quality semantics were not canonical. P1–P5 are now fixed and synchronized in the
+Phase 4 plan, Product Spec, and Task 1 instruction: preview starts paused with no loop; hidden time
+is suspended; reduced-motion transitions pause without rewriting Scene semantics; the viewport uses
+centered CSS contain; and playback cadence is Low 15 Hz, Medium 30 Hz, High eligible RAF, or a
+stable `navigator.hardwareConcurrency`-based Auto tier.
+
+Task 1 mandatory preflight was repeated against the updated canonical sources and current public
+Template Engine/Scene Renderer contracts. No remaining contradiction or missing decision was found
+across playback, hidden-tab, reduced-motion, viewport, quality, resource lifecycle, stale-work, or
+capability behavior. `/docs/architecture/LIVE_PREVIEW.md` is now AVAILABLE and fixes compile/cache
+invalidation, exact logical time, single-flight latest-intent orchestration, Canvas presentation,
+authorized resource and object-URL ownership, capabilities, lifecycle/disposal, security,
+determinism, bounded work, React boundaries, and later-task verification ownership.
+
+The first Task 2 independent review found High 2, Medium 5, and Low 2 documentation issues. The
+documentation remediation corrected prepared-resource Promise/borrow ownership, generation-scoped
+transient cleanup, bounded session-resource retirement, object-URL cleanup, explicit browser media
+acceptance limits, playback/quality/hidden intent details, zero-viewport behavior, diagnostic
+domains/redaction, stale phase-plan wording, and the desktop browser support matrix. Phase 3 public
+contracts were not changed. At that point Task 2 remained incomplete pending its independent
+re-review, and Task 3 remained not started.
+
+The independent Task 2 re-review then compared the remediated contract directly with canonical
+product, architecture, security, provider, Engine, Renderer, and actual public TypeScript contracts.
+It found and resolved three Medium canonical-transcription issues: video provider loop-aware
+source-time ownership, exact Low/Medium RAF-timestamp cadence intervals, and hidden/reduced-motion
+resume interaction. Final unresolved counts are Blocker 0, High 0, Medium 0, Low 0. Evidence is in
+`/docs/plans/PHASE_4_PREVIEW_DOCUMENTATION_REVIEW.md`. That review opened the implementation gate
+used by Task 3.
+
+Task 3 mandatory preflight found no package/module ownership, Canvas target/surface-contract, or
+host-capability contradiction. `@app-promo/browser-live-preview` now owns the testable browser
+Canvas foundation and depends only on `@app-promo/scene-renderer`. It adapts a caller-owned display
+Canvas, applies exact logical backing dimensions without DPR multiplication, computes pure centered
+CSS-contain presentation sizes, creates independent synchronous temporary Canvas surfaces through
+an injected construction boundary, and reports foundational Canvas capability failures safely. It
+does not implement resource preparation, controller orchestration, scheduling, React integration,
+or any Task 4+ behavior. Four package test files with 30 tests pass; Phase 3 regressions and all
+repository quality/security gates pass.
+
+The repeated Task 4 mandatory preflight confirmed that B1–B3 and the canonical borrow/retirement and
+object-URL lifecycle decisions are complete and consistent. `@app-promo/browser-live-preview` now
+implements the typed authorized image/video/font/Device registry, exact per-resource and 512 MiB
+aggregate local admission, atomic replacement/removal, reusable-resource borrows, render-scoped
+video snapshots, stable source-time normalization, browser readiness, sanitized provider failures,
+and idempotent retirement/session disposal. Object URLs remain private, are created lazily, and are
+revoked exactly once only after the retired entry has no preparation operation or renderer borrow.
+No controller, scheduler, quality policy, React integration, new dependency, Phase 3 public-contract
+change, or Task 5 behavior was introduced. At that checkpoint, Task 5 was not started.
+
+The first Task 5 mandatory preflight then stopped correctly before controller implementation.
+Browser Live Preview required the current Engine-owned `totalDurationMs` for upper-bound input
+validation, while `CompiledTemplateV1` was intentionally opaque and no public duration accessor
+existed. The minimal read-only `getCompiledTemplateDurationMsV1(compiled): number` accessor now
+returns the exact final compiled duration already used by Engine resolution, including the selected
+duration variant, without exposing compiled internals or changing timing semantics. Focused Engine
+tests cover the default and selected-variant durations, stable immutable reads, exact endpoint
+agreement, above-endpoint rejection, Scene Graph 1.1, and the public export. The controller and Task
+6 scheduler remained unimplemented; Task 5 still required a re-run at that checkpoint.
+
+The repeated Task 5 preflight then stopped correctly on four remaining documentation blockers:
+document-replacement logical-time behavior, exhaustive diagnostic mapping, render-scope settlement
+semantics, and the controller observation/subscription contract. C1–C4 are now resolved in
+`/docs/architecture/LIVE_PREVIEW.md` and the canonical Task 5 instruction. `setDocument` preserves
+current intended time and clamps only to a shorter new endpoint; every current
+`SceneRendererErrorCodeV1` literal has one domain mapping; Task 4
+`BrowserPreviewRenderResourceScopeV1.settle(): void` remains idempotent and publicly no-throw; and
+Task 5 now has one exact synchronous snapshot/subscription contract. No production code or frozen
+public contract changed. Task 5 remained incomplete pending re-run at that checkpoint; Task 6 was
+not started.
+
+The next Task 5 preflight correctly stopped because a command issued after disposal was required to
+produce a `disposed` diagnostic while the terminal snapshot was also required to remain stable with
+`diagnostic = null`, and no separate rejection channel existed. The canonical synchronous
+`BrowserLivePreviewCommandResultV1` now separates immediate command acceptance/rejection from
+asynchronous render observation. Rejected `disposed` or immediately invalid `controller_input`
+commands create no intent and do not mutate or notify the snapshot; accepted work reports later
+failures only through `getSnapshot()`/`subscribe()`. No production code or lower-layer public
+contract changed. Task 5 remained incomplete pending re-run at that checkpoint; Task 6 was not
+started.
+
+The final Task 5 mandatory preflight found no remaining implementation-significant canonical
+conflict. `@app-promo/browser-live-preview` now exposes the framework-independent compile/resolve/
+render controller and immutable observation/command contracts. The controller uses only public
+Template Engine duration/resolve APIs, keeps a revision-scoped compiled cache, accepts exact
+endpoint time, bounds work to one active plus one newest pending intent, aborts superseded work,
+suppresses stale results, reuses Task 3 Canvas helpers and Task 4 scoped resources, and owns
+idempotent resource-session disposal. Task 6 playback/RAF/visibility and later Task 7
+reduced-motion/quality/capability/viewport plus Task 8 React behavior remain unimplemented.
+
+The first Task 6 mandatory preflight then stopped correctly before implementation on six
+documentation blockers: B1 playback/visibility observation shape, B2 hidden explicit-intent
+policy, B3 render-error scheduler behavior, B4 document-replacement play intent, B5 Task 5
+controller ownership, and B6 reduced-motion task ownership. B1–B6 are now resolved canonically:
+playback is exactly `paused | playing | ended`, visibility is separately `visible | hidden`, Task 6
+composes the immutable Task 5 snapshot, explicit hidden intents execute immediately through Task 5,
+a current render error pauses without retry, replacement preserves play intent only across a
+successful below-endpoint revision with a fresh anchor, and Task 6 always creates/owns exactly one
+Task 5 controller. Task 6 owns playback/RAF/visibility; Task 7 owns reduced-motion detection/policy
+plus quality/capability/viewport. Task 6 remains incomplete. Next action is to re-run Task 6; Task 7
+has not started.
+
+The repeated Task 6 preflight then stopped correctly on M1: RAF callback timestamps alone could not
+capture the exact logical time of pause, visibility, or visible-playing document-replacement events
+between callbacks. Canonical documentation now defines one injected scheduler environment with a
+same-origin, nondecreasing, fractional-millisecond `nowMonotonicMs()` source and RAF timestamps.
+At that checkpoint, programmatic commands and visibility events both used one
+`nowMonotonicMs()` reading; the final Web-standards freeze below supersedes the visibility portion.
+RAF samples use the callback timestamp;
+endpoint semantics take precedence between callbacks; hidden time and replacement latency do not
+advance playback; every resumed visible progression receives a fresh anchor. The completed Task 5
+public contract and tests independently confirm that an accepted exact-time command synchronously
+publishes `intendedTimeMs` before return and that the immediately following `setDocument()`
+provisionally preserves it. No Task 5 or lower-layer contract changed. Task 6 remains incomplete;
+at that checkpoint the next action was to re-run Task 6, and Task 7 had not started.
+
+The final Task 6 Web-standards contract-freeze audit then reviewed the complete contract before
+editing and closed six documentation-blocker groups without changing production code or completed
+lower-layer public contracts. Canonical Task 6 now uses programmatic `nowMonotonicMs()`, RAF
+callback timestamps, and same-Document `visibilitychange` `Event.timeStamp` in one relevant-global
+time coordinate system; it never substitutes handler-time `performance.now()` for event creation
+time. A visibility event cannot rewind a newer command anchor, and accepted hidden
+play/replay/seek uses a private ordering watermark without advancing hidden time. The exact public
+playback controller/factory, 78-cell event/state matrix, 24-cell Task 5
+async matrix, accepted/rejected and re-entrant ordering, replacement Wait behavior, observation,
+ownership, and disposal are frozen. Task 5 source/tests reconfirm synchronous intended-time
+publication and replacement preservation. A second independent full pass found no unresolved
+implementation-significant ambiguity. At that checkpoint Task 6 remained incomplete but its
+implementation could be re-run; Task 7 had not started.
+
+The repeated Task 6 mandatory preflight confirmed that the final contract freeze remains valid and
+that no lower-layer/public-contract conflict was introduced. Task 6 is now complete. The
+framework-independent playback controller creates and owns exactly one private Task 5 controller,
+uses one injected same-realm monotonic scheduler, preserves visibility-event creation time,
+implements replacement Wait/re-entry/rejection ordering, and exposes only the frozen playback
+surface. Deterministic tests cover the canonical 78 state/event cells and 24 Task 5 async-state
+cells. Task 5 compile/resolve/render behavior was reused rather than duplicated. Task 7 quality,
+capability, reduced-motion, viewport/DPR work and Task 8 React/Next integration remain unstarted.
+
+The first complete Task 7 preflight then audited the entire public API, quality/cadence,
+reduced-motion, viewport, capability, ownership, observation, and disposal surface before stopping.
+It found all seven documentation/public-contract blocker groups B1–B7 together. The final
+documentation-only freeze resolves them with the exact Task 7 host API, one owned private Task 6
+controller, scheduler-decoration cadence seam and reset matrix, event-driven reduced-motion
+environment, explicit caller-owned viewport, last-successful-frame receipt as the sole logical-size
+source, Task-7-only capability ownership, and exhaustive observation/event/disposal rules. No
+completed lower-layer public contract, production source, test, dependency, manifest, lockfile, or
+migration changed. A fresh second full pass found no remaining implementation-significant
+ambiguity. At that checkpoint Task 7 remained incomplete and its implementation was the next task;
+Task 8 had not started.
+
+The repeated Task 7 mandatory preflight confirmed that the final contract freeze remains valid and
+that no completed lower-layer public contract conflicts with the host composition model. Task 7 is
+now complete. The new framework-independent host controller owns exactly one private Task 6
+controller, decorates only its injected RAF scheduler seam, implements the frozen Auto/Low/Medium/
+High cadence policy, observes one required reduced-motion query, and derives caller-owned viewport
+presentation only from committed frame receipts. Immutable snapshot observation, re-entry,
+capability failure, endpoint cadence reset, and terminal disposal are deterministic and tested.
+Task 5/6 render, playback, clock, RAF, and visibility logic were reused without modification. Task 8
+React/Next and DOM container measurement integration remain unstarted.
+
+The first complete Task 8 implementation preflight found three integration blockers together: B1
+route/exposure, B2 viewport/`ResizeObserver`, and B3 browser-functional test proof. The final
+documentation-only freeze closes all three without changing completed lower layers. Task 8 now has
+one exact development-only `/dev/live-preview` App Router surface with non-development
+server-side `notFound()`, one outer-content-box viewport source and required observer, same-realm
+adapter/lifecycle ownership, sanitized app-local failure behavior, and a no-new-dependency
+three-layer proof using deterministic Node/Vitest lifecycle equivalence, focused React boundaries,
+and Next build/typecheck/lint. A fresh second full pass found no remaining implementation-significant
+ambiguity.
+
+The repeated Task 8 mandatory preflight confirmed that the final integration freeze remains valid
+and that no completed lower-layer/public-contract conflict was introduced. Task 8 is now complete.
+The development-only `apps/web` App Router route `/dev/live-preview` uses server-side `notFound()`
+outside development and keeps all browser ownership behind a client boundary. Each mount owns one
+Task 7 host, one subscription, one same-realm adapter tree, and one outer-content-box
+`ResizeObserver`; cleanup is Strict-Mode-equivalent and idempotent. React applies only Task 7 CSS
+presentation dimensions, while document, playback, quality, viewport, reduced-motion, rendering,
+and resource lifetime behavior stay delegated. Static, animated, and responsive/aspect fixtures
+compile deterministically without network resources. The required Layer A lifecycle/DOM harness,
+Layer B source boundaries, Layer C Next build, lower-layer regressions, and repository quality and
+security gates pass. At that checkpoint Task 9 had not started.
+
+Task 9 completed two independent full hardening preflight passes with no implementation-significant
+blocker. No canonical numeric timing budget or repository-installed browser automation exists, so
+the proof uses deterministic operation counts, bounded-growth invariants, and interactive browser
+smoke without adding a dependency or inventing timing thresholds. Ten tests added across six
+existing files cover Task 4 resource/object-URL churn, Task 5 latest-intent single-flight stress,
+Task 6 RAF/visibility churn, Task 7 cadence/reduced-motion/viewport churn, Task 8 mount/observer/
+fixture churn, and security boundaries. A hostile `ownerDocument`/`defaultView` getter can no longer
+leak a raw exception: it maps to the frozen sanitized `host_controller_creation_failed` result;
+public APIs remain unchanged. Static, animated, and responsive fixtures, seek, quality,
+reduced-motion observation, and the production-only 404 policy were also exercised in a real
+browser. At that checkpoint, Task 10 had not started.
+
+Task 10 independently audited the final Phase 4 repository state without relying on Tasks 1–9
+completion reports. Two full passes across canonical contracts, source, tests, public declarations,
+manifests, lockfile, generated artifacts, web integration, scope boundaries, and quality/security
+gates found no unresolved Blocker, High, Medium, or Low findings. Two non-semantic first-pass status
+drifts were synchronized in the Phase 4 plan and Live Preview architecture status. No production
+source, tests, public contracts, dependencies, manifests, lockfile, migrations, or later-phase
+implementation changed. Evidence is recorded in `/docs/plans/PHASE_4_COMPLETION_AUDIT.md`.
+
+## Phase 2
+
+Complete — Scene Graph V1.1 pre-Phase-3 amendment verified
+
+`SCENE_GRAPH_VERSION = "1.1"` is the sole current graph contract. The amendment adds required
+Device screen playback state without changing the public compile/resolve signatures. Phase 2
+regressions and all repository quality/security gates pass; evidence is appended to
+`/docs/plans/PHASE_2_COMPLETION_AUDIT.md`.
+
+## Phase 3 Implementation
+
+Complete
+
+Task 1 — Package, Public Renderer Contracts & Canvas Foundation: COMPLETE.
+
+`@app-promo/scene-renderer` now exports the exact Task 1 error/result/receipt and Canvas/surface
+foundation contracts. Internal Scene Graph 1.1, target, capability, temporary-surface, transparent-
+clear, and Canvas state-isolation primitives are implemented and tested. The package depends only
+on `@app-promo/template-engine`; its TypeScript DOM library support is package-scoped.
+
+Task 2 — Resource Provider & Prepared Resource Contracts: COMPLETE.
+
+`@app-promo/scene-renderer` now exports the canonical provider and prepared image, video-frame, font,
+and Device resource contracts. Internal provider invocation normalizes the documented operation ×
+reason failure matrix, preserves caller paths, gives cancellation precedence, rejects malformed
+provider results, and validates prepared resources without mutation. Device screen-ratio conversion
+is an internal pure geometry helper only; drawing remains outside Task 2.
+
+Task 3 — Canvas State, Matrix, Clipping & Common Node Pipeline: COMPLETE.
+
+The internal synchronous two-stage pipeline now clears supplied full-size scene/scratch surfaces,
+processes visual layers in exact array order, draws each node to scratch with its absolute world
+matrix at alpha 1 and no common filter, then composites the full scratch onto scene at identity with
+resolved opacity, common blur, and source-over. Common invariants, safe callback/composite failure
+mapping, state isolation, and reusable rectangle/rounded-rectangle clip primitives are tested.
+
+Task 4 — Text Layout & Text Rendering: COMPLETE.
+
+The internal synchronous text pipeline now consumes `visibleText` plus an already-prepared font,
+normalizes hard lines and TABs for layout only, segments canonical graphemes, performs deterministic
+whitespace-preserving wrap, and applies exact clip, height-aware ellipsis, start-anchored shrink,
+alignment, metrics, and caret behavior. Zero/nonzero letter spacing use their separate canonical
+Canvas measurement/draw modes. Text drawing reuses the Task 3 local rectangle clip and scratch
+state without reapplying world transform, common opacity, or common blur.
+
+Task 5 — Image, Shape & Card Rendering: COMPLETE.
+
+Internal synchronous image rendering now consumes validated `PreparedImageV1` values and implements
+exact fill, contain, centered-source-crop cover, local clipping, border radius, and both image masks.
+Shape rendering implements full-path fills plus canonical inset rectangle/ellipse strokes and the
+horizontal line rule. Card rendering uses one shadow-enabled background fill, explicit shadow reset,
+and an eligible inset border for every fixed preset. These renderers stay inside the Task 3 scratch
+callback and do not reapply common transform, opacity, or blur.
+
+Task 6 — Device & Video Rendering: COMPLETE.
+
+Internal synchronous video rendering now consumes validated `PreparedVideoFrameV1` values, clips to
+the node-local rectangle, and applies the shared fill/contain/centered-cover fit algorithm without
+recomputing playback time. Device rendering enforces the canonical image/video playback pairing,
+uses the prepared Device ratios for exact screen geometry, clips and fits the prepared screen inside
+an isolated nested Canvas state, restores that state, and draws the full-node Device frame last.
+Malformed prepared values and Canvas failures preserve the node path and map to safe renderer
+errors. The renderers stay internal and inside the Task 3 scratch callback.
+
+Task 7 — Effect Rendering: COMPLETE.
+
+The internal synchronous effect dispatcher now renders Glow, Grain, Dot Pattern, and Grid Pattern
+inside the Task 3 scratch callback. Glow uses one local-rectangle fill with canonical shadow state;
+Grain uses exact row-major xorshift32 luminance cells; Dot Pattern uses one row-major shared path
+and fill; Grid Pattern appends verticals before horizontals and uses one shared path and stroke.
+Every effect is locally clipped, leaves common transform/opacity/blur to Task 3, and maps Canvas
+failures through the safe renderer error path. Derived work is validated before effect-specific
+Canvas mutation against `MAX_GRAIN_CELLS_V1=8_388_608` and
+`MAX_PATTERN_PRIMITIVES_V1=1_048_576`, returning `effect_complexity_exceeded` without clamping or
+partial rendering. The effect implementation and helpers remain internal package details.
+
+Task 8 — Scene Surfaces & Transition Compositor: COMPLETE.
+
+The internal synchronous compositor now validates and consumes already-rendered, supplied full-size
+scene surfaces. Its null-transition path draws one scene at identity, while fade, slide, wipe,
+zoom, blur, and push use the canonical `easedProgress`, from/to order, transforms, clips, filters,
+and alphas. Every scene draw is state-isolated, dimension/count/transition failures map to a safe
+path-preserving invariant, and the destination is never cleared by Task 8. Surface acquisition,
+release, population, and final target lifecycle remain Task 9-owned.
+
+Task 9 — Integrated Public Renderer API & Fixtures: COMPLETE.
+
+`@app-promo/scene-renderer` now exports `SceneRendererRenderInputV1` and the sole public operational
+API, `renderSceneGraphToCanvasV1`. The operation performs the two-layer Scene Graph 1.1 validation,
+target validation, bounded scratch/scene-surface acquisition, sequential per-occurrence resource
+preparation, seven-node dispatch, Task 3 scene population, Task 8 composition, and the canonical
+A–E cancellation/prepare-then-commit flow. Temporary surfaces are released exactly once in reverse
+acquisition order; primary errors take precedence, and release-only failure clears committed output
+and returns the safe invariant error. No dependency, manifest, lockfile, migration, or canonical
+renderer-document change was required.
+
+Task 10 — Determinism, Security, Performance & Visual Regression Hardening: COMPLETE.
+
+The renderer now has a deterministic command-trace regression layer with 10 small canonical JSON
+goldens covering all seven visual node types, difficult text behavior, centered image cover,
+Device video, all four effects, and all six transitions. Repeated A/A/A, interleaved A/B/A, and
+A/failure/A runs protect cross-call, target, provider, and failure isolation. Hostile public input,
+provider-result, prepared-resource, target, Canvas, surface, and release property access is safely
+contained behind existing error contracts. Structural tests protect exact surface bounds, scratch
+reuse, provider-call order/count, bounded text/effect work, prohibited runtime APIs/imports, and the
+package export boundary. Public contracts, Scene Graph 1.1, visual semantics, and dependencies are
+unchanged.
+
+Task 11 — Final Audit & Phase Closure: COMPLETE.
+
+The independent final audit re-verified Tasks 1–10 from canonical architecture, source, tests,
+package exports, generated declarations, goldens, and repository quality/security gates. Two
+hostile-boundary TOCTOU defects, two visual-regression coverage/update-gate gaps, and two stale
+status statements were corrected without changing public contracts, Scene Graph 1.1, dependencies,
+or visual semantics. Final unresolved findings are Blocker 0, High 0, Medium 0, and Low 0. Closure
+evidence is recorded in `/docs/plans/PHASE_3_COMPLETION_AUDIT.md`.
+
+## Documentation
+
+- `SCENE_RENDERER.md` — AVAILABLE
+- `PHASE_3_SCENE_RENDERER.md` — AVAILABLE
+
+B1, B2, and B3 are closed. Canonical documentation now defines the dimensionless text line-height
+multiplier and vertical metrics, exact prepared Device ratio geometry, and Scene Graph 1.1 Device
+image/video playback rules.
+
+The independent Phase 3 documentation review re-run confirmed B1–B3 and M1–M5 closed. The first
+Task 1 preflight then stopped correctly before implementation because the phase plan assigned the
+full render input/public operation to Task 1 while their dependencies and integrated implementation
+belonged to Tasks 2 and 9. Task 1/2/9 ownership is now non-overlapping: Task 1 owns the package and
+Canvas/surface foundation, Task 2 owns provider/prepared-resource contracts, and Task 9 owns the
+full render input plus public operational renderer API.
+
+The canonical status/gate wording is synchronized. The independent documentation review is
+satisfied with Blocker 0, High 0, Medium 0, and Low 0. Tasks 1–3 passed their fresh preflight and all
+required implementation gates. The Task 3 instruction was corrected before implementation to
+match the canonical two-stage scratch-to-scene pipeline.
+
+The first Task 4 preflight stopped correctly before implementation because four implementation-
+significant text rules were not exact. T1–T4 are now closed in canonical documentation: zero versus
+nonzero letter-spacing measurement/drawing, fixed Canvas text state, height-aware ellipsis display
+capacity, and start-anchored 1/64-pixel shrink candidates with an exact minimum endpoint are defined
+without changing Scene Graph V1.1. The Task 4 preflight was re-run against these corrected semantics
+and passed. Task 4 is complete; its internal helpers remain outside the package root, and no Task 5
+node renderer or public operational renderer API was introduced.
+
+The first Task 5 preflight stopped correctly before implementation on three documentation blockers.
+R1–R3 are now closed without changing Scene Graph V1.1: image `cover` uses a centered source crop and
+the nine-argument `drawImage` overload; rectangle, ellipse, and card strokes have exact half-width
+inset, post-inset radius, and oversized-stroke omission rules; and cards use exactly one
+shadow-enabled background fill followed by an explicit shadow reset and an eligible inset border.
+The repeated preflight passed and Task 5 was implemented against those exact rules.
+
+The Task 6 canonical preflight found no Device/video contract or prepared-resource contradiction.
+The implementation uses Scene Graph V1.1 `screenPlayback` exactly, keeps prepared-resource
+acquisition and playback resolution outside synchronous drawing, shares the canonical visual-fit
+algorithm with image rendering, and leaves all Task 7+ effect and orchestration work untouched.
+
+The Task 7 effect-semantics amendment closes E1–E4 without changing Scene Graph 1.1, Template
+Schema fields, or Template Engine fields. Grain is row-major with a prevalidated cell budget; Dot
+is row-major with `<` boundaries and one shared path/fill; Grid appends verticals before
+horizontals with `<` boundaries and one shared path/stroke. Unsafe or over-budget derived counts
+fail before effect-specific Canvas mutation, without clamping or partial rendering.
+
+The repeated Task 7 canonical preflight found no remaining effect-contract contradiction. Task 7
+was implemented against the amended semantics, including exact-budget and first-over-budget
+coverage, zero-seed fallback, deterministic interleaving, strict pattern boundaries, Canvas state
+isolation, Task 3 opacity/blur ownership, and package-root export protection.
+
+The first Task 8 preflight stopped correctly before implementation because the Phase 3 plan
+assigned acquired-scene-surface clearing/release lifecycle to Task 8 while the Task 8 instruction
+and Task 9 integration contract assigned it to Task 9. Ownership is now non-overlapping: Task 3
+owns supplied scene/scratch clearing and active-scene population, Task 8 consumes completed
+supplied scene surfaces for single-scene/transition composition only, and Task 9 owns surface-
+factory invocation, acquisition, orchestration, exactly-once release, and prepare-then-commit.
+The repeated Task 8 preflight found no remaining scene-surface or transition contradiction. Task 8
+was implemented against the corrected ownership boundary without surface acquisition/release,
+destination clearing, node population, resource preparation, or Task 9 public API work.
+
+The Task 9 preflight stopped correctly before implementation on integration-order blockers I1–I4.
+Canonical documentation now fixes sequential `activeScenes[]` → `layers[]` provider traversal,
+Device provider sub-order, no renderer-owned resource deduplication, scratch → scene A → scene B
+surface acquisition, reverse/LIFO release with continued cleanup attempts, and the exact existing
+A–E cancellation model with no surface-acquisition checkpoint. Task 9 remains incomplete; the next
+action is to re-run Phase 3 Task 9.
+
+The next Task 9 preflight also stopped correctly because Architecture classified active-scene/
+transition cross-field defects as `invalid_scene_graph` while the Task 9 instruction classified
+the same schema-passable defects as `renderer_invariant_violation`. The taxonomy is now aligned:
+the Template Engine runtime-schema parse and an internal renderer semantic cross-field validator
+are both public validation layers; either fails as `invalid_scene_graph` before provider calls,
+surface acquisition, scene population, or target mutation. Task 9 remains incomplete, and the next
+action remains to re-run Phase 3 Task 9.
+
+The repeated Task 9 integration preflight found no remaining ownership, ordering, cancellation, or
+error-taxonomy contradiction. Task 9 is complete against the current canonical contracts, including
+sequential non-deduplicated provider calls, exact video request pass-through, bounded surface
+lifecycle, all seven visual nodes, single-scene and transition composition, pre-commit target
+isolation, synchronous commit, and safe cleanup/error precedence.
+
+The initial Task 10 preflight stopped correctly before implementation because the active Phase 3 documents
+left the visual-regression oracle as a golden PNG or pixel-hash choice without a canonical browser/
+pixel harness. That ambiguity is closed. The sole Phase 3 oracle is now deterministic Canvas
+command-trace goldens: human-readable JSON from the test-only recording Canvas context, stable
+test-only drawable labels, deterministic fake text metrics and media/Device handles, minimal
+normalization, a read-only visual gate, and a separate explicit baseline-update command. PNG,
+pixel-hash, screenshot, browser pinning, and real binary fixture requirements are deferred to the
+later canonical browser/headless integration layer. The repeated canonical preflight found no
+remaining determinism, security, bounded-work, or visual-regression contradiction. Task 10 is
+complete without changing either canonical architecture document.
+
+## Verification
+
+- Browser Live Preview: 9 files, 226 tests passed.
+- Scene Renderer: 21 files, 344 tests passed.
+- Template Engine: 33 files, 422 tests passed.
+- Template Schema: 22 files, 470 tests passed.
+- Web live-preview integration: 5 files, 28 tests passed.
+- Repository: 106 files, 1582 tests passed by package-result sum.
+- Visual regression: 10 fixtures, 10 command-trace goldens, 21 assertions passed.
+- Format and lint: passed.
+- Typecheck and build: 18/18 workspaces passed.
+- Secret scan: 517 repository files and available browser artifacts passed.
+- Dependency audit: no known vulnerabilities found.
+- Browser Live Preview and Scene Renderer package/public-export/import boundaries: passed.
+- Template Engine and Template Schema regressions: passed.
+- Phase 5 normative V1 consolidation: format, lint, secret scan (520 repository files and available
+  browser artifacts), 134-file local-link, 26-entry AVAILABLE-target, then-current A–Q audit, and
+  `git diff --check` gates passed. No production test/build was required for this documentation-only
+  consolidation.
+- Phase 5 pre-implementation final contract fix: format, lint, secret scan (524 repository files and
+  available browser artifacts), typecheck (18/18), tests (21/21 workspace tasks), build (18/18),
+  Scene Renderer visual gate (21/21), 26-entry AVAILABLE-target, local-link, failure-union/matrix,
+  matrix-equivalence, and `git diff --check` gates passed. The repository has no root
+  `test:visual` script; the existing canonical package-level visual command passed.
+
+## Known Issues
+
+No known pre-implementation contract omission; independent review has not yet re-certified Phase 5,
+so the implementation gate remains closed.
+
+## Next Recommended Task
+
+> Phase 5 Task 1 — Independent Documentation Re-Review & Implementation Gate.
+
+Rerun the independent documentation review from the beginning against the consolidated normative
+V1 contract without treating this task as proof. Do not begin Phase 5 Task 2 until the review
+reports Blocker/High/Medium/Low = `0/0/0/0`.

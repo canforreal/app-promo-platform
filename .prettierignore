@@ -1,0 +1,13 @@
+.next
+.pnpm-store
+.turbo
+.vs
+coverage
+dist
+node_modules
+pnpm-lock.yaml
+
+# Source-of-truth documentation is formatted intentionally by hand.
+AGENTS.md
+ARCHITECTURE.md
+docs

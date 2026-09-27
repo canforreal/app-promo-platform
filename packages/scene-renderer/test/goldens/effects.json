@@ -1,0 +1,732 @@
+{
+  "fixture": "effects",
+  "surfaces": [
+    {
+      "surface": "target",
+      "commands": [
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "drawImage",
+          "args": ["surface:scene-a", 0, 0]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        }
+      ]
+    },
+    {
+      "surface": "scratch",
+      "commands": [
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 2, 3]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "beginPath",
+          "args": []
+        },
+        {
+          "op": "rect",
+          "args": [0, 0, 20, 10]
+        },
+        {
+          "op": "clip",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "set:shadowOffsetX",
+          "args": [0]
+        },
+        {
+          "op": "set:shadowOffsetY",
+          "args": [0]
+        },
+        {
+          "op": "set:shadowBlur",
+          "args": [3]
+        },
+        {
+          "op": "set:shadowColor",
+          "args": ["rgba(255,0,0,0.5)"]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["rgba(255,0,0,0.5)"]
+        },
+        {
+          "op": "fillRect",
+          "args": [0, 0, 20, 10]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 2, 3]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "beginPath",
+          "args": []
+        },
+        {
+          "op": "rect",
+          "args": [0, 0, 3, 2]
+        },
+        {
+          "op": "clip",
+          "args": []
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["rgba(231,231,231,0.0875)"]
+        },
+        {
+          "op": "fillRect",
+          "args": [0, 0, 1, 1]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["rgba(7,7,7,0.0875)"]
+        },
+        {
+          "op": "fillRect",
+          "args": [1, 0, 1, 1]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["rgba(67,67,67,0.0875)"]
+        },
+        {
+          "op": "fillRect",
+          "args": [2, 0, 1, 1]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["rgba(69,69,69,0.0875)"]
+        },
+        {
+          "op": "fillRect",
+          "args": [0, 1, 1, 1]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["rgba(255,255,255,0.0875)"]
+        },
+        {
+          "op": "fillRect",
+          "args": [1, 1, 1, 1]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["rgba(148,148,148,0.0875)"]
+        },
+        {
+          "op": "fillRect",
+          "args": [2, 1, 1, 1]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 2, 3]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "beginPath",
+          "args": []
+        },
+        {
+          "op": "rect",
+          "args": [0, 0, 20, 10]
+        },
+        {
+          "op": "clip",
+          "args": []
+        },
+        {
+          "op": "beginPath",
+          "args": []
+        },
+        {
+          "op": "moveTo",
+          "args": [1, 0]
+        },
+        {
+          "op": "arc",
+          "args": [0, 0, 1, 0, 6.283185307179586]
+        },
+        {
+          "op": "moveTo",
+          "args": [6, 0]
+        },
+        {
+          "op": "arc",
+          "args": [5, 0, 1, 0, 6.283185307179586]
+        },
+        {
+          "op": "moveTo",
+          "args": [11, 0]
+        },
+        {
+          "op": "arc",
+          "args": [10, 0, 1, 0, 6.283185307179586]
+        },
+        {
+          "op": "moveTo",
+          "args": [16, 0]
+        },
+        {
+          "op": "arc",
+          "args": [15, 0, 1, 0, 6.283185307179586]
+        },
+        {
+          "op": "moveTo",
+          "args": [1, 5]
+        },
+        {
+          "op": "arc",
+          "args": [0, 5, 1, 0, 6.283185307179586]
+        },
+        {
+          "op": "moveTo",
+          "args": [6, 5]
+        },
+        {
+          "op": "arc",
+          "args": [5, 5, 1, 0, 6.283185307179586]
+        },
+        {
+          "op": "moveTo",
+          "args": [11, 5]
+        },
+        {
+          "op": "arc",
+          "args": [10, 5, 1, 0, 6.283185307179586]
+        },
+        {
+          "op": "moveTo",
+          "args": [16, 5]
+        },
+        {
+          "op": "arc",
+          "args": [15, 5, 1, 0, 6.283185307179586]
+        },
+        {
+          "op": "set:fillStyle",
+          "args": ["rgba(0,255,0,0.5)"]
+        },
+        {
+          "op": "fill",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 2, 3]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "beginPath",
+          "args": []
+        },
+        {
+          "op": "rect",
+          "args": [0, 0, 20, 10]
+        },
+        {
+          "op": "clip",
+          "args": []
+        },
+        {
+          "op": "beginPath",
+          "args": []
+        },
+        {
+          "op": "moveTo",
+          "args": [0, 0]
+        },
+        {
+          "op": "lineTo",
+          "args": [0, 10]
+        },
+        {
+          "op": "moveTo",
+          "args": [5, 0]
+        },
+        {
+          "op": "lineTo",
+          "args": [5, 10]
+        },
+        {
+          "op": "moveTo",
+          "args": [10, 0]
+        },
+        {
+          "op": "lineTo",
+          "args": [10, 10]
+        },
+        {
+          "op": "moveTo",
+          "args": [15, 0]
+        },
+        {
+          "op": "lineTo",
+          "args": [15, 10]
+        },
+        {
+          "op": "moveTo",
+          "args": [0, 0]
+        },
+        {
+          "op": "lineTo",
+          "args": [20, 0]
+        },
+        {
+          "op": "moveTo",
+          "args": [0, 5]
+        },
+        {
+          "op": "lineTo",
+          "args": [20, 5]
+        },
+        {
+          "op": "set:lineWidth",
+          "args": [1]
+        },
+        {
+          "op": "set:strokeStyle",
+          "args": ["rgba(0,0,255,0.5)"]
+        },
+        {
+          "op": "set:lineCap",
+          "args": ["butt"]
+        },
+        {
+          "op": "set:lineJoin",
+          "args": ["miter"]
+        },
+        {
+          "op": "stroke",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "restore",
+          "args": []
+        }
+      ]
+    },
+    {
+      "surface": "scene-a",
+      "commands": [
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [1]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "set:filter",
+          "args": ["none"]
+        },
+        {
+          "op": "clearRect",
+          "args": [0, 0, 64, 36]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [0.75]
+        },
+        {
+          "op": "set:filter",
+          "args": ["blur(1px)"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "drawImage",
+          "args": ["surface:scratch", 0, 0]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [0.75]
+        },
+        {
+          "op": "set:filter",
+          "args": ["blur(1px)"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "drawImage",
+          "args": ["surface:scratch", 0, 0]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [0.75]
+        },
+        {
+          "op": "set:filter",
+          "args": ["blur(1px)"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "drawImage",
+          "args": ["surface:scratch", 0, 0]
+        },
+        {
+          "op": "restore",
+          "args": []
+        },
+        {
+          "op": "save",
+          "args": []
+        },
+        {
+          "op": "setTransform",
+          "args": [1, 0, 0, 1, 0, 0]
+        },
+        {
+          "op": "set:globalAlpha",
+          "args": [0.75]
+        },
+        {
+          "op": "set:filter",
+          "args": ["blur(1px)"]
+        },
+        {
+          "op": "set:globalCompositeOperation",
+          "args": ["source-over"]
+        },
+        {
+          "op": "drawImage",
+          "args": ["surface:scratch", 0, 0]
+        },
+        {
+          "op": "restore",
+          "args": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "duration-variant-template",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Duration Variants", "locale": "en" },
+  "category": { "categoryId": "video" },
+  "accessTier": "creator",
+  "canvas": { "width": 1080, "height": 1920 },
+  "themeTokens": {
+    "primary": "#112233",
+    "secondary": "#223344",
+    "accent": "#334455",
+    "background": "#445566",
+    "text": "#FFFFFF"
+  },
+  "inputs": [
+    { "id": "music", "type": "audio", "label": "Music", "required": false }
+  ],
+  "scenes": [
+    {
+      "id": "first",
+      "durationMs": 3000,
+      "layers": [
+        {
+          "id": "animated-shape",
+          "type": "shape",
+          "transform": { "x": 0, "y": 0, "width": 100, "height": 100 },
+          "activeRange": { "startMs": 0, "endMs": 1500 },
+          "shape": "rectangle",
+          "fill": { "kind": "theme", "token": "primary" },
+          "animations": [
+            {
+              "property": "x",
+              "keyframes": [
+                { "timeMs": 0, "value": 0, "easing": "linear" },
+                { "timeMs": 1500, "value": 500, "easing": "easeOut" }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "id": "second", "durationMs": 3000, "layers": [] }
+  ],
+  "transitions": [
+    {
+      "fromSceneId": "first",
+      "toSceneId": "second",
+      "type": "slide",
+      "durationMs": 500,
+      "easing": "easeInOut"
+    }
+  ],
+  "durationVariants": [
+    { "id": "short", "sceneDurationsMs": { "first": 2000, "second": 2000 } },
+    { "id": "long", "sceneDurationsMs": { "first": 4000, "second": 4000 } }
+  ],
+  "audioTracks": [
+    {
+      "id": "music-track",
+      "source": { "kind": "input", "inputId": "music" },
+      "startMs": 0,
+      "endMs": 3000,
+      "volume": 0.8,
+      "loop": false,
+      "fadeInMs": 100,
+      "fadeOutMs": 100
+    }
+  ]
+}

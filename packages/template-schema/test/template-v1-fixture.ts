@@ -1,0 +1,197 @@
+export function validTemplateV1Input(): Record<string, unknown> {
+  return {
+    schemaVersion: "1.0",
+    templateId: "semantic-template",
+    templateVersion: "1.0.0",
+    metadata: { name: "Semantic Template", locale: "en-US" },
+    category: { categoryId: "productivity" },
+    accessTier: "creator",
+    canvas: { width: 1080, height: 1920 },
+    themeTokens: {
+      primary: "#112233",
+      secondary: "#223344",
+      accent: "#334455",
+      background: "#445566",
+      text: "#FFFFFF",
+      muted: "#778899",
+    },
+    inputs: [
+      { id: "app-name", type: "text", label: "App name", required: true },
+      { id: "brand-color", type: "color", label: "Brand", required: false },
+      { id: "hero-image", type: "image", label: "Hero", required: true },
+      { id: "demo-video", type: "video", label: "Demo", required: false },
+      { id: "music-input", type: "audio", label: "Music", required: false },
+      {
+        id: "brand-font",
+        type: "font",
+        label: "Font",
+        required: false,
+        defaultValue: "font-main",
+      },
+    ],
+    dependencies: [
+      {
+        dependencyId: "font-main",
+        type: "font",
+        resourceId: "font-resource",
+        version: "1.0.0",
+      },
+      {
+        dependencyId: "device-frame",
+        type: "device",
+        resourceId: "device-resource",
+        version: "1.0.0",
+      },
+      {
+        dependencyId: "image-asset",
+        type: "asset",
+        mediaType: "image",
+        resourceId: "image-resource",
+        version: "1.0.0",
+      },
+      {
+        dependencyId: "video-asset",
+        type: "asset",
+        mediaType: "video",
+        resourceId: "video-resource",
+        version: "1.0.0",
+      },
+      {
+        dependencyId: "audio-asset",
+        type: "asset",
+        mediaType: "audio",
+        resourceId: "audio-resource",
+        version: "1.0.0",
+      },
+    ],
+    scenes: [
+      {
+        id: "intro",
+        durationMs: 2000,
+        layers: [
+          {
+            id: "headline",
+            type: "text",
+            transform: { x: 100, y: 100, width: 800, height: 200 },
+            content: { kind: "input", inputId: "app-name" },
+            fontDependencyId: "font-main",
+            fontInputId: "brand-font",
+            fontSize: 64,
+            fontWeight: 700,
+            lineHeight: 1.2,
+            letterSpacing: 0,
+            textAlign: "center",
+            verticalAlign: "middle",
+            color: { kind: "theme", token: "text" },
+            overflow: "shrink",
+            minFontSize: 24,
+            animations: [
+              {
+                property: "x",
+                keyframes: [
+                  { timeMs: 0, value: 0, easing: "linear" },
+                  { timeMs: 1500, value: 100, easing: "easeOut" },
+                ],
+              },
+            ],
+          },
+          {
+            id: "backdrop",
+            type: "shape",
+            transform: { x: 0, y: 0, width: 1080, height: 1920 },
+            shape: "rectangle",
+            fill: { kind: "theme", token: "background" },
+            stroke: { kind: "input", inputId: "brand-color" },
+          },
+          {
+            id: "card",
+            type: "card",
+            transform: { x: 50, y: 400, width: 980, height: 500 },
+            background: { kind: "theme", token: "muted" },
+            borderRadius: 32,
+            borderColor: { kind: "theme", token: "accent" },
+          },
+          {
+            id: "glow",
+            type: "effect",
+            transform: { x: 0, y: 0, width: 1080, height: 1920 },
+            effect: {
+              type: "glow",
+              color: { kind: "theme", token: "primary" },
+              intensity: 0.5,
+              blur: 20,
+            },
+          },
+          {
+            id: "intro-group",
+            type: "group",
+            transform: { x: 0, y: 0, width: 1080, height: 1920 },
+            childLayerIds: ["headline", "card"],
+          },
+        ],
+      },
+      {
+        id: "outro",
+        durationMs: 2000,
+        layers: [
+          {
+            id: "hero",
+            type: "image",
+            transform: { x: 0, y: 0, width: 500, height: 900 },
+            source: { kind: "input", inputId: "hero-image" },
+            fit: "cover",
+          },
+          {
+            id: "demo",
+            type: "video",
+            transform: { x: 500, y: 0, width: 500, height: 900 },
+            source: { kind: "asset", dependencyId: "video-asset" },
+            fit: "contain",
+          },
+          {
+            id: "phone",
+            type: "device",
+            transform: { x: 200, y: 900, width: 680, height: 900 },
+            deviceDependencyId: "device-frame",
+            screenSource: { kind: "input", inputId: "demo-video" },
+            screenFit: "cover",
+          },
+        ],
+      },
+    ],
+    transitions: [
+      {
+        fromSceneId: "intro",
+        toSceneId: "outro",
+        type: "fade",
+        durationMs: 500,
+        easing: "easeInOut",
+      },
+    ],
+    aspectVariants: [
+      {
+        id: "square",
+        canvas: { width: 1080, height: 1080 },
+        layerOverrides: {
+          headline: { fontSize: 54, minFontSize: 20, maxLines: 2 },
+          hero: { transform: { x: 40, width: 1000 }, visible: true },
+        },
+      },
+    ],
+    durationVariants: [
+      { id: "long", sceneDurationsMs: { intro: 2500, outro: 2500 } },
+    ],
+    audioTracks: [
+      {
+        id: "music",
+        source: { kind: "input", inputId: "music-input" },
+        startMs: 0,
+        endMs: 3000,
+        volume: 0.8,
+        loop: false,
+        fadeInMs: 250,
+        fadeOutMs: 250,
+      },
+    ],
+  };
+}

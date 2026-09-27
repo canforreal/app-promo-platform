@@ -1,0 +1,20 @@
+{
+  "name": "@app-promo/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "node --watch --experimental-strip-types src/index.ts",
+    "lint": "eslint .",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@app-promo/database": "workspace:*",
+    "@app-promo/queue": "workspace:*",
+    "@app-promo/storage": "workspace:*",
+    "zod": "4.6.5"
+  }
+}

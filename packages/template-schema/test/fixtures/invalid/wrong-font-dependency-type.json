@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "wrong-font-type",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Invalid", "locale": "en" },
+  "category": { "categoryId": "test" },
+  "accessTier": "free",
+  "canvas": { "width": 100, "height": 100 },
+  "themeTokens": {
+    "primary": "#111111",
+    "secondary": "#222222",
+    "accent": "#333333",
+    "background": "#444444",
+    "text": "#FFFFFF"
+  },
+  "dependencies": [
+    {
+      "dependencyId": "not-font",
+      "type": "device",
+      "resourceId": "device",
+      "version": "1.0.0"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1000,
+      "layers": [
+        {
+          "id": "text",
+          "type": "text",
+          "transform": { "x": 0, "y": 0, "width": 100, "height": 100 },
+          "content": { "kind": "static", "value": "Text" },
+          "fontDependencyId": "not-font",
+          "fontSize": 20,
+          "fontWeight": 400,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "textAlign": "left",
+          "verticalAlign": "top",
+          "color": { "kind": "theme", "token": "text" },
+          "overflow": "clip"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "audio-template",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Audio", "locale": "en" },
+  "category": { "categoryId": "music" },
+  "accessTier": "creator",
+  "canvas": { "width": 1080, "height": 1920 },
+  "themeTokens": {
+    "primary": "#112233",
+    "secondary": "#223344",
+    "accent": "#334455",
+    "background": "#445566",
+    "text": "#FFFFFF"
+  },
+  "inputs": [
+    { "id": "music", "type": "audio", "label": "Music", "required": true }
+  ],
+  "dependencies": [
+    {
+      "dependencyId": "sound-effect",
+      "type": "asset",
+      "mediaType": "audio",
+      "resourceId": "sound-resource",
+      "version": "1.0.0"
+    }
+  ],
+  "scenes": [{ "id": "scene", "durationMs": 4000, "layers": [] }],
+  "audioTracks": [
+    {
+      "id": "music-track",
+      "source": { "kind": "input", "inputId": "music" },
+      "startMs": 0,
+      "endMs": 3000,
+      "sourceOffsetMs": 100,
+      "volume": 0.75,
+      "loop": false,
+      "fadeInMs": 200,
+      "fadeOutMs": 300
+    },
+    {
+      "id": "effect-track",
+      "source": { "kind": "asset", "dependencyId": "sound-effect" },
+      "startMs": 1000,
+      "volume": 1,
+      "loop": true
+    }
+  ]
+}

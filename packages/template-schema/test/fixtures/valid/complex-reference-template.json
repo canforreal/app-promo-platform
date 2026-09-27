@@ -1,0 +1,192 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "complex-reference-template",
+  "templateVersion": "1.2.3",
+  "metadata": {
+    "name": "Complex Reference",
+    "locale": "en-US",
+    "description": "Bounded integration fixture."
+  },
+  "category": { "categoryId": "productivity", "subcategoryId": "tasks" },
+  "tags": ["animated", "responsive"],
+  "accessTier": "pro",
+  "canvas": { "width": 1080, "height": 1920 },
+  "themeTokens": {
+    "primary": "#112233",
+    "secondary": "#223344",
+    "accent": "#334455",
+    "background": "#445566",
+    "text": "#FFFFFF",
+    "surface": "#667788"
+  },
+  "inputs": [
+    {
+      "id": "title",
+      "type": "text",
+      "label": "Title",
+      "required": true,
+      "defaultValue": "Launch"
+    },
+    { "id": "hero", "type": "image", "label": "Hero", "required": true },
+    { "id": "music", "type": "audio", "label": "Music", "required": false },
+    {
+      "id": "brand",
+      "type": "color",
+      "label": "Brand",
+      "required": false,
+      "defaultValue": "#abcdef"
+    },
+    {
+      "id": "font-choice",
+      "type": "font",
+      "label": "Font",
+      "required": false,
+      "defaultValue": "font-main"
+    }
+  ],
+  "dependencies": [
+    {
+      "dependencyId": "font-main",
+      "type": "font",
+      "resourceId": "font-resource",
+      "version": "1.0.0"
+    },
+    {
+      "dependencyId": "device-main",
+      "type": "device",
+      "resourceId": "device-resource",
+      "version": "2.0.0"
+    },
+    {
+      "dependencyId": "image-main",
+      "type": "asset",
+      "mediaType": "image",
+      "resourceId": "image-resource",
+      "version": "1.0.0"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "intro",
+      "durationMs": 3000,
+      "layers": [
+        {
+          "id": "background",
+          "type": "shape",
+          "transform": { "x": 0, "y": 0, "width": 1080, "height": 1920 },
+          "shape": "rectangle",
+          "fill": { "kind": "theme", "token": "background" }
+        },
+        {
+          "id": "card",
+          "type": "card",
+          "transform": { "x": 80, "y": 150, "width": 920, "height": 600 },
+          "background": { "kind": "theme", "token": "surface" },
+          "borderRadius": 32,
+          "borderColor": { "kind": "input", "inputId": "brand" },
+          "borderWidth": 2,
+          "shadowPreset": "lg"
+        },
+        {
+          "id": "headline",
+          "type": "text",
+          "transform": { "x": 120, "y": 200, "width": 840, "height": 200 },
+          "content": { "kind": "input", "inputId": "title" },
+          "fontDependencyId": "font-main",
+          "fontInputId": "font-choice",
+          "fontSize": 72,
+          "fontWeight": 700,
+          "lineHeight": 1.2,
+          "letterSpacing": 0,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "color": { "kind": "theme", "token": "text" },
+          "overflow": "shrink",
+          "minFontSize": 24,
+          "animations": [
+            {
+              "property": "opacity",
+              "keyframes": [
+                { "timeMs": 0, "value": 0, "easing": "linear" },
+                { "timeMs": 1000, "value": 1, "easing": "easeOut" }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "hero-layer",
+          "type": "image",
+          "transform": { "x": 200, "y": 800, "width": 680, "height": 900 },
+          "source": { "kind": "input", "inputId": "hero" },
+          "fit": "cover"
+        },
+        {
+          "id": "phone",
+          "type": "device",
+          "transform": { "x": 250, "y": 780, "width": 580, "height": 1000 },
+          "deviceDependencyId": "device-main",
+          "screenSource": { "kind": "asset", "dependencyId": "image-main" },
+          "screenFit": "contain"
+        },
+        {
+          "id": "glow",
+          "type": "effect",
+          "transform": { "x": 100, "y": 700, "width": 880, "height": 1000 },
+          "effect": {
+            "type": "glow",
+            "color": { "kind": "theme", "token": "accent" },
+            "intensity": 0.5,
+            "blur": 40
+          }
+        },
+        {
+          "id": "content-group",
+          "type": "group",
+          "transform": { "x": 0, "y": 0, "width": 1080, "height": 1920 },
+          "childLayerIds": ["headline", "hero-layer"]
+        },
+        {
+          "id": "root-group",
+          "type": "group",
+          "transform": { "x": 0, "y": 0, "width": 1080, "height": 1920 },
+          "childLayerIds": ["content-group", "card"]
+        }
+      ]
+    },
+    { "id": "outro", "durationMs": 2500, "layers": [] }
+  ],
+  "transitions": [
+    {
+      "fromSceneId": "intro",
+      "toSceneId": "outro",
+      "type": "zoom",
+      "durationMs": 500,
+      "easing": "easeInOut"
+    }
+  ],
+  "aspectVariants": [
+    {
+      "id": "square",
+      "canvas": { "width": 1080, "height": 1080 },
+      "layerOverrides": {
+        "headline": { "fontSize": 56, "minFontSize": 20 },
+        "phone": { "transform": { "y": 500, "height": 500 } }
+      }
+    }
+  ],
+  "durationVariants": [
+    { "id": "short", "sceneDurationsMs": { "intro": 2500, "outro": 2000 } }
+  ],
+  "audioTracks": [
+    {
+      "id": "music-track",
+      "source": { "kind": "input", "inputId": "music" },
+      "startMs": 0,
+      "endMs": 3500,
+      "volume": 0.8,
+      "loop": false,
+      "fadeInMs": 200,
+      "fadeOutMs": 200
+    }
+  ]
+}

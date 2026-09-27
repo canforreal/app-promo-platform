@@ -1,0 +1,308 @@
+# Phase 5 — Local/Test Image Output Validation Plan
+
+## Status
+
+IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE
+
+Phase 4 Browser Live Preview is COMPLETE AND CLOSED. The independent Phase 5 documentation review
+passed at `Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate. Task 2 is
+complete; Task 3 has not started and requires review of the Task 2 completion evidence first.
+
+Canonical contract:
+[`LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`](../architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md).
+
+## 1. Objective and boundary
+
+Prove in repository-owned local/test tooling that the completed Template Engine, Scene Renderer,
+and Browser Live Preview stack can render explicit logical-time frames, encode PNG through browser
+Canvas, decode it, and pass deterministic structural/alpha/exact-RGBA validation.
+
+```text
+Template Schema → Template Engine → Scene Renderer → Browser Live Preview
+→ Local/Test Image Output Validation → Template Studio → Production Render Infrastructure
+```
+
+Phase 5 adds no user-facing/public export API, queue, worker, storage, credits, JPG/WebP/video,
+Template Studio, or production rendering. PNGs/goldens are local/test evidence only.
+
+## 2. Root-cause simplification
+
+Rounds 5–8 made one long-lived container install/build while networked, prove a host/container
+network-lock handshake, disconnect it, then continue from mutable mounted projections and Prepared
+Metadata V3 `.next` hashes. That made the boundary depend on mount matrices, transition timing,
+request/ack files, build/runtime mutation, and duplicated identity proofs. This complexity repeatedly
+generated contradictory requirements.
+
+The active model is:
+
+```text
+sanitized command directory with semantic manifest identity
+→ Docker build from exact Playwright 1.63.0 Noble base digest
+→ exact derived image ID and labels
+→ docker run by image ID with --network none + --read-only
+→ optional safe output exchange
+→ exact owned cleanup
+```
+
+Runtime source/validation/bootstrap mounts, the anonymous build volume, bridge network,
+network-lock/disconnect/acknowledgement, Prepared Metadata V3, and `.next` pre/post hash gates are
+superseded and non-authoritative.
+
+## 3. Frozen decisions
+
+- PNG only; dedicated logical-size Canvas, DPR 1, alpha preserved, explicit `timeMs`.
+- Oracle: committed frame → pre-encode RGBA → encode/signature/decode → exact round trip → alpha
+  sentinels → exact profile-golden decoded RGBA.
+- One authoritative Linux/x64 OCI raster profile is used from Linux CI and Windows Docker hosts.
+- Base is exactly `mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27`
+  for `linux/amd64`; raster contract is `pw-1.63.0-noble-amd64-v1`.
+- The OCI index digest is distinct from the exact expected Linux/amd64 local image/config ID
+  `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`;
+  exact platform pull plus `.Id`/`.Os`/`.Architecture` inspection is authoritative, while
+  `.RepoDigests` is diagnostic-only.
+- Exact direct root devDependency is `playwright@1.63.0`; Task 2 chooses no environment version.
+- The image-supplied Chromium is used; no browser install/download occurs.
+- Root `pnpm@11.19.0` is activated by Corepack and verified before frozen install.
+- `source-files.json` is the exact non-recursive source/tooling allowlist.
+- Every sanitized context physically contains Environment Bootstrap V1.
+- Docker builder receives only `<host-run-root>/context/`, whose exact bytes/path set is bound by
+  Build Context Manifest V1, never the repository checkout. Host modes are non-semantic; Linux
+  normalizes regular files to `0644` and directories to `0755` before source use.
+- Build-context regular files and their strictly derived parent directories are separate exact
+  sets; extra files and extra/empty directories are forbidden.
+- Command validation inputs are baked into the derived image, not runtime-mounted.
+- Exactly one Dockerfile application `RUN` may use `--network=default`, solely for exact Corepack/
+  pnpm activation and `pnpm install --frozen-lockfile`; every later `RUN` explicitly uses
+  `--network=none`.
+- Runtime is exact image ID, `--network none`, `--read-only`, tmpfs `/tmp`, `--shm-size=1gb`.
+- Runtime has no source/input/bootstrap/repository/cache mount. Only update/inspect mount the private
+  exchange; profile-probe is canonical-JSON stdout-only.
+- The image preserves `LANG=C.UTF-8`, `LC_ALL=C.UTF-8`, and
+  `PLAYWRIGHT_BROWSERS_PATH=/ms-playwright`; entrypoint `PATH` is immutable-base operational state,
+  while Next and Chromium receive explicit child allowlists. Runtime identity is the official-image
+  default `root`/UID 0/GID 0, no Dockerfile or `docker run --user` override is permitted, and
+  `/tmp/home` is verified root:root mode `0700`.
+- Prepared Runtime V1 is internal consistency metadata; derived image ID binds filesystem bytes.
+- Docker image labels are host-verified and inherited; `docker run` adds only `run-id` and
+  `derived-image-id`. Runtime verifies baked control files, never Docker metadata.
+- The host owns an exact random run root, name, cidfile, verified stop/kill/rm lifecycle, and
+  run-tag-only image cleanup.
+- Next `16.3.5` is started with `process.execPath` and the verified installed
+  `./dist/bin/next`; runtime never uses `pnpm exec next start`.
+- Validate and inspect send exact committed golden PNG bytes through the comparison-aware Browser
+  Bridge; expected/actual RGBA comparison and inspect diff encoding remain in the same browser realm.
+- Prepare always runs the mandatory network-none runtime/browser/bridge-discovery smoke.
+- Phase 3 command traces and lower-layer public contracts remain unchanged.
+- Task 4 is the sole runtime repository writer for goldens/manifests/inspect artifacts.
+
+## 4. Exact command-context matrix
+
+The following is the single exact command-context matrix. Environment Bootstrap V1 is a common
+physical input in all five sanitized contexts; there is no command that omits it.
+
+| Input | `prepare` | `profile-probe` | `validate` | `update` | `inspect` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| source/tooling allowlist | yes | yes | yes | yes | yes |
+| Environment Bootstrap V1 | yes | yes | yes | yes | yes |
+| `profiles.json` | no | no | yes | yes | yes |
+| resource manifest + referenced resources/licenses | no | no | yes | yes | yes |
+| fixture registry + referenced template/runtime files | no | no | yes | yes | yes |
+| active-profile Golden Manifest + expected PNGs | no | no | yes | no | yes |
+
+Every context also contains Source Identity V1, Build Context Manifest V1, and the listed
+Dockerfile. Prepare and profile-probe have no validation input beyond the common bootstrap. No
+additional command-dependent validation input exists in Phase 5 V1. Runtime never mounts any of
+these inputs. Every command's Build Context Manifest binds the hash of the bootstrap file that is
+physically present in that context.
+
+Repository Source Identity V1 is stored at `__phase5/source-identity.json` in the context and
+`/workspace/repo/.image-validation/source-identity.json` in the image. Build Context Manifest V1 is
+stored at `__phase5/build-context.json`; it binds command, sorted paths, lengths, hashes, and
+`buildContextSha256`. Prepared Runtime V1 is stored at
+`/workspace/repo/.image-validation/prepared-runtime.json`. Section 4 of the canonical architecture
+defines their exact schemas, canonical compact-JSON-plus-LF bytes, and hash exclusions. Actual-set
+equality is mandatory; Docker transport bytes and host file metadata are not identity inputs.
+Its exact file set and strictly derived directory set are verified independently. Every canonical
+path list, including Update/Inspect transfer `files[]`, uses ascending Unicode code-unit comparison
+over normalized POSIX paths; locale-, OS-, or filesystem-order sorting is forbidden.
+
+Build order is exact:
+
+```text
+template-schema → template-engine → scene-renderer → browser-live-preview
+→ validation-flagged Next production build
+```
+
+The launcher invokes only `docker buildx build --platform=linux/amd64 --load`, writes
+`--iidfile=<host-run-root>/derived-image.id`, assigns the preverified run-unique tag
+`app-promo-image-validation:<runId>`, supplies the exact image labels, and passes the sanitized
+`<host-run-root>/context` directory. Derived ID is exact
+`sha256:<64 lowercase hex>` and image inspect must prove
+`.Os == "linux"`, `.Architecture == "amd64"`, and every required label. Runtime ownership is exact
+CID/name plus `.Image`/`.Config.Image` equality to the derived ID, the complete inherited image
+Phase 5 label set, and only the added `run-id`/`derived-image-id` container labels. Cleanup mutates
+only the verified CID and removes only the verified run-unique tag without force; it never removes
+by image ID or prunes shared state.
+
+Before build, direct argv runs exactly
+`docker image pull --platform=linux/amd64 <immutable-index-reference>`, then inspects both the
+frozen expected image/config ID and the immutable reference with `--platform=linux/amd64`. Both
+must resolve to `.Id == sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
+`.Os == "linux"`, and `.Architecture == "amd64"`. `.RepoDigests` is diagnostic-only. Pull,
+platform-inspect support, absence, or identity mismatch is `unsupported_environment / base_image`.
+Runtime inherits exact root UID/GID `0:0`; Dockerfile `USER` changes and `docker run --user`/`-u`
+are forbidden. Entrypoint verifies UID/GID before creating root:root mode-0700 `/tmp/home`; identity
+mismatch is `unsupported_environment / runtime_identity`.
+
+## 5. Retained oracle/resource/writer contracts
+
+The simplification does not change:
+
+- exact six fixtures: `static-core`, `text-font`, `media-device`, `group-responsive`, `animated`,
+  and `transition`;
+- Resource Manifest V1, Fixture Registry V1, profile fingerprint, and Golden Manifest V1 hashes;
+- WOFF2/PNG/trusted-device preparation, font coverage/fallback rejection, and exact wrappers;
+- same-realm actual/expected PNG decode, intrinsic-size-before-draw, alpha sentinels, full RGBA
+  equality, mismatch count, and deterministic inspect diff PNG;
+- the existing public Canvas adapter/controller chain;
+- late async tracking, finalizer acknowledgements, and resource quiescence before page close;
+- safe writer, update rollback, final-leaf/reparse/volume security, active-profile golden root;
+- Diagnostic JSON V2, three base artifacts per tuple plus a mismatch-only bridge diff, Inspect
+  Result V3, all-mismatch ordering, and mismatch/write-back precedence;
+- Update Transfer Result V1, Diagnostic JSON V2, and Inspect Result V3 exact active schemas,
+  canonical `result.json`/`result.sha256` bytes, payload exact-set verification, and safe paths;
+- Private Browser Bridge V1 exact global, comparison-discriminated request/response unions, base64
+  byte ownership, literal Scene Graph `"1.1"` receipt, closed error code/stage types,
+  generation/request IDs, timeout/late-result handling, and stale-generation rejection;
+- redaction and production-export separation.
+
+## 6. Phase tasks and ownership
+
+### Task 0 — Scope Recovery, Canonical Contract & Documentation Freeze
+
+**Complete.** Established Phase 5 scope and the independent review gate.
+
+### Task 1 — Independent Documentation Review & Implementation Gate
+
+**Complete.** The independent source-of-truth review recorded final unresolved counts of
+`Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate.
+
+### Task 2 — Immutable Validation Image & Browser Capture Foundation
+
+**Complete.**
+
+Owns `source-files.json`, literal pinned bootstrap, Dockerfile, exact `playwright@1.63.0`
+dependency/lockfile change, sanitized directory context builder, Source Identity V1, Build Context
+Manifest V1, separate exact file/directory sets, canonical path comparator, Linux-normalized modes,
+base operational ENV verification, exact index/platform pull and expected Linux/amd64 image/config
+ID proof, root `0:0` runtime identity, root-owned `/tmp/home`, exact buildx
+platform/load/iidfile/tag flow, per-`RUN` network boundary, derived-image proof,
+Prepared Runtime V1, private runtime entrypoint, sanitized Next/browser environment, validation
+route/readiness, direct Node/verified Next CLI launch, comparison-aware Private Browser Bridge V1,
+mandatory prepare smoke, prepare/probe, network-none/read-only launcher, inherited-label proof,
+exact timed run-root/CID/tag cleanup, host-only Docker metadata verification, existing Canvas adapters,
+Task 4 resource + Task 5 controller foundation, same-realm decode, closed bridge error unions,
+late-result tracking, and quiescence foundation. It owns no final profile catalog or golden writer.
+
+### Task 3 — Deterministic Resources, Fixtures & Environment Profile
+
+Owns resource manifest/resources/licenses; exact-six fixture registry/files; image/font/device
+preparation/mapping/finalizer proof; alpha and encode/decode oracle tests; and final profile. It
+verifies Task 2 probe stdout and combines attestation with resource/fixture hashes into
+`profiles.json`. It writes no golden.
+
+### Task 4 — Golden Oracle, Validation Commands & Safe Host Write-Back
+
+Owns final validate/update/inspect orchestration and input selection; Golden Manifest V1; committed
+golden validation; Update Transfer Result V1; Inspect Result V3/Diagnostic JSON V2; conditional
+three/four-file artifact cardinality; exact update payload-to-repository mapping; exchange
+validation; safe atomic writer; update transaction/rollback; `.gitignore` acceptance; golden-root
+policy; and initial goldens via ordinary update. It supplies expected PNG bytes to the bridge,
+consumes its comparison/diff result without a Node-side pixel oracle, and owns exact inspect paths
+and raw-PNG SHA semantics. It is the sole runtime repository writer.
+
+### Task 5 — CI, Security, Determinism & Lifecycle Hardening
+
+Owns context secret isolation and tamper/traversal; base/derived image ownership; runtime
+network-none/read-only/tmpfs/no-input-mount proof; external-request rejection; profile
+reproducibility; transfer tamper; quiescence/finalizer/late-result stress; safe cleanup; bounded
+growth; the single exhaustive failure matrix; semantic-context/mode, exact pin/base-ENV,
+label-inheritance, run-root/CID,
+mandatory-smoke, direct-Next-launch, and bridge-comparison regressions; Linux CI; and regressions.
+No second writer/runtime.
+
+### Task 6 — Final Audit & Phase Closure
+
+Independently audit source, tests, fixtures/resources/goldens/manifests, declarations, lockfile, CI,
+security, filesystem behavior, public boundaries, and docs. Close only at zero findings. Do not
+begin Template Studio automatically.
+
+Task 2 is COMPLETE. Tasks 3–6 are NOT STARTED. Review the Task 2 completion evidence before
+authorizing Task 3.
+
+## 7. Planned commands
+
+```text
+pnpm image:validate:prepare
+pnpm image:validate:profile-probe -- --json
+pnpm image:validate
+pnpm image:validate:update
+pnpm image:validate:inspect
+```
+
+Each builds/cleans its own derived image. Prepare proves clean build and always completes the
+mandatory runtime/browser/bridge-discovery smoke without fixture initialization. Probe works before profiles
+and writes no repository file. Validate is read-only. Update has no old-golden input and uses
+transactional host write-back. Inspect processes all tuples and writes only verified artifacts.
+
+## 8. Dependency, CI, and platform policy
+
+Task 0/1 add no dependency. After review passes, Task 2 may add exactly one root test-only
+dependency: exact `playwright@1.63.0`. No Puppeteer, native Canvas/image-diff,
+second automation framework, or direct optional/transitive imaging API.
+
+CI and local Docker use the same launcher/base digest. CI builds sanitized context then runs the
+derived image networkless/read-only. Native CI-container shortcut, native Windows raster profile,
+mutable tag identity, system browser, or alternate downloaded Chromium is forbidden.
+
+## 9. Failure/security policy
+
+```text
+unsafe context path/hash/create
+→ filesystem_path_failure or filesystem_write_failure / build_context
+Docker build spawn/nonzero/timeout
+→ prepared_build_failure / docker_build
+missing/invalid iidfile or label mismatch
+→ prepared_build_failure / derived_image
+exact base pull/platform/config identity failure
+→ unsupported_environment / base_image
+runtime UID/GID is not root 0:0
+→ unsupported_environment / runtime_identity
+```
+
+`oci_network_lockdown` and network request/disconnect/ack/cleanup failures are removed. Runtime
+external HTTP(S) remains `browser_resource_failure / external_request`. Existing resource,
+fixture, profile, browser, Canvas, controller, PNG, golden, transfer, filesystem, quiescence,
+timeout, and cleanup mappings remain exhaustive and precedence-controlled.
+
+Security gates: no unapproved context bytes/secrets; no runtime input mounts; exact network-none/
+read-only/tmpfs bounds; no arbitrary path/URL/template; no private byte/path/stack diagnostics; no
+public export; no production pipeline integration.
+
+## 10. Regression and completion gates
+
+Implementation retains repository format/lint/typecheck/test/build, Scene Renderer command-trace
+visual gate, Browser Live Preview/Engine/Schema regressions, secret scan, dependency audit,
+import/public-export checks, and `git diff --check`, plus applicable Phase 5 proof.
+
+Phase 5 closes only after authoritative profile/CI validation, all security/lifecycle/writer
+contracts, regressions, and Task 6 counts `Blocker 0 / High 0 / Medium 0 / Low 0`.
+
+## 11. Current implementation gate
+
+```text
+OPEN — TASK 2 COMPLETE; TASK 3 REQUIRES EXPLICIT REVIEW/START
+```
+
+Next: review the Task 2 completion evidence, then prepare and explicitly authorize Task 3. Do not
+begin Task 3 automatically.

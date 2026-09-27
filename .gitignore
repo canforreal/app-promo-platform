@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build and tool output
+.next/
+.turbo/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+.pgpass
+pgpass.conf
+*.key
+*.pem
+*.p12
+*.pfx
+
+# Logs
+*.log
+logs/
+pnpm-debug.log*
+
+# Local persistence and generated media
+/.local-data/
+/tmp/
+/temp/
+/render-temp/
+/renders/
+/var/storage/
+/var/tmp/
+/backups/
+*.backup
+*.dump
+*.sql.gz
+
+# Editors and operating systems
+.idea/
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db

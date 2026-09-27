@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Quality and integration checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: app_promo_ci_test
+          POSTGRES_USER: app_promo_ci
+          POSTGRES_PASSWORD: app_promo_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app_promo_ci -d app_promo_ci_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      APP_ENV: test
+      NEXT_PUBLIC_APP_ENV: test
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      API_HOST: "127.0.0.1"
+      API_PORT: "3001"
+      LOG_LEVEL: silent
+      CORS_ORIGINS: http://127.0.0.1:3000
+      DATABASE_URL: postgresql://app_promo_ci:app_promo_ci_password@127.0.0.1:5432/app_promo_ci_test
+      STORAGE_ROOT: ${{ runner.temp }}/app-promo/storage
+      TEMP_STORAGE_ROOT: ${{ runner.temp }}/app-promo/tmp
+      WORKER_NAME: ci-worker
+      WORKER_CONCURRENCY: "1"
+      QUEUE_POLL_INTERVAL_MS: "100"
+      QUEUE_STALE_AFTER_SECONDS: "60"
+      QUEUE_HEARTBEAT_INTERVAL_SECONDS: "10"
+      WORKER_SHUTDOWN_TIMEOUT_MS: "5000"
+      SCHEDULER_ENABLED: "false"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js and pnpm
+        uses: pnpm/setup@v1
+        with:
+          version: "11.19.0"
+          runtime: node@24
+          cache: true
+          install: false
+
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Audit high-severity dependencies
+        run: pnpm audit:dependencies
+
+      - name: Check formatting
+        run: pnpm format:check
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Run unit and foundation tests
+        run: pnpm test
+
+      - name: Build all workspaces
+        run: pnpm build
+
+      - name: Check repository and browser-build secret safety
+        run: pnpm security:secrets
+
+      - name: Run isolated storage smoke test
+        run: pnpm storage:smoke
+
+      - name: Run PostgreSQL integration tests
+        run: pnpm db:test
+
+      - name: Apply migrations
+        run: pnpm db:migrate
+
+      - name: Verify repeated migration safety
+        run: pnpm db:migrate
+
+      - name: Verify migration status
+        run: pnpm db:status
+
+      - name: Run PostgreSQL queue integration tests
+        run: pnpm queue:test

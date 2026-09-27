@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+allowBuilds:
+  esbuild: true
+  unrs-resolver: true
+minimumReleaseAgeExclude:
+  - "@turbo/darwin-64@2.11.2"
+  - "@turbo/darwin-arm64@2.11.2"
+  - "@turbo/linux-64@2.11.2"
+  - "@turbo/linux-arm64@2.11.2"
+  - "@turbo/windows-64@2.11.2"
+  - "@turbo/windows-arm64@2.11.2"
+  - "@types/node@26.6.2"
+  - eslint@9.39.5
+  - turbo@2.11.2

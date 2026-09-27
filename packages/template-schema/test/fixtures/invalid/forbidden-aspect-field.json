@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0",
+  "templateId": "aspect-field",
+  "templateVersion": "1.0.0",
+  "metadata": { "name": "Invalid", "locale": "en" },
+  "category": { "categoryId": "test" },
+  "accessTier": "free",
+  "canvas": { "width": 100, "height": 100 },
+  "themeTokens": {
+    "primary": "#111111",
+    "secondary": "#222222",
+    "accent": "#333333",
+    "background": "#444444",
+    "text": "#FFFFFF"
+  },
+  "scenes": [
+    {
+      "id": "scene",
+      "durationMs": 1000,
+      "layers": [
+        {
+          "id": "shape",
+          "type": "shape",
+          "transform": { "x": 0, "y": 0, "width": 10, "height": 10 },
+          "shape": "rectangle",
+          "fill": { "kind": "theme", "token": "primary" }
+        }
+      ]
+    }
+  ],
+  "aspectVariants": [
+    {
+      "id": "square",
+      "canvas": { "width": 100, "height": 100 },
+      "layerOverrides": { "shape": { "zIndex": 2 } }
+    }
+  ]
+}
