@@ -179,7 +179,6 @@ Studio metadata is stored separately from TemplateV1 and may contain:
 
 - authoring provenance for expanded component instances;
 - draft title/notes not represented by TemplateV1;
-- user-visible checkpoint labels and authors;
 - review comments linked to stable draft/revision/layer/scene identifiers;
 - the last accepted client mutation receipt needed for idempotent save recovery.
 
@@ -234,9 +233,10 @@ Persisted Studio metadata has its own server-validated contract and version. Its
 MUST be strict and MUST NOT be forwarded to Template Engine or Browser Live Preview.
 
 Component insertion provenance is keyed by a Studio instance ID and records the selected exact
-component version plus the final concrete layer IDs. Review comments and checkpoint labels reference
-stable identifiers but do not alter rendering. Selection, panel arrangement, zoom/pan, active
-gesture, and local history never belong in persisted metadata.
+component version plus the final concrete layer IDs. Review comments reference stable identifiers
+but do not alter rendering. Checkpoint labels and authors belong to their separate immutable
+checkpoint records, not Studio metadata. Selection, panel arrangement, zoom/pan, active gesture,
+and local history never belong in persisted metadata.
 
 If metadata references a layer or scene removed by a valid edit, the same authoring transaction
 must remove the stale metadata reference. Metadata cannot resurrect deleted render content.
@@ -255,23 +255,65 @@ document                   canonical TemplateV1
 studioMetadata             separate strict metadata
 ```
 
-The workflow is:
+The closed workflow-state set is:
 
 ```text
 draft
-→ qa_pending
-→ review_pending
-→ in_review
-→ changes_requested → draft
-or
-→ approved
-→ published
+qa_pending
+qa_failed
+review_ready
+in_review
+changes_requested
+approved
+published
 ```
 
-`qa_pending` executes required automated checks and can return to `draft` with actionable failures.
-`review_pending` awaits an authorized reviewer. `in_review` records reviewer ownership. “Review &
-Polish” is the `changes_requested → draft → qa_pending` loop; edits invalidate the previous QA and
-approval. Only the exact approved revision may publish.
+`draft` is mutable authoring state with no current valid QA approval. `qa_pending` means mandatory
+machine QA is running for one exact evidence-subject revision/hash. `qa_failed` records one or more
+mandatory failures. `review_ready` means mandatory QA passed for the exact current evidence-subject
+revision/hash and no
+reviewer owns a claim. `in_review` has one active authorized reviewer claim. `changes_requested`
+records a review decision requiring authoring changes. `approved` binds human approval to the exact
+QA-passed revision/hash. `published` means the immutable version for that approved revision/hash
+exists. This state machine implements the Product flow “Draft → Automated QA → Admin Review →
+Review & Polish → Published”; those labels are not additional states.
+
+The following event/state matrix is closed; every unlisted source/event pair is rejected:
+
+| Event | Allowed source | Destination | Atomic evidence/claim behavior |
+| --- | --- | --- | --- |
+| content/metadata mutation | `draft`, `qa_failed`, `review_ready`, `in_review`, `changes_requested`, `approved` | `draft` | authorize and validate expected revision; apply validated mutation; increment revision once; clear current QA evidence, active claim, and current review/approval evidence; preserve append-only history |
+| submit QA | `draft`, `qa_failed`, `changes_requested` | `qa_pending` | require canonical document plus application/catalog prechecks and matching expected revision; increment revision once; bind idempotent request to draft/subject-revision/hash |
+| apply QA pass | `qa_pending` | `review_ready` | accept only exact still-current draft/subject-revision/hash and matching expected revision; increment revision once; append immutable QA evidence |
+| apply QA fail | `qa_pending` | `qa_failed` | accept only exact still-current draft/subject-revision/hash and matching expected revision; increment revision once; append immutable QA evidence |
+| claim review | `review_ready` | `in_review` | require `template.review`; increment revision once; atomically create the sole active reviewer claim |
+| release review | `in_review` | `review_ready` | require claim owner or explicitly authorized administrative override; increment revision once; clear only the active claim and retain current QA-pass evidence |
+| request changes | `in_review` | `changes_requested` | require claim owner or authorized override; increment revision once; append immutable decision/comment, clear claim, and retain QA evidence as historical only |
+| approve | `in_review` | `approved` | require claim owner or authorized override, current QA pass, and exact subject-revision/hash equality; increment revision once; append immutable approval and clear claim |
+| publish | `approved` | `published` | Task 15-only transaction described below; complete the final draft revision and create publication records atomically |
+
+Content/metadata mutation is rejected from `qa_pending` and `published`; a successful mutation from
+any other allowed state always returns to `draft` and never auto-runs QA. A stale QA result cannot
+change state. Submit-QA retry for the identical draft/revision/hash is idempotent and cannot create
+a conflicting workflow transition. A content mutation from `changes_requested` returns to `draft`;
+whether or not another edit was necessary, re-review always requires a new QA cycle before review
+can resume.
+
+Server `revision` represents the complete mutable draft record: canonical document, persisted
+Studio metadata, workflow state, and active claim state. Every successful mutable-draft event in
+the matrix uses `expectedRevision` and increments revision exactly once. Publication atomically
+increments the draft to its final revision, moves it to `published`, creates the immutable published
+version and publication record, and appends the publication audit event. There is no in-place
+`published → draft`; further editing creates a new mutable draft with a new `draftId` and explicit
+`basePublishedVersion`.
+
+QA/review evidence separately records `subjectRevision`, meaning the server revision produced by
+the most recent content/metadata mutation, plus its canonical document hash. Workflow-only events
+increment the mutable record `revision` but preserve this subject pair. “Exact revision/hash” for
+QA, review, approval, and publication means the unchanged `subjectRevision + documentHash`; API
+concurrency always compares `expectedRevision` with the current complete-record `revision`. A
+content mutation sets a new subject revision to its resulting server revision and invalidates all
+current evidence for the old pair.
 
 New template-family draft creation returns a server-generated `draftId`, a stable `templateId`,
 revision `1`, and a valid minimal TemplateV1 document whose initial `templateVersion` is `1.0.0`.
@@ -303,8 +345,12 @@ expectedRevision
 clientMutationId
 validated TemplateV1 document
 validated Studio metadata
-saveKind = autosave | explicit | checkpoint
+saveKind = autosave | explicit
 ```
+
+`autosave` is scheduler/dirty-state initiated; `explicit` is an immediate user request. Their
+consistency, revision, idempotency, and receipt semantics are otherwise identical. Neither creates
+a user-visible checkpoint.
 
 `clientMutationId` is unique per draft mutation. The server transaction authorizes, validates,
 compares `expectedRevision`, and either:
@@ -314,12 +360,13 @@ compares `expectedRevision`, and either:
 - returns the original receipt when the same mutation ID and identical request hash is retried; or
 - rejects a reused mutation ID with a different request hash.
 
-The server retains the newest 500 autosave-class revision/receipt records per active draft.
-Checkpoint, review, restore, and publication records do not count against that limit and are not
-pruned by this rule. On accepting entry 501, the transaction removes the oldest autosave-class
-entry after the new revision is durable. A retry whose receipt has already been pruned receives a
-stale-revision conflict and is never reapplied. This bounds operational autosave history while
-preserving user-visible and audit history.
+The server retains the newest 500 ordinary save revision/receipt records per active draft across
+autosave and explicit Save. Checkpoints, review/QA decisions, restores, publication records, and
+audit records are separate history classes and do not count against that limit. On accepting entry
+501, the transaction removes the oldest ordinary-save entry after the new revision is durable. A
+retry whose receipt has already been pruned receives a stale-revision conflict and is never
+reapplied. This bounds operational persistence history while preserving user-visible and audit
+history.
 
 The client has exactly one save in flight per draft. New local mutations are coalesced into the
 newest still-dirty snapshot and sent only after the in-flight request settles. A response clears
@@ -412,21 +459,37 @@ draft switch, server reload/conflict resolution, successful publication, or full
 
 ## 11. Version History
 
-Every accepted save has an immutable server draft-revision record used for concurrency,
-idempotency, audit correlation, and recovery. Autosave revisions are not listed as separate
-user-facing version-history items. User-visible draft history consists of:
+Every accepted autosave or explicit Save has an immutable server draft-revision record used for
+concurrency, idempotency, audit correlation, and recovery. Neither kind is listed as a normal
+user-visible version-history item. User-visible draft history consists of:
 
-- explicit checkpoints created by explicit Save with an optional label;
+- explicit checkpoints created by the separate `Create checkpoint` command;
 - review submissions and review decisions;
 - restore operations; and
 - publication snapshots.
 
+`Create checkpoint` accepts `draftId`, `expectedRevision`, an optional bounded user-visible label,
+and a retry-safe mutation identity. It may run only against the exact current acknowledged server
+revision. If local state is dirty, the client first completes Save and then targets the resulting
+acknowledged revision. The checkpoint is a separate immutable record containing `checkpointId`,
+`draftId`, `sourceRevision`, canonical document hash, creation time, actor principal, optional
+label, and either immutable snapshot bytes or an immutable reference to that exact revision. It
+does not use `saveKind`, mutate TemplateV1, change workflow state, or increment mutable draft
+revision solely for its creation.
+
 Restoring a draft checkpoint copies its validated document and Studio metadata into the current
-draft as a new revision; it never rewrites the historical record. Restoring a published version
+draft as a new content mutation with `expectedRevision`, increments to a new revision, transitions
+to `draft`, and invalidates current QA/review/approval evidence; it never rewinds the server
+revision or rewrites the checkpoint. Restoring a published version
 means creating a new draft based on that exact version. Only an actor with
 `template.version.create` may create such a draft, and only an actor with `template.publish` may
 create the next immutable published version. Published records and publication audit events are
 never edited or deleted by Studio commands.
+
+V1 ordinary save cleanup does not automatically delete user-created checkpoints. Any future
+checkpoint retention/deletion policy requires a separately reviewed product and data-retention
+decision. Review/audit records and published versions likewise remain outside ordinary-save
+retention.
 
 ## 12. Web, API, and Persistence Ownership
 
@@ -446,8 +509,10 @@ commands and queries. CSRF and session behavior follow the Security architecture
 The server operations are defined by responsibilities, not frozen URL spellings:
 
 - create/load/list drafts;
-- save a draft with expected revision and mutation ID;
-- list checkpoints/published versions and restore a checkpoint as a new revision;
+- autosave or explicitly Save a draft with expected revision and mutation ID, with identical
+  persistence semantics and no implicit checkpoint creation;
+- separately create/list immutable checkpoints, list published versions, and restore a checkpoint
+  as a new content revision;
 - submit the current revision for QA/review;
 - claim/release review and approve/request changes;
 - create a new draft from an immutable published version; and
@@ -707,10 +772,16 @@ A single-root component remains a single layer unless its definition already inc
 allocation uses a server/client-safe canonical ID generator and collision-checks the entire
 document before commit.
 
-Publishing a newer component version does not mutate existing drafts or templates. Authors must
-choose an explicit upgrade command that re-expands the selected exact version, previews the diff,
-and commits one reversible transaction. Provenance is not renderer input and an absent component
-record does not break the expanded template.
+Publishing a newer component version does not mutate existing drafts or templates. Phase 6 V1 has
+no automatic or in-place component-instance upgrade command. To use a newer component, the author
+inserts that exact version as a new independent atomic insertion and then explicitly removes or
+edits old content through ordinary reference-safe Studio commands. There is no automatic diff,
+rewrite, or migration between component versions.
+
+Informational provenance records `componentId`, exact `componentVersion`, an insertion/instance
+identifier, and final inserted layer IDs. It may retain diagnostic remap data, but it is never
+render or dependency-resolution authority and never implies upgrade authority. An absent component
+record does not break the self-contained expanded template.
 
 ## 23. Device, Font, Asset, and Media Boundaries
 
@@ -758,8 +829,9 @@ candidate generation, and automatic similarity exploration remain outside Phase 
 codec/export proof belongs to production rendering.
 
 Human review/polish follows successful machine checks and does not replace them. A publication
-transaction requires successful QA evidence bound to the same document hash and draft revision
-that was reviewed and approved. A UI “valid” badge cannot bypass the server gate.
+transaction requires successful QA evidence bound to the same document hash and evidence-subject
+revision that was reviewed and approved, plus the current complete-record expected revision for
+concurrency. A UI “valid” badge cannot bypass the server gate.
 
 ## 25. Error and Diagnostic Model
 
@@ -882,15 +954,20 @@ remediation explicitly changes them:
   certified versioned cross-layer gradient prerequisites.
 - Browser Live Preview is the only rendered preview.
 - Draft saves use server revision comparison plus idempotent mutation IDs and no automatic merge.
-- Undo/redo is bounded client authoring history; server revisions and published versions are
-  separate immutable history.
+- Autosave and explicit Save are ordinary persistence operations; Create checkpoint is a separate
+  immutable user-visible history command that does not itself increment draft revision.
+- Undo/redo is bounded client authoring history; ordinary server save revisions, checkpoints,
+  review/audit records, and published versions are distinct history classes.
 - Components expand exact versions into concrete layers; devices/fonts/assets use approved exact
   dependencies.
+- Phase 6 V1 has no automatic or in-place component-instance upgrade; newer exact versions are
+  independent insertions and provenance remains informational only.
 - Input, custom-token, and dependency IDs are immutable; referenced deletion rejects and compatible
   replacement is explicit and atomic.
 - Studio audio authoring covers canonical AudioTrackV1 fields while Browser Live Preview remains a
   silent visual preview.
-- Review, QA, approval, and publication bind to the same revision/document hash.
+- Review, QA, approval, and publication bind to the same evidence-subject revision/document hash;
+  mutable workflow concurrency uses the current complete-record revision.
 - Published versions are immutable and existing projects remain exact-version bound.
 - Authorization and publication truth are server-owned and capability-based.
 - The Admin Authentication Foundation prerequisite supplies a real server principal/session,
@@ -899,8 +976,8 @@ remediation explicitly changes them:
 - Database/API names are assigned only in their implementation task; their required transactional
   behavior is fixed here.
 
-Production implementation is **NOT STARTED**. The first independent Phase 6 documentation review
-**FAILED — 2 Blocker / 3 High / 4 Medium / 0 Low**. Documentation Remediation Round 1 addresses
+Production implementation is **NOT STARTED**. The second independent Phase 6 documentation review
+**FAILED — 0 Blocker / 0 High / 3 Medium / 0 Low**. Documentation Remediation Round 2 addresses
 that finding set, but does not itself establish a clean review result. The implementation gate
 remains **CLOSED**. No implementation or prerequisite task may begin until a fresh independent
 review of this document, the Phase 6 plan, all cited canonical documents, actual public TypeScript

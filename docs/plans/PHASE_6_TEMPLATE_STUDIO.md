@@ -2,14 +2,17 @@
 
 ## Status
 
-Documentation preparation: PREPARED, UNDER REMEDIATION.
+Documentation preparation: PREPARED, UNDER REMEDIATION ROUND 2.
 
 Production implementation: **NOT STARTED**.
 
 First independent documentation/pre-implementation review: **FAILED — 2 Blocker / 3 High / 4
 Medium / 0 Low**.
 
-Remediation Round 1: documentation changes prepared; full independent re-review remains required.
+Second independent documentation/pre-implementation review: **FAILED — 0 Blocker / 0 High / 3
+Medium / 0 Low**.
+
+Remediation Round 2: documentation changes prepared; full independent re-review remains required.
 
 Phase 5 remains **COMPLETE AND CLOSED**. This plan does not reopen or modify any completed Phase
 1–5 contract.
@@ -357,11 +360,12 @@ the independent closure gate.
 
 **Scope**
 
-- Add PostgreSQL migrations and repositories for drafts, accepted revisions/mutation receipts,
-  checkpoints, review records/comments, immutable published versions, and audit events.
+- Add PostgreSQL migrations and repositories for drafts, accepted ordinary-save revisions/mutation
+  receipts, immutable user-visible checkpoints, review/QA records/comments, immutable published
+  versions, and audit events.
 - Implement transaction-safe expected-revision comparison, idempotent mutation receipts,
-  the 500-entry autosave-class retention bound, uniqueness, immutable published rows, and practical
-  recovery/rollback documentation.
+  the 500-entry ordinary-save retention bound, separate checkpoint identity/snapshot binding,
+  uniqueness, immutable published rows, and practical recovery/rollback documentation.
 
 **Owned files/modules**
 
@@ -380,13 +384,16 @@ the independent closure gate.
 **Tests**
 
 - Forward migration, clean rollback/recovery where practical, constraints, transaction isolation,
-  two-writer conflict, mutation retry and pruned-receipt conflict, transactional autosave pruning,
-  preserved checkpoints, immutable publication, ownership joins, and pagination.
+  two-writer conflict, mutation retry and pruned-receipt conflict, transactional ordinary-save
+  pruning, checkpoint source-revision/hash integrity and non-pruning, preserved review/audit
+  history, immutable publication, ownership joins, and pagination.
 
 **Acceptance criteria**
 
 - Stale writes cannot overwrite a newer revision; identical mutation retry returns the original
-  receipt; published rows/audits cannot be updated by Studio repositories.
+  receipt; autosave and explicit Save share one ordinary persistence class; checkpoints are
+  separate immutable records that neither change workflow state nor increment draft revision;
+  published rows/audits cannot be updated by Studio repositories.
 
 **Documentation updates**
 
@@ -400,11 +407,12 @@ the independent closure gate.
 
 **Scope**
 
-- Implement protected draft create/load/list/save/checkpoint-history/restore and
-  draft-from-published application commands/queries without freezing cosmetic endpoint names.
+- Implement protected draft create/load/list, autosave/explicit Save, separate Create-checkpoint,
+  checkpoint-history/restore, and draft-from-published application commands/queries without
+  freezing cosmetic endpoint names.
 - Enforce the completed Task 5 principal/session/capability authority, resource authorization,
   expected revision, mutation idempotency, safe conflict/diagnostic responses, correlation IDs, and
-  non-publication draft audit events.
+  the canonical content-mutation state rules and non-publication draft audit events.
 
 **Owned files/modules**
 
@@ -423,13 +431,15 @@ the independent closure gate.
 **Tests**
 
 - Draft capability/ownership matrix; cross-resource access; stale revisions; identical/divergent
-  mutation IDs; draft workflow guards; safe conflicts; draft audit append; redaction/error
-  envelopes.
+  mutation IDs; autosave/explicit Save equivalence; separate idempotent checkpoint creation;
+  checkpoint only after acknowledged save; checkpoint restore as a new content revision; closed
+  content-mutation workflow guards; safe conflicts; draft audit append; redaction/error envelopes.
 
 **Acceptance criteria**
 
 - No operation trusts client IDs or browser state; Support/Finance have no implicit access; no
-  review/approval/publication endpoint or transaction exists in this task.
+  review/approval/publication endpoint or transaction exists in this task; explicit Save never
+  creates a checkpoint and checkpoint creation targets an exact acknowledged server revision.
 
 **Documentation updates**
 
@@ -665,20 +675,23 @@ the independent closure gate.
 
 **Explicit non-goals**
 
-- Runtime component dependency, mutable `latest`, automatic upgrades, arbitrary remote resources,
-  customer media library, Template Factory, or broad asset-management product expansion.
+- Runtime component dependency, mutable `latest`, automatic or in-place component-instance upgrade,
+  arbitrary remote resources, customer media library, Template Factory, or broad asset-management
+  product expansion.
 
 **Tests**
 
 - Exact-version artifact validation; deterministic expansion/placement/grouping; complete remap
   table and collision rewrites; root-collection all-or-nothing merge; unsupported-reference
-  rejection; custom-token/core-token policy; aspect override remap; provenance independence;
-  upgrade diff/transaction; device dependency/screen source; capability matrix; library update does
-  not alter existing templates.
+  rejection; custom-token/core-token policy; aspect override remap; informational provenance;
+  newer-version availability leaves an existing insertion unchanged; a second insertion of the
+  newer exact version is independent; ordinary reference-safe manual edit/delete; device
+  dependency/screen source; capability matrix; library update does not alter existing templates.
 
 **Acceptance criteria**
 
-- Persisted TemplateV1 renders without either library and all resources are approved/authorized.
+- Persisted TemplateV1 renders without either library, all resources are approved/authorized, and
+  Phase 6 exposes no component-instance upgrade command.
 
 **Documentation updates**
 
@@ -692,9 +705,9 @@ the independent closure gate.
 
 **Scope**
 
-- Integrate the canonical one-flight save queue, dirty generations, explicit Save/checkpoints,
-  mutation-ID retry, conflict pause/resolution, bounded undo/redo, and version-history UI across all
-  completed authoring mutations.
+- Integrate the canonical one-flight save queue, dirty generations, autosave and explicit Save,
+  separate Create-checkpoint UX, mutation-ID retry, conflict pause/resolution, bounded undo/redo,
+  and version-history UI across all completed authoring mutations.
 
 **Owned files/modules**
 
@@ -712,7 +725,10 @@ the independent closure gate.
 **Tests**
 
 - Two tabs; stale saves; out-of-order/lost responses; same/different mutation retry; edits during
-  flight; explicit-save drain; connectivity retry; history bounds/grouping/redo invalidation;
+  flight; explicit-save drain without checkpoint creation; dirty-state save-before-checkpoint;
+  idempotent checkpoint creation against acknowledged revision; checkpoint restore creates a new
+  content revision; ordinary-save pruning does not prune checkpoints; connectivity retry; history
+  bounds/grouping/redo invalidation;
   exact canonical UTF-8 history-byte accounting/eviction/oversized diagnostic; deletion/component/
   variant/timeline undo; reload/new-draft conflict choices; clean navigation; dirty and in-flight
   internal-navigation guard; older-generation acknowledgment; beforeunload registration/removal;
@@ -721,7 +737,9 @@ the independent closure gate.
 **Acceptance criteria**
 
 - No newer local mutation is cleared by an older receipt, no stale browser can overwrite a newer
-  draft, and no Studio-controlled navigation silently discards an unacknowledged generation.
+  draft, explicit Save never creates a checkpoint, checkpoint creation never captures unknown dirty
+  browser state, and no Studio-controlled navigation silently discards an unacknowledged
+  generation.
 
 **Documentation updates**
 
@@ -740,9 +758,10 @@ the independent closure gate.
   missing dependencies/resources; overflow; overlap/safe areas; animation/timing; contrast/
   readability; flashing risk; color accessibility; deterministic structural similarity; and
   deterministic test-render/local-validation evidence.
-- Implement workflow transitions, review comments, change requests, approval, recent re-auth/2FA
-  enforcement, exact revision/hash binding, semantic-version validation, immutable publication,
-  and append-only audit evidence.
+- Implement the closed `draft | qa_pending | qa_failed | review_ready | in_review |
+  changes_requested | approved | published` event/state matrix, review comments, claim/release,
+  change requests, approval, recent re-auth/2FA enforcement, exact evidence-subject revision/hash
+  binding, semantic-version validation, immutable publication, and append-only audit evidence.
 
 **Owned files/modules**
 
@@ -760,16 +779,20 @@ the independent closure gate.
 
 **Tests**
 
-- Complete workflow and permission matrix; every mandatory machine QA check including deterministic
-  manual-template structural similarity; unavailable/failing-check publication block; human review
-  cannot bypass; stale QA/review/publication; re-auth/2FA/revocation; version uniqueness/order;
-  atomic immutable bytes plus publication audit; changes after approval invalidate approval;
-  existing project version stability.
+- Every listed and unlisted event/state pair; content-mutation reset from all allowed states;
+  mutation rejection while QA-pending/published; exact workflow revision increments; stale QA
+  rejection; QA pass/fail; sole review claim; owner/override release; request changes; approval;
+  every mandatory machine QA check including deterministic manual-template structural similarity;
+  unavailable/failing-check publication block; human review cannot bypass; stale QA/review/
+  publication; re-auth/2FA/revocation; version uniqueness/order; atomic final draft revision,
+  immutable bytes, publication record and publication audit; changes after approval invalidate
+  approval; existing project version stability.
 
 **Acceptance criteria**
 
 - This is the sole review/QA/approval/publication owner. Only the exact machine-QA-passed and
-  human-approved revision/hash can publish once; old versions and projects remain unchanged.
+  human-approved evidence-subject revision/hash can publish once; every unlisted state/event pair
+  rejects; old versions and projects remain unchanged.
 
 **Documentation updates**
 
@@ -871,8 +894,8 @@ boundaries.
 The current gate is:
 
 ```text
-First independent review: FAILED (2 Blocker / 3 High / 4 Medium / 0 Low)
-Remediation Round 1: prepared for full independent re-review
+Second independent review: FAILED (0 Blocker / 0 High / 3 Medium / 0 Low)
+Remediation Round 2: prepared for full independent re-review
 Implementation gate: CLOSED
 ```
 
