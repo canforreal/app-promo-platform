@@ -10,12 +10,13 @@ Phase 4 — Browser Live Preview remains COMPLETE AND CLOSED.
 
 ## Next Phase Preparation
 
-Phase 6 — Template Studio architecture/plan: PREPARED, UNDER REMEDIATION ROUND 3.
+Phase 6 — Template Studio documentation/pre-implementation gate: PASSED at `Blocker 0 / High 0 /
+Medium 0 / Low 0`.
 
-The latest independent documentation/pre-implementation review FAILED at `Blocker 0 / High 1 /
-Medium 2 / Low 0`. Documentation Remediation Round 3 addresses that finding set; a full independent
-review must be rerun from the beginning. Template Studio production implementation is NOT STARTED,
-and the Phase 6 implementation gate remains CLOSED.
+Task 0 — COMPLETE. Task 1 — COMPLETE. Task 2 — NOT STARTED. Template Studio production
+implementation is NOT STARTED. The next dependency-ordered work is Task 2 — Gradient Contract
+Documentation and Independent Review; Task 3 and ordinary Studio implementation remain blocked
+until Task 2 passes its own clean gate.
 
 ## Phase 5 Planning
 
@@ -745,8 +746,7 @@ None within the closed Phase 5 scope.
 
 ## Next Recommended Task
 
-> Rerun the full independent Template Studio documentation/pre-implementation review from the new
-> Remediation Round 3 baseline. Do not begin implementation until it reports Blocker 0 / High 0 / Medium 0 /
-> Low 0.
+> Prepare and execute Phase 6 Task 2 — Gradient Contract Documentation and Independent Review. Do
+> not begin Task 3 or ordinary Template Studio implementation until Task 2 passes its own gate.
 
 Template Studio production implementation remains NOT STARTED.

@@ -78,8 +78,9 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 COMPLETE AND CLOSED; Tasks 2–5 complete/live-certified; Task 6 complete |
 | `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 pre-implementation gate evidence; independent review passed 0/0/0/0 |
 | `/docs/plans/PHASE_5_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 5 closure                                         |
-| `/docs/architecture/TEMPLATE_STUDIO.md`    | AVAILABLE             | Phase 6 latest review found 0/1/2/0; Round 3 remediation prepared; implementation gate closed |
-| `/docs/plans/PHASE_6_TEMPLATE_STUDIO.md`   | AVAILABLE             | Phase 6 latest review found 0/1/2/0; Round 3 remediation prepared; implementation gate closed |
+| `/docs/architecture/TEMPLATE_STUDIO.md`    | AVAILABLE             | Phase 6 review passed 0/0/0/0; Tasks 0–1 complete; Task 2 and production implementation not started |
+| `/docs/plans/PHASE_6_TEMPLATE_STUDIO.md`   | AVAILABLE             | Phase 6 review passed 0/0/0/0; Tasks 0–1 complete; Task 2 and production implementation not started |
+| `/docs/plans/PHASE_6_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 6 pre-implementation gate evidence; independent review passed 0/0/0/0 |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
 | `/docs/architecture/RENDER_PIPELINE.md`    | REQUIRED BEFORE PHASE | Production render pipeline                             |
 | `/docs/seo/SEO_AND_PUBLIC_SITE.md`         | PLANNED               | Public site / SEO phase                                |
@@ -163,7 +164,7 @@ Local/Test Image Output Validation phase
 Template Studio phase
 → TEMPLATE_STUDIO.md
 → PHASE_6_TEMPLATE_STUDIO.md
-→ independent documentation review before implementation
+→ PHASE_6_DOCUMENTATION_REVIEW.md
 
 Render phase
 → RENDER_PIPELINE.md
@@ -384,13 +385,22 @@ Read before modifying:
 
 ## `/docs/plans/PHASE_6_TEMPLATE_STUDIO.md`
 
-Defines dependency-ordered Phase 6 Tasks 0–17. Task 0 documentation preparation is complete. The
-latest independent review failed at Blocker/High/Medium/Low `0/1/2/0`; Round 3 documentation
-remediation addresses that finding set, but does not establish a clean result. Production
-implementation is `NOT STARTED`, and the implementation gate remains closed until a fresh full
-independent review reports `0/0/0/0`.
+Defines dependency-ordered Phase 6 Tasks 0–17. Tasks 0–1 are complete and the independent
+documentation review passed at Blocker/High/Medium/Low `0/0/0/0`. Task 2 and Template Studio
+production implementation are `NOT STARTED`; the clean gate authorizes only the next
+dependency-ordered task.
 
 Read after `TEMPLATE_STUDIO.md` and before reviewing or implementing any Phase 6 task.
+
+---
+
+## `/docs/plans/PHASE_6_DOCUMENTATION_REVIEW.md`
+
+Records the canonical Phase 6 pre-implementation gate evidence. The final independent review
+passed at `0/0/0/0`; Task 0 and Task 1 are complete, while Task 2 and Template Studio production
+implementation remain not started.
+
+Read after `PHASE_6_TEMPLATE_STUDIO.md` and before beginning Task 2.
 
 ---
 

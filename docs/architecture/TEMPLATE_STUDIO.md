@@ -1047,12 +1047,13 @@ remediation explicitly changes them:
 - Database/API names are assigned only in their implementation task; their required transactional
   behavior is fixed here.
 
-Production implementation is **NOT STARTED**. The latest independent Phase 6 documentation review
-**FAILED — 0 Blocker / 1 High / 2 Medium / 0 Low**. Documentation Remediation Round 3 addresses
-that finding set, but does not itself establish a clean review result. The implementation gate
-remains **CLOSED**. No implementation or prerequisite task may begin until a fresh independent
-review of this document, the Phase 6 plan, all cited canonical documents, actual public TypeScript
-contracts, and repository boundaries reports:
+Production implementation is **NOT STARTED**. The final independent Phase 6 documentation review
+**PASSED — 0 Blocker / 0 High / 0 Medium / 0 Low**. Task 0 and Task 1 are **COMPLETE**; Task 2 is
+**NOT STARTED**. The documentation/pre-implementation gate is **PASSED**, authorizing only the next
+dependency-ordered task. Task 2 must pass its own documentation review before Task 3, and Task 3
+must implement and certify the versioned gradient contract before ordinary Studio authoring work
+that depends on it. Canonical gate evidence is recorded in
+[`PHASE_6_DOCUMENTATION_REVIEW.md`](../plans/PHASE_6_DOCUMENTATION_REVIEW.md):
 
 ```text
 Blocker 0

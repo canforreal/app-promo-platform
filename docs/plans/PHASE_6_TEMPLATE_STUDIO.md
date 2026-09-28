@@ -2,9 +2,11 @@
 
 ## Status
 
-Documentation preparation: PREPARED, UNDER REMEDIATION ROUND 3.
+Documentation/pre-implementation gate: **PASSED — 0 Blocker / 0 High / 0 Medium / 0 Low**.
 
 Production implementation: **NOT STARTED**.
+
+Task 0: **COMPLETE**. Task 1: **COMPLETE**. Task 2: **NOT STARTED**.
 
 First independent documentation/pre-implementation review: **FAILED — 2 Blocker / 3 High / 4
 Medium / 0 Low**.
@@ -12,10 +14,10 @@ Medium / 0 Low**.
 Second independent documentation/pre-implementation review: **FAILED — 0 Blocker / 0 High / 3
 Medium / 0 Low**.
 
-Latest independent documentation/pre-implementation review: **FAILED — 0 Blocker / 1 High / 2
+Final independent documentation/pre-implementation review: **PASSED — 0 Blocker / 0 High / 0
 Medium / 0 Low**.
 
-Remediation Round 3: documentation changes prepared; full independent re-review remains required.
+Canonical gate evidence: [Phase 6 Documentation Review](./PHASE_6_DOCUMENTATION_REVIEW.md).
 
 Phase 5 remains **COMPLETE AND CLOSED**. This plan does not reopen or modify any completed Phase
 1–5 contract.
@@ -48,8 +50,8 @@ report the conflict. It must not invent a workaround or silently change a comple
 
 ## Phase-Wide Rules
 
-- No implementation/prerequisite task may begin before a fresh Task 1 review passes at
-  `Blocker 0 / High 0 / Medium 0 / Low 0`.
+- Task 1 has passed at `Blocker 0 / High 0 / Medium 0 / Low 0`; Phase 6 may proceed only with the
+  next dependency-ordered task.
 - Every task begins with a focused canonical/public-contract preflight.
 - A task owns only the files/modules named by its approved task instruction.
 - Template Schema 1.0 remains strict and unmodified. Task 2 must choose the separate versioned
@@ -102,7 +104,7 @@ the independent closure gate.
 
 ## Task 0 — Architecture and Implementation Plan Preparation
 
-**Status:** COMPLETE FOR INDEPENDENT REVIEW.
+**Status:** COMPLETE.
 
 **Scope**
 
@@ -133,8 +135,8 @@ the independent closure gate.
 
 - Both documents are self-contained and leave no known implementation-significant ambiguity for
   the independent review.
-- At Task 0 completion, implementation remained NOT STARTED and review was PENDING; the first review
-  later failed and is now under documentation remediation.
+- At Task 0 completion, implementation remained NOT STARTED and review was PENDING; subsequent
+  remediation and a fresh independent review produced the final clean Task 1 result.
 
 **Documentation updates**
 
@@ -145,6 +147,8 @@ the independent closure gate.
 - Local documentation gates pass; human review is requested without opening Task 2.
 
 ## Task 1 — Independent Documentation Review and Implementation Gate
+
+**Status:** COMPLETE — independent review passed `0/0/0/0`.
 
 **Scope**
 
@@ -187,6 +191,8 @@ the independent closure gate.
 ## Task 2 — Gradient Contract Documentation and Independent Review
 
 **Classification:** cross-layer prerequisite; documentation and review only.
+
+**Status:** NOT STARTED.
 
 **Scope**
 
@@ -911,16 +917,22 @@ Task 0 does not open implementation. Task 1 must independently compare this plan
 Live Preview, root Architecture, Security, Database, actual TypeScript contracts, and repository
 boundaries.
 
-The current gate is:
+The final Task 1 gate is:
 
 ```text
-Latest independent review: FAILED (0 Blocker / 1 High / 2 Medium / 0 Low)
-Remediation Round 3: prepared for full independent re-review
-Implementation gate: CLOSED
+Final independent review: PASSED (0 Blocker / 0 High / 0 Medium / 0 Low)
+Task 0: COMPLETE
+Task 1: COMPLETE
+Task 2: NOT STARTED
+Documentation/pre-implementation gate: PASSED
+Template Studio production implementation: NOT STARTED
 ```
 
-Only a separate review result of `0 / 0 / 0 / 0` opens Task 2. No phrase in this preparation plan
-constitutes a review PASS.
+The independent evidence is recorded in
+[Phase 6 Documentation Review](./PHASE_6_DOCUMENTATION_REVIEW.md). The clean result authorizes only
+starting Task 2. Task 2 must pass its own documentation review before Task 3; Task 3 must complete
+and certify the versioned gradient contract before ordinary Studio authoring work that depends on
+that contract.
 
 ## Phase-Wide Explicit Non-Goals
 
@@ -934,6 +946,6 @@ constitutes a review PASS.
 
 ## Final Phase Decision
 
-Template Studio architecture and planning are prepared for a fresh independent re-review only.
-Phase 6 production implementation is NOT STARTED, and the implementation gate remains CLOSED until
-Task 1 is rerun and reports Blocker 0 / High 0 / Medium 0 / Low 0.
+Phase 6 Task 1 is COMPLETE and the documentation/pre-implementation gate is PASSED at Blocker 0 /
+High 0 / Medium 0 / Low 0. Task 2 is NOT STARTED. Template Studio production implementation is NOT
+STARTED; Phase 6 may proceed only with Task 2 and the dependency order above.
