@@ -333,6 +333,14 @@ the same runner-local storage paths from `RUNNER_TEMP` through `GITHUB_ENV` afte
 The authoritative Task 5 gate order and semantics are otherwise unchanged. A new actual hosted CI
 PASS remains required under Z2.
 
+Hosted CI attempt `36407738583` for commit `6c40f33` scheduled the quality job and confirmed the
+startup fix. It passed setup through lint, then failed at clean-checkout typecheck because public
+workspace type entrypoints require dependency `dist/index.d.ts` files while Turbo previously ran
+only no-emit dependency typechecks. The repository graph now makes typecheck depend exactly on
+`^build` and `^typecheck`; the CI workflow order is unchanged. An isolated checkout beginning with
+no workspace `dist/**` outputs passed all 18 package typechecks and produced the declarations
+required by `@app-promo/testing`. A new actual hosted CI PASS remains required under Z2.
+
 ### Task 6 — Final Audit & Phase Closure
 
 Independently audit source, tests, fixtures/resources/goldens/manifests, declarations, lockfile, CI,
@@ -413,5 +421,5 @@ TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
 TASK 5 HOSTED CI CERTIFICATION — PENDING
 ```
 
-Next: commit and push the hosted-CI startup fix, then obtain and review one actual hosted CI PASS
-for the final Task 5 change set. Do not start Task 6.
+Next: commit and push the clean-checkout typecheck graph fix, then inspect hosted CI attempt #3.
+Do not start Task 6.

@@ -79,6 +79,14 @@ storage paths through `GITHUB_ENV` immediately after pnpm/Node setup. Local regr
 present; a new actual hosted run remains pending, so Task 5 remains IMPLEMENTED, CERTIFICATION
 PENDING.
 
+Hosted CI attempt `36407738583` for commit `6c40f33` scheduled and started the quality job, proving
+the startup-context fix. Setup, dependency audit, format, and lint passed; clean-checkout typecheck
+then failed because workspace public type entrypoints resolve through dependency `dist/index.d.ts`
+files while Turbo typecheck depended only on no-emit dependency typechecks. The repository graph is
+now fixed at `dependsOn: ["^build", "^typecheck"]`. An isolated worktree with no initial workspace
+`dist/**` outputs passed all 18 package typechecks and generated the required `shared`, `billing`,
+and `storage` declarations through dependency builds. Hosted CI certification remains pending.
+
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
 Dockerfile/runtime, exact host launcher and cleanup boundaries, development-only validation route,
@@ -141,8 +149,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: commit and push the hosted-CI startup fix, then obtain and review one actual
-hosted CI PASS for the final Task 5 change set. Do not start Task 6.
+Next recommended task: commit and push the clean-checkout typecheck graph fix, then inspect hosted
+CI attempt #3. Do not start Task 6.
 
 ## Phase 4 Planning
 
@@ -612,6 +620,11 @@ complete without changing either canonical architecture document.
 - Phase 5 Task 5 hosted-CI startup-context fix: focused Task 5 hardening 20/20, full image-validation
   142/142 with two Docker-only skips, format, lint, and `git diff --check` passed. Docker and hosted
   CI were not run by this configuration-only fix.
+- Phase 5 Task 5 clean-checkout typecheck fix: the 18-workspace dependency graph was acyclic; an
+  isolated worktree started without workspace `dist/**`, passed frozen install and all 18 package
+  typechecks, and produced the three declaration entrypoints required by `@app-promo/testing`.
+  Current-worktree format, lint, typecheck, image-validation, and diff gates passed. Docker and
+  hosted CI were not run.
 
 ## Known Issues
 

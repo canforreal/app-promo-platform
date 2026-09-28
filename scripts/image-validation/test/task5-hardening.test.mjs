@@ -632,6 +632,26 @@ describe("Task 5 identity, isolation, and cleanup ownership", () => {
 });
 
 describe("Task 5 canonical matrix, CI, and immutable evidence", () => {
+  it("keeps typecheck clean-checkout safe through dependency builds", async () => {
+    const turbo = JSON.parse(
+      await readFile(path.resolve("turbo.json"), "utf8"),
+    );
+    expect(turbo.tasks.build.dependsOn).toEqual(["^build"]);
+    expect(turbo.tasks.typecheck.dependsOn).toEqual(["^build", "^typecheck"]);
+
+    const workflow = await readFile(
+      path.resolve(".github/workflows/ci.yml"),
+      "utf8",
+    );
+    expect(workflow).toContain(
+      "- name: Typecheck\n        run: pnpm typecheck",
+    );
+    expect(workflow).toContain(
+      "- name: Build all workspaces\n        run: pnpm build",
+    );
+    expect(workflow).not.toContain("image:validate:update");
+  });
+
   it("keeps the canonical failure matrix symmetric with the closed unions", async () => {
     const architecture = await readFile(
       path.resolve("docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md"),
