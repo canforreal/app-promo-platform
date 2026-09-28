@@ -3,14 +3,16 @@
 ## Status
 
 IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE AND LIVE-CERTIFIED; TASK 3 COMPLETE AND
-LIVE-CERTIFIED; TASK 4 COMPLETE AND LIVE-CERTIFIED; TASK 5 NOT STARTED
+LIVE-CERTIFIED; TASK 4 COMPLETE AND LIVE-CERTIFIED; TASK 5 IMPLEMENTED, CERTIFICATION PENDING
 
 Phase 4 Browser Live Preview is COMPLETE AND CLOSED. The independent Phase 5 documentation review
 passed at `Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate. Task 2 is
 COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Desktop authority. Task 3
 is COMPLETE AND LIVE-CERTIFIED from the same authority. Task 4 is COMPLETE AND LIVE-CERTIFIED from
 the same authority; its four mandatory-preflight documentation blockers and seven pre-live audit
-blockers remain resolved. Task 5 is NOT STARTED.
+blockers remain resolved. Task 5 is IMPLEMENTED, CERTIFICATION PENDING; Task 6 is NOT STARTED.
+Task 5 user-host Docker/Chromium live certification — PASSED. Task 5 hosted CI certification —
+PENDING.
 
 Canonical contract:
 [`LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`](../architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md).
@@ -298,13 +300,40 @@ label-inheritance, run-root/CID,
 mandatory-smoke, direct-Next-launch, and bridge-comparison regressions; Linux CI; and regressions.
 No second writer/runtime.
 
+Task 5 extends the existing `.github/workflows/ci.yml` quality job with the Docker-free focused
+hardening suite, pinned prepare, two byte-equal profile probes, committed-golden validate, a private
+live external-request rejection proof, and owned-residue checks. Private tooling now rejects
+noncanonical or open-ended container failure envelopes. Runtime failures use one canonical
+`code,message,stage` lexical-key serializer with one final LF and a strict non-normalizing parser.
+CI writes the two profile-probe outputs to raw files, compares them with `cmp --silent`, and only
+then validates framing. The Bridge retains image/device bitmap ownership until mapping succeeds,
+transfers the exactly-once finalizer only on success, and disposes a locally-owned controller first
+if later initialization fails. It records an intercepted external HTTP(S) request as
+`browser_resource_failure / external_request` and settles late `toBlob`,
+`Blob.arrayBuffer()`, and `createImageBitmap` work before successful quiescence. Deterministic tests
+cover source/secret isolation, context tamper, exact image/container ownership, runtime arguments,
+foreign cleanup refusal, failure-matrix symmetry, CI policy, frozen goldens, and late-result cleanup.
+No dependency, public API, writer, profile, resource, fixture, or golden semantic changed. The real
+user-host Docker/Chromium sequence passed prepare, two raw-byte-identical profile probes, validate,
+and the private external-request hardening proof. The exact eight-PNG-plus-manifest golden set was
+unchanged, and cleanup reported zero owned containers, run-unique images, and host run-root residue.
+Under completion policy Z2, one actual hosted-CI PASS remains pending.
+
+The user-host evidence recorded Docker Engine `29.8.0`, Docker Desktop `4.92.0`, and Buildx
+`v0.37.1` as host observations only; the frozen derived-image/profile contract remains raster
+authority. `prepare` exited `0`; two real probe stdout buffers were byte-identical canonical JSON
+with one LF and no normalization; validate exited `0` with `outcome=match`, profile
+`linux-x64-726837e5b87a`, and eight validated tuples; and the opt-in real-Chromium hardening test
+passed `1/1` through `browser_resource_failure / external_request`.
+
 ### Task 6 — Final Audit & Phase Closure
 
 Independently audit source, tests, fixtures/resources/goldens/manifests, declarations, lockfile, CI,
 security, filesystem behavior, public boundaries, and docs. Close only at zero findings. Do not
 begin Template Studio automatically.
 
-Tasks 2, 3, and 4 are COMPLETE AND LIVE-CERTIFIED. Tasks 5–6 are NOT STARTED.
+Tasks 2, 3, and 4 are COMPLETE AND LIVE-CERTIFIED. Task 5 is IMPLEMENTED, CERTIFICATION PENDING.
+Task 6 is NOT STARTED.
 
 ## 7. Planned commands
 
@@ -370,8 +399,12 @@ contracts, regressions, and Task 6 counts `Blocker 0 / High 0 / Medium 0 / Low 0
 TASK 2 — COMPLETE AND LIVE-CERTIFIED
 TASK 3 — COMPLETE AND LIVE-CERTIFIED
 TASK 4 — COMPLETE AND LIVE-CERTIFIED
-TASK 5 — NOT STARTED
+TASK 5 — IMPLEMENTED, CERTIFICATION PENDING
+TASK 6 — NOT STARTED
+
+TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
+TASK 5 HOSTED CI CERTIFICATION — PENDING
 ```
 
-Next: review the Task 4 closure and intentionally uncommitted Task 4 change set before committing or
-starting Task 5. Task 5 remains NOT STARTED.
+Next: obtain and review one actual hosted CI PASS for the final Task 5 change set. Do not start
+Task 6.

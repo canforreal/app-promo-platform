@@ -40,6 +40,13 @@ import {
   sourceIdentityHashV1,
 } from "./contracts.mjs";
 import { runTask4RuntimeV1 } from "./task4-runtime.mjs";
+import {
+  browserChildEnvironmentV1,
+  externalRequestFailureV1,
+  isAllowedValidationRequestUrlV1,
+  nextChildEnvironmentV1,
+  serializeRuntimeFailureLineV1,
+} from "./hardening.mjs";
 
 const ROOT = "/workspace/repo";
 const CONTROL_ROOT = path.join(ROOT, ".image-validation");
@@ -174,34 +181,6 @@ async function resolveNextCliV1() {
   return cli;
 }
 
-function nextEnvironmentV1(runtimeBasePath) {
-  return {
-    PATH: runtimeBasePath,
-    HOME: HOME_PATH,
-    TMPDIR: "/tmp",
-    LANG: "C.UTF-8",
-    LC_ALL: "C.UTF-8",
-    NODE_ENV: "production",
-    NEXT_TELEMETRY_DISABLED: "1",
-    APP_PROMO_IMAGE_VALIDATION_BUILD: "1",
-    TZ: "UTC",
-    CI: "1",
-    PORT: "43175",
-    HOSTNAME: "127.0.0.1",
-  };
-}
-
-function browserEnvironmentV1(runtimeBasePath) {
-  return {
-    PATH: runtimeBasePath,
-    HOME: HOME_PATH,
-    TMPDIR: "/tmp",
-    TZ: "UTC",
-    LANG: "C.UTF-8",
-    LC_ALL: "C.UTF-8",
-  };
-}
-
 async function waitForReadinessV1(server) {
   const deadline = Date.now() + SERVER_START_TIMEOUT_MS;
   while (Date.now() < deadline) {
@@ -297,7 +276,7 @@ async function runBrowserV1({ runtimeBasePath, prepared, bootstrap }) {
         chromiumSandbox: false,
         ignoreDefaultArgs: false,
         args: [],
-        env: browserEnvironmentV1(runtimeBasePath),
+        env: browserChildEnvironmentV1(runtimeBasePath),
         timeout: BROWSER_LAUNCH_TIMEOUT_MS,
       }),
       BROWSER_LAUNCH_TIMEOUT_MS,
@@ -353,6 +332,7 @@ async function runBrowserV1({ runtimeBasePath, prepared, bootstrap }) {
   let page;
   let server;
   let browser;
+  let externalRequestFailure = null;
   try {
     const nextCli = await resolveNextCliV1();
     server = spawn(
@@ -360,7 +340,7 @@ async function runBrowserV1({ runtimeBasePath, prepared, bootstrap }) {
       [nextCli, "start", "--hostname", "127.0.0.1", "--port", "43175"],
       {
         cwd: WEB_ROOT,
-        env: nextEnvironmentV1(runtimeBasePath),
+        env: nextChildEnvironmentV1(runtimeBasePath),
         stdio: ["ignore", "pipe", "pipe"],
         shell: false,
       },
@@ -375,13 +355,12 @@ async function runBrowserV1({ runtimeBasePath, prepared, bootstrap }) {
       "Browser context",
     );
     await context.route("**/*", async (route) => {
-      const url = new URL(route.request().url());
-      if (
-        url.origin === VALIDATION_ORIGIN ||
-        !["http:", "https:"].includes(url.protocol)
-      )
+      if (isAllowedValidationRequestUrlV1(route.request().url()))
         await route.continue();
-      else await route.abort("blockedbyclient");
+      else {
+        externalRequestFailure ??= externalRequestFailureV1();
+        await route.abort("blockedbyclient");
+      }
     });
     page = await timeout(
       context.newPage(),
@@ -402,6 +381,7 @@ async function runBrowserV1({ runtimeBasePath, prepared, bootstrap }) {
     ) {
       throw new Error("Validation route navigation failed.");
     }
+    if (externalRequestFailure !== null) throw externalRequestFailure;
     const bridge = await page.evaluate(() => {
       const candidate = globalThis.__APP_PROMO_IMAGE_VALIDATION_V1__;
       return {
@@ -419,6 +399,7 @@ async function runBrowserV1({ runtimeBasePath, prepared, bootstrap }) {
         executableSha256: executable.sha256,
         chromiumVersion: browser.version(),
       });
+    if (externalRequestFailure !== null) throw externalRequestFailure;
   } finally {
     if (page) await closeWithinV1(() => page.close());
     if (context) await closeWithinV1(() => context.close());
@@ -451,10 +432,10 @@ try {
             "prepared_runtime",
             "The immutable validation runtime failed safely.",
           );
-  process.stderr.write(`${JSON.stringify(failure)}\n`);
+  process.stderr.write(serializeRuntimeFailureLineV1(failure));
   if (Array.isArray(error?.secondaryFailures)) {
     for (const secondary of error.secondaryFailures)
-      process.stderr.write(`${JSON.stringify(secondary)}\n`);
+      process.stderr.write(serializeRuntimeFailureLineV1(secondary));
   }
   process.exitCode = 1;
 }

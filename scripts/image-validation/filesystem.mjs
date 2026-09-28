@@ -91,14 +91,16 @@ export function validateSourcePathV1(relativePath) {
   }
   const parts = relativePath.split("/");
   for (const part of parts) {
+    const normalizedPart = part.toLowerCase();
     if (!part || part === "." || part === ".." || WINDOWS_RESERVED.test(part)) {
       throw new Error("Source path contains an unsafe segment.");
     }
-    if (FORBIDDEN_COMPONENTS.has(part))
+    if (FORBIDDEN_COMPONENTS.has(normalizedPart))
       throw new Error("Source path contains a forbidden directory.");
     if (
-      part === ".env" ||
-      part.startsWith(".env.") ||
+      normalizedPart === ".env" ||
+      normalizedPart.startsWith(".env.") ||
+      normalizedPart === ".git-credentials" ||
       FORBIDDEN_SECRET_BASENAME.test(part) ||
       PRIVATE_KEY_BASENAME.test(part)
     ) {

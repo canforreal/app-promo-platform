@@ -75,6 +75,18 @@ async function exchange(root, result, files, extra = null) {
   return exchangeRoot;
 }
 
+async function rewriteInspectResultV1(exchangeRoot, mutate) {
+  const resultPath = path.join(exchangeRoot, "result.json");
+  const current = JSON.parse(await readFile(resultPath, "utf8"));
+  const next = mutate(current);
+  const bytes = canonicalJsonBytesV1(next);
+  await writeFile(resultPath, bytes);
+  await writeFile(
+    path.join(exchangeRoot, "result.sha256"),
+    `${sha256HexV1(bytes)}\n`,
+  );
+}
+
 function inspectPayload(catalog, mismatchIndex = -1) {
   const files = [];
   const mismatches = [];
@@ -142,6 +154,278 @@ function inspectPayload(catalog, mismatchIndex = -1) {
 }
 
 describe("Task 4 transfer and inspect safety", () => {
+  it("rejects the complete Inspect Result V3 tamper matrix before destination mutation", async () => {
+    const mutations = [
+      [
+        "result hash",
+        async (root) =>
+          writeFile(path.join(root, "result.sha256"), `${"0".repeat(64)}\n`),
+      ],
+      [
+        "raw result",
+        async (root) => {
+          const target = path.join(root, "result.json");
+          const bytes = Buffer.concat([
+            await readFile(target),
+            Buffer.from(" "),
+          ]);
+          await writeFile(target, bytes);
+          await writeFile(
+            path.join(root, "result.sha256"),
+            `${sha256HexV1(bytes)}\n`,
+          );
+        },
+      ],
+      [
+        "unknown",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            unknown: true,
+          })),
+      ],
+      [
+        "schema",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            schemaVersion: 2,
+          })),
+      ],
+      [
+        "command",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            command: "update",
+          })),
+      ],
+      [
+        "profile",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            profileId: "wrong",
+          })),
+      ],
+      [
+        "profile fingerprint",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            profileFingerprintSha256: "0".repeat(64),
+          })),
+      ],
+      [
+        "resource binding",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            resourceManifestSha256: "0".repeat(64),
+          })),
+      ],
+      [
+        "fixture binding",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            fixtureRegistrySha256: "0".repeat(64),
+          })),
+      ],
+      [
+        "descriptor missing",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            files: value.files.slice(1),
+          })),
+      ],
+      [
+        "descriptor extra",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            files: [
+              ...value.files,
+              { ...value.files[0], relativePath: "artifacts/x/extra.png" },
+            ],
+          })),
+      ],
+      [
+        "descriptor duplicate",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            files: [...value.files, value.files[0]],
+          })),
+      ],
+      [
+        "descriptor unsorted",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            files: [...value.files].reverse(),
+          })),
+      ],
+      [
+        "unsafe path",
+        (root) =>
+          rewriteInspectResultV1(root, (value) => ({
+            ...value,
+            files: value.files.map((file, index) =>
+              index === 0 ? { ...file, relativePath: "../escape.png" } : file,
+            ),
+          })),
+      ],
+      [
+        "payload missing",
+        async (root) => {
+          const result = JSON.parse(
+            await readFile(path.join(root, "result.json"), "utf8"),
+          );
+          await rm(
+            path.join(
+              root,
+              "payload",
+              ...result.files[0].relativePath.split("/"),
+            ),
+          );
+        },
+      ],
+      [
+        "payload extra",
+        async (root) => writeFile(path.join(root, "payload", "extra.txt"), "x"),
+      ],
+      [
+        "payload raw sha",
+        async (root) => {
+          const result = JSON.parse(
+            await readFile(path.join(root, "result.json"), "utf8"),
+          );
+          const target = path.join(
+            root,
+            "payload",
+            ...result.files[0].relativePath.split("/"),
+          );
+          await writeFile(
+            target,
+            Buffer.concat([await readFile(target), Buffer.from([1])]),
+          );
+        },
+      ],
+    ];
+    for (const [name, mutate] of mutations) {
+      const { root, catalog } = await setup();
+      const payload = inspectPayload(catalog);
+      const exchangeRoot = await exchange(root, payload.result, payload.files);
+      await mutate(exchangeRoot);
+      await expect(
+        processTask4ExchangeV1({
+          repoRoot: root,
+          exchangeRoot,
+          command: "inspect",
+          runId: "5".repeat(32),
+          catalog,
+        }),
+        name,
+      ).rejects.toBeDefined();
+      await expect(
+        readdir(path.join(root, ".artifacts/image-output-validation")),
+      ).rejects.toMatchObject({ code: "ENOENT" });
+    }
+  });
+
+  it("rejects mismatch-summary and diagnostic drift before destination mutation", async () => {
+    const mutationKinds = [
+      "unknown tuple",
+      "unsupported time",
+      "duplicate mismatch",
+      "unsorted mismatch",
+      "count drift",
+      "primary drift",
+      "diagnostic actual sha",
+      "diagnostic expected sha",
+      "diagnostic diff sha",
+      "diagnostic mismatch count",
+      "diagnostic outcome",
+      "actual png",
+      "expected png",
+      "diff png",
+    ];
+    for (const kind of mutationKinds) {
+      const { root, catalog } = await setup();
+      const payload = inspectPayload(catalog, 0);
+      const exchangeRoot = await exchange(root, payload.result, payload.files);
+      if (kind.includes("diagnostic") || kind.endsWith("png")) {
+        const suffix = kind.startsWith("actual")
+          ? ".actual.png"
+          : kind.startsWith("expected")
+            ? ".expected.png"
+            : kind.startsWith("diff")
+              ? ".diff.png"
+              : ".json";
+        const descriptor = payload.result.files.find((file) =>
+          file.relativePath.endsWith(suffix),
+        );
+        const target = path.join(
+          exchangeRoot,
+          "payload",
+          ...descriptor.relativePath.split("/"),
+        );
+        if (suffix === ".json") {
+          const diagnostic = JSON.parse(await readFile(target, "utf8"));
+          if (kind === "diagnostic actual sha")
+            diagnostic.actualSha256 = "0".repeat(64);
+          if (kind === "diagnostic expected sha")
+            diagnostic.expectedSha256 = "0".repeat(64);
+          if (kind === "diagnostic diff sha")
+            diagnostic.diffSha256 = "0".repeat(64);
+          if (kind === "diagnostic mismatch count")
+            diagnostic.mismatchPixelCount += 1;
+          if (kind === "diagnostic outcome") diagnostic.outcome = "match";
+          await writeFile(target, canonicalJsonBytesV1(diagnostic));
+        } else
+          await writeFile(
+            target,
+            Buffer.concat([await readFile(target), Buffer.from([2])]),
+          );
+      } else {
+        await rewriteInspectResultV1(exchangeRoot, (value) => {
+          const outcome = structuredClone(value.outcome);
+          if (kind === "unknown tuple")
+            outcome.mismatches[0].fixtureId = "unknown";
+          if (kind === "unsupported time") outcome.mismatches[0].timeMs += 1;
+          if (kind === "duplicate mismatch")
+            outcome.mismatches.push({ ...outcome.mismatches[0] });
+          if (kind === "unsorted mismatch")
+            outcome.mismatches = [
+              {
+                ...outcome.mismatches[0],
+                fixtureId: catalog.tuples[1].fixtureId,
+                timeMs: catalog.tuples[1].timeMs,
+              },
+              outcome.mismatches[0],
+            ];
+          if (kind === "count drift") outcome.mismatchCount += 1;
+          if (kind === "primary drift")
+            outcome.primaryFailure.fixtureId = "wrong";
+          return { ...value, outcome };
+        });
+      }
+      await expect(
+        processTask4ExchangeV1({
+          repoRoot: root,
+          exchangeRoot,
+          command: "inspect",
+          runId: "6".repeat(32),
+          catalog,
+        }),
+      ).rejects.toBeDefined();
+      await expect(
+        readdir(path.join(root, ".artifacts/image-output-validation")),
+      ).rejects.toMatchObject({ code: "ENOENT" });
+    }
+  });
   it("rejects an unexpected exchange entry before destination mutation", async () => {
     const { root, catalog } = await setup();
     const payload = inspectPayload(catalog);

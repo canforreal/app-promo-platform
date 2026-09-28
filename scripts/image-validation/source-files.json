@@ -169,6 +169,7 @@
     "scripts/image-validation/docker.mjs",
     "scripts/image-validation/filesystem.mjs",
     "scripts/image-validation/generate-task3-catalog.mjs",
+    "scripts/image-validation/hardening.mjs",
     "scripts/image-validation/host.mjs",
     "scripts/image-validation/runtime-control.mjs",
     "scripts/image-validation/runtime.mjs",

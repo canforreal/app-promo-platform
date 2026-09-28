@@ -13,7 +13,7 @@ jobs:
   quality:
     name: Quality and integration checks
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 60
 
     services:
       postgres:
@@ -79,6 +79,9 @@ jobs:
       - name: Run unit and foundation tests
         run: pnpm test
 
+      - name: Run Phase 5 deterministic hardening tests
+        run: pnpm image:validate:test
+
       - name: Build all workspaces
         run: pnpm build
 
@@ -102,3 +105,35 @@ jobs:
 
       - name: Run PostgreSQL queue integration tests
         run: pnpm queue:test
+
+      - name: Prepare pinned Phase 5 validation image
+        run: pnpm image:validate:prepare
+
+      - name: Verify reproducible pinned Phase 5 profile probes
+        shell: bash
+        run: |
+          probe_dir="${RUNNER_TEMP}/app-promo-image-validation-probe"
+          rm -rf -- "${probe_dir}"
+          mkdir -p "${probe_dir}"
+          trap 'rm -rf -- "${probe_dir}"' EXIT
+          pnpm --silent image:validate:profile-probe -- --json > "${probe_dir}/probe-1.json"
+          pnpm --silent image:validate:profile-probe -- --json > "${probe_dir}/probe-2.json"
+          cmp --silent "${probe_dir}/probe-1.json" "${probe_dir}/probe-2.json"
+          node -e 'const fs=require("node:fs"); for(const p of process.argv.slice(1)){const b=fs.readFileSync(p); const s=b.toString("utf8"); if(!b.equals(Buffer.from(s,"utf8"))||b.length===0||b.at(-1)!==10||b.includes(13)||s.slice(0,-1).includes("\n")) throw new Error("Profile probe framing is invalid."); JSON.parse(s.slice(0,-1));}' "${probe_dir}/probe-1.json" "${probe_dir}/probe-2.json"
+
+      - name: Validate committed Phase 5 goldens
+        run: pnpm image:validate
+
+      - name: Prove Phase 5 external-request rejection
+        env:
+          APP_PROMO_TASK5_LIVE_HARDENING: "1"
+        run: >-
+          node ./node_modules/vitest/vitest.mjs run
+          ./scripts/image-validation/test/task5-live-hardening.test.mjs
+
+      - name: Verify Phase 5 owned cleanup
+        shell: bash
+        run: |
+          test -z "$(docker ps -aq --filter 'name=app-promo-image-validation-')"
+          test -z "$(docker image ls -q --filter 'reference=app-promo-image-validation:*')"
+          test -z "$(find "${TMPDIR:-/tmp}/app-promo-image-validation" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)"

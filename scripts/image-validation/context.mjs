@@ -1,11 +1,4 @@
-import {
-  lstat,
-  mkdir,
-  readdir,
-  readFile,
-  stat,
-  writeFile,
-} from "node:fs/promises";
+import { lstat, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 import {
@@ -106,6 +99,22 @@ export async function verifyContextExactSetsV1(
   }
 }
 
+export async function verifyContextFileIdentitiesV1(contextRoot, entries) {
+  for (const entry of entries) {
+    const target = toNative(contextRoot, entry.path);
+    const info = await lstat(target);
+    if (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1)
+      throw new Error("Sanitized context file type is invalid.");
+    const bytes = await readFile(target);
+    if (
+      bytes.byteLength !== entry.byteLength ||
+      sha256HexV1(bytes) !== entry.sha256
+    ) {
+      throw new Error("Sanitized context file identity mismatch.");
+    }
+  }
+}
+
 export async function buildSanitizedContextV1({ repoRoot, runRoot, command }) {
   if (
     !["prepare", "profile-probe", "validate", "update", "inspect"].includes(
@@ -192,17 +201,7 @@ export async function buildSanitizedContextV1({ repoRoot, runRoot, command }) {
     contextFileSet,
     contextDirectorySet,
   );
-  for (const entry of contextEntries) {
-    const bytes = await readFile(toNative(contextRoot, entry.path));
-    const info = await stat(toNative(contextRoot, entry.path));
-    if (
-      !info.isFile() ||
-      bytes.byteLength !== entry.byteLength ||
-      sha256HexV1(bytes) !== entry.sha256
-    ) {
-      throw new Error("Sanitized context file identity mismatch.");
-    }
-  }
+  await verifyContextFileIdentitiesV1(contextRoot, contextEntries);
   return Object.freeze({
     contextRoot,
     contextFileSet,

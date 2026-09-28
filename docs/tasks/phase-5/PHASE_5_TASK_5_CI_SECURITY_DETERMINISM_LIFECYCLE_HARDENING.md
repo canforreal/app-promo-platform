@@ -1,6 +1,27 @@
 # Codex Task — Phase 5 Task 5
 ## CI, Security, Determinism & Lifecycle Hardening
 
+## Current status
+
+IMPLEMENTED, CERTIFICATION PENDING. Task 6 is NOT STARTED.
+
+Task 5 user-host Docker/Chromium live certification — PASSED.
+Task 5 hosted CI certification — PENDING.
+
+Mandatory A–AF preflight passed against ACTIVE V1 and the `e1b7fee` immutable ancestor. The private
+hardening implementation and existing-workflow CI integration are complete without dependency,
+public-contract, writer, profile, resource, fixture, or golden changes. User-host Docker/Chromium
+live certification is PASSED; actual hosted-CI execution evidence remains PENDING and is required
+before Task 5 can be marked complete.
+The pre-live remediation aligns the runtime serializer with the strict canonical
+`code,message,stage` framing, closes Bridge pre-transfer/failure cleanup ownership, compares both CI
+profile probes as raw files with `cmp`, and preserves hosted-CI completion policy Z2.
+
+The successful user-host sequence passed Docker and Buildx availability, prepare, two consecutive
+raw-byte-identical profile probes, committed-golden validate, and the private real-Chromium external-
+request rejection proof. It preserved the exact eight PNGs plus manifest and all frozen identities;
+cleanup reported zero owned containers, run-unique images, and host run-root residue.
+
 ## Purpose
 
 Implement ONLY Phase 5 Task 5:

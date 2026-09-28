@@ -452,6 +452,109 @@ class QuiescenceTracker {
   }
 }
 
+function createRetainedFinalizerV1(
+  finalizeResource: () => void,
+  finalizers: { expected: number; acknowledged: number },
+) {
+  let owner: "bridge" | "session" | "settled" = "bridge";
+  const finalize = () => {
+    if (owner === "settled") return;
+    const transferred = owner === "session";
+    owner = "settled";
+    finalizeResource();
+    if (transferred) finalizers.acknowledged += 1;
+  };
+  return Object.freeze({
+    finalize,
+    transferToSession() {
+      if (owner !== "bridge")
+        throw bridgeError(
+          "controller_state_failure",
+          "browser_bridge",
+          "Resource finalizer ownership transfer is invalid.",
+        );
+      owner = "session";
+      finalizers.expected += 1;
+    },
+    cleanupRetained() {
+      if (owner === "bridge") finalize();
+    },
+    owner: () => owner,
+  });
+}
+
+function registerRetainedMappingV1<T extends { readonly ok: boolean }>(
+  obligation: ReturnType<typeof createRetainedFinalizerV1>,
+  retained: Set<ReturnType<typeof createRetainedFinalizerV1>>,
+  register: () => T,
+): T {
+  const result = register();
+  if (result.ok && obligation.owner() === "bridge") {
+    obligation.transferToSession();
+    retained.delete(obligation);
+  }
+  return result;
+}
+
+async function waitForFinalizerAcknowledgementsV1(finalizers: {
+  expected: number;
+  acknowledged: number;
+}) {
+  const deadline = performance.now() + RESOURCE_QUIESCENCE_TIMEOUT_MS;
+  while (finalizers.acknowledged !== finalizers.expected) {
+    if (performance.now() >= deadline)
+      throw bridgeError(
+        "operation_timeout",
+        "resource_quiescence",
+        "Resource finalizers are not acknowledged.",
+      );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
+}
+
+async function cleanupFailedInitializationV1({
+  controller,
+  session,
+  tracker,
+  finalizers,
+  retained,
+}: {
+  controller: { dispose(): void } | null;
+  session: { dispose(): void };
+  tracker: QuiescenceTracker;
+  finalizers: { expected: number; acknowledged: number };
+  retained: ReadonlySet<{ cleanupRetained(): void }>;
+}) {
+  let cleanupError: unknown = null;
+  try {
+    if (controller !== null) controller.dispose();
+    else session.dispose();
+  } catch (error) {
+    cleanupError = error;
+    if (controller !== null) {
+      try {
+        session.dispose();
+      } catch {
+        // The original cleanup error remains authoritative.
+      }
+    }
+  }
+  for (const obligation of retained) {
+    try {
+      obligation.cleanupRetained();
+    } catch (error) {
+      cleanupError ??= error;
+    }
+  }
+  try {
+    await tracker.wait();
+    await waitForFinalizerAcknowledgementsV1(finalizers);
+  } catch (error) {
+    cleanupError ??= error;
+  }
+  if (cleanupError !== null) throw cleanupError;
+}
+
 function withDeadline<T>(
   promise: Promise<T>,
   milliseconds: number,
@@ -494,6 +597,7 @@ async function decodePngToRgbaV1(
   width: number,
   height: number,
   golden: boolean,
+  deadlineMs = DECODE_TIMEOUT_MS,
 ) {
   const blob = new Blob([pngBytes.slice().buffer], { type: "image/png" });
   let late = false;
@@ -509,7 +613,7 @@ async function decodePngToRgbaV1(
   try {
     bitmap = await withDeadline(
       decode,
-      DECODE_TIMEOUT_MS,
+      deadlineMs,
       golden ? "golden_manifest_failure" : "decode_failure",
       "decode",
     );
@@ -556,11 +660,10 @@ function canvasToPng(
   document: Document,
   tracker: QuiescenceTracker,
   canvas: HTMLCanvasElement,
+  deadlineMs = ENCODE_TIMEOUT_MS,
 ): Promise<Blob> {
-  let timedOut = false;
   const operation = new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
-      if (timedOut) return;
       if (blob === null)
         reject(
           bridgeError(
@@ -573,15 +676,22 @@ function canvasToPng(
     }, "image/png");
   });
   tracker.track(operation);
-  return withDeadline(
-    operation,
-    ENCODE_TIMEOUT_MS,
-    "encode_failure",
-    "encode",
-  ).catch((error) => {
-    timedOut = true;
-    throw error;
-  });
+  return withDeadline(operation, deadlineMs, "encode_failure", "encode");
+}
+
+async function blobToBytesV1(
+  blob: Pick<Blob, "arrayBuffer">,
+  tracker: QuiescenceTracker,
+  deadlineMs = ENCODE_TIMEOUT_MS,
+) {
+  return new Uint8Array(
+    await withDeadline(
+      tracker.track(blob.arrayBuffer()),
+      deadlineMs,
+      "encode_failure",
+      "actual_blob_read",
+    ),
+  );
 }
 
 function assertPng(bytes: Uint8Array, mime: string) {
@@ -819,6 +929,22 @@ function mapControllerDiagnostic(
   );
 }
 
+function assertFixtureRequestStateV1(
+  current: Pick<ActiveFixture, "generation" | "fixtureId"> | null,
+  request: { generation: number; fixtureId: string },
+) {
+  if (
+    current === null ||
+    current.generation !== request.generation ||
+    current.fixtureId !== request.fixtureId
+  )
+    throw bridgeError(
+      "controller_state_failure",
+      "browser_bridge",
+      "Fixture generation is stale.",
+    );
+}
+
 export function installImageValidationBrowserBridgeV1(
   document: Document,
 ): () => void {
@@ -866,16 +992,7 @@ export function installImageValidationBrowserBridgeV1(
     current.controller.dispose();
     current.canvas.remove();
     await tracker.wait();
-    const deadline = performance.now() + RESOURCE_QUIESCENCE_TIMEOUT_MS;
-    while (current.finalizers.acknowledged !== current.finalizers.expected) {
-      if (performance.now() >= deadline)
-        throw bridgeError(
-          "operation_timeout",
-          "resource_quiescence",
-          "Resource finalizers are not acknowledged.",
-        );
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    }
+    await waitForFinalizerAcknowledgementsV1(current.finalizers);
   }
 
   async function initialize(request: InitializeRequest) {
@@ -930,6 +1047,10 @@ export function installImageValidationBrowserBridgeV1(
     });
     const session = createBrowserPreviewResourceSessionV1(resourceEnvironment);
     const finalizers = { expected: 0, acknowledged: 0 };
+    const retained = new Set<ReturnType<typeof createRetainedFinalizerV1>>();
+    let initializingController: ReturnType<
+      typeof createBrowserLivePreviewControllerV1
+    > | null = null;
     try {
       const selectedManifest = manifest.filter((entry) =>
         supplied.has(entry.resourceId),
@@ -986,14 +1107,11 @@ export function installImageValidationBrowserBridgeV1(
               "Resource dimensions are invalid.",
             );
           }
-          finalizers.expected += 1;
-          let finalized = false;
-          const finalize = () => {
-            if (finalized) return;
-            finalized = true;
-            bitmap.close();
-            finalizers.acknowledged += 1;
-          };
+          const obligation = createRetainedFinalizerV1(
+            () => bitmap.close(),
+            finalizers,
+          );
+          retained.add(obligation);
           if (entry.kind === "device") {
             let mappings = 0;
             for (const dependency of dependencies.filter(
@@ -1004,20 +1122,25 @@ export function installImageValidationBrowserBridgeV1(
                 resourceId: dependency.resourceId,
                 version: dependency.version,
               } as unknown as Parameters<typeof session.setDeviceMapping>[0];
-              const result = session.setDeviceMapping(identity, {
-                kind: "trusted_device",
-                asset: {
-                  frameDrawable: {
-                    mediaType: "image",
-                    drawable: bitmap,
-                    intrinsicWidth: bitmap.width,
-                    intrinsicHeight: bitmap.height,
-                    originClean: true,
-                  },
-                  screen: entry.screen!,
-                },
-                finalize,
-              });
+              const result = registerRetainedMappingV1(
+                obligation,
+                retained,
+                () =>
+                  session.setDeviceMapping(identity, {
+                    kind: "trusted_device",
+                    asset: {
+                      frameDrawable: {
+                        mediaType: "image",
+                        drawable: bitmap,
+                        intrinsicWidth: bitmap.width,
+                        intrinsicHeight: bitmap.height,
+                        originClean: true,
+                      },
+                      screen: entry.screen!,
+                    },
+                    finalize: obligation.finalize,
+                  }),
+              );
               if (!result.ok)
                 throw bridgeError(
                   "browser_resource_failure",
@@ -1027,7 +1150,8 @@ export function installImageValidationBrowserBridgeV1(
               mappings += 1;
             }
             if (mappings === 0) {
-              finalize();
+              obligation.cleanupRetained();
+              retained.delete(obligation);
               throw bridgeError(
                 "browser_resource_failure",
                 "browser_resource",
@@ -1044,7 +1168,7 @@ export function installImageValidationBrowserBridgeV1(
               intrinsicWidth: bitmap.width,
               intrinsicHeight: bitmap.height,
               originClean: true as const,
-              finalize,
+              finalize: obligation.finalize,
             };
             for (const dependency of dependencies.filter(
               (value) => value.type === "asset" && value.mediaType === "image",
@@ -1056,10 +1180,15 @@ export function installImageValidationBrowserBridgeV1(
                 version: dependency.version,
                 mediaType: "image",
               } as unknown as Parameters<typeof session.setImageMapping>[0];
-              const result = session.setImageMapping(identity, {
-                kind: "authorized_image",
-                handle: imageHandle,
-              });
+              const result = registerRetainedMappingV1(
+                obligation,
+                retained,
+                () =>
+                  session.setImageMapping(identity, {
+                    kind: "authorized_image",
+                    handle: imageHandle,
+                  }),
+              );
               if (!result.ok)
                 throw bridgeError(
                   "browser_resource_failure",
@@ -1074,9 +1203,14 @@ export function installImageValidationBrowserBridgeV1(
                 input.media.mediaId !== entry.resourceId
               )
                 continue;
-              const result = session.setImageMapping(
-                { source: "runtimeMedia", media: input.media },
-                { kind: "authorized_image", handle: imageHandle },
+              const result = registerRetainedMappingV1(
+                obligation,
+                retained,
+                () =>
+                  session.setImageMapping(
+                    { source: "runtimeMedia", media: input.media },
+                    { kind: "authorized_image", handle: imageHandle },
+                  ),
               );
               if (!result.ok)
                 throw bridgeError(
@@ -1087,7 +1221,8 @@ export function installImageValidationBrowserBridgeV1(
               mappings += 1;
             }
             if (mappings === 0) {
-              finalize();
+              obligation.cleanupRetained();
+              retained.delete(obligation);
               throw bridgeError(
                 "browser_resource_failure",
                 "browser_resource",
@@ -1107,17 +1242,9 @@ export function installImageValidationBrowserBridgeV1(
         surfaceFactory,
         resourceSession: session,
       } as CreateBrowserLivePreviewControllerInputV1;
-      const controller = createBrowserLivePreviewControllerV1(controllerInput);
-      active = {
-        fixtureId: request.fixtureId,
-        generation,
-        template,
-        canvas,
-        session,
-        controller,
-        finalizers,
-      };
-      const snapshot = await waitForReady(controller, 0);
+      initializingController =
+        createBrowserLivePreviewControllerV1(controllerInput);
+      const snapshot = await waitForReady(initializingController, 0);
       if (snapshot.status !== "ready" || snapshot.totalDurationMs === null)
         mapControllerDiagnostic(snapshot);
       if (
@@ -1132,6 +1259,16 @@ export function installImageValidationBrowserBridgeV1(
           "browser_resource",
           "The deterministic validation font is unavailable.",
         );
+      active = {
+        fixtureId: request.fixtureId,
+        generation,
+        template,
+        canvas,
+        session,
+        controller: initializingController,
+        finalizers,
+      };
+      initializingController = null;
       return {
         version: 1,
         requestId: request.requestId,
@@ -1142,7 +1279,17 @@ export function installImageValidationBrowserBridgeV1(
         totalDurationMs: snapshot.totalDurationMs,
       };
     } catch (error) {
-      session.dispose();
+      try {
+        await cleanupFailedInitializationV1({
+          controller: initializingController,
+          session,
+          tracker,
+          finalizers,
+          retained,
+        });
+      } catch {
+        // Initialization failure remains primary; cleanup is bounded above.
+      }
       canvas.remove();
       active = null;
       throw error;
@@ -1151,16 +1298,8 @@ export function installImageValidationBrowserBridgeV1(
 
   async function render(request: RenderRequest) {
     const current = active;
-    if (
-      current === null ||
-      current.generation !== request.generation ||
-      current.fixtureId !== request.fixtureId
-    )
-      throw bridgeError(
-        "controller_state_failure",
-        "browser_bridge",
-        "Fixture generation is stale.",
-      );
+    assertFixtureRequestStateV1(current, request);
+    if (current === null) throw new Error("Unreachable fixture state.");
     const command = current.controller.requestRenderAtTime(request.timeMs);
     if (!command.ok) mapControllerDiagnostic(current.controller.getSnapshot());
     const snapshot = await waitForReady(current.controller, request.timeMs);
@@ -1193,14 +1332,7 @@ export function installImageValidationBrowserBridgeV1(
       context.getImageData(0, 0, width, height).data,
     );
     const blob = await canvasToPng(document, tracker, current.canvas);
-    const bytes = new Uint8Array(
-      await withDeadline(
-        tracker.track(blob.arrayBuffer()),
-        ENCODE_TIMEOUT_MS,
-        "encode_failure",
-        "actual_blob_read",
-      ),
-    );
+    const bytes = await blobToBytesV1(blob, tracker);
     assertPng(bytes, blob.type);
     const decoded = await decodePngToRgbaV1(
       document,
@@ -1267,14 +1399,7 @@ export function installImageValidationBrowserBridgeV1(
             );
           diffContext.putImageData(new ImageData(diff, width, height), 0, 0);
           const diffBlob = await canvasToPng(document, tracker, diffCanvas);
-          const diffBytes = new Uint8Array(
-            await withDeadline(
-              tracker.track(diffBlob.arrayBuffer()),
-              ENCODE_TIMEOUT_MS,
-              "encode_failure",
-              "actual_blob_read",
-            ),
-          );
+          const diffBytes = await blobToBytesV1(diffBlob, tracker);
           assertPng(diffBytes, diffBlob.type);
           diffPngBase64 = toBase64(diffBytes);
         }
@@ -1358,8 +1483,17 @@ export function installImageValidationBrowserBridgeV1(
 
 export const imageValidationBridgeTestV1 = Object.freeze({
   validateRequest,
+  parseResourceManifest,
+  assertFixtureRequestStateV1,
   compareRgbaV1,
   createQuiescenceTracker: () => new QuiescenceTracker(),
+  withDeadline,
+  decodePngToRgbaV1,
+  canvasToPng,
+  blobToBytesV1,
+  createRetainedFinalizerV1,
+  registerRetainedMappingV1,
+  cleanupFailedInitializationV1,
   registerFontResourceMappingsV1,
 });
 

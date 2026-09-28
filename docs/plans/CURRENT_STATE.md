@@ -17,7 +17,11 @@ Documentation Review & Implementation Gate: Complete at final unresolved counts
 `Blocker 0 / High 0 / Medium 0 / Low 0`. Task 2 — Immutable Validation Image & Browser Capture
 Foundation: COMPLETE AND LIVE-CERTIFIED. Task 3 — Deterministic Resources, Exact-Six Fixtures &
 Final Profile: COMPLETE AND LIVE-CERTIFIED. Task 4 — Golden Oracle, Validation Commands & Safe
-Host Write-Back: COMPLETE AND LIVE-CERTIFIED. Tasks 5–6: NOT STARTED.
+Host Write-Back: COMPLETE AND LIVE-CERTIFIED. Task 5 — CI, Security, Determinism & Lifecycle
+Hardening: IMPLEMENTED, CERTIFICATION PENDING. Task 6: NOT STARTED.
+
+Task 5 user-host Docker/Chromium live certification — PASSED. Task 5 hosted CI certification —
+PENDING.
 
 Task 4 mandatory preflight documentation blockers are resolved by documentation-only remediation:
 profile zero-match failure ownership, inspect complete-replacement/rollback semantics, the exact
@@ -43,7 +47,30 @@ Renderer visual, secret, dependency-audit, and diff gates pass. The live run pro
 `linux-x64-726837e5b87a` golden set (eight PNGs plus one manifest), both normal inspect runs produced
 24 match artifacts and zero diffs, and final validate proved that the controlled mismatch left the
 committed goldens unchanged. Cleanup left zero owned containers, run-unique images, or host run
-roots. Task 4 is COMPLETE AND LIVE-CERTIFIED; Task 5 remains NOT STARTED.
+roots. Task 4 is COMPLETE AND LIVE-CERTIFIED. At that closure checkpoint, Task 5 had not started.
+
+Task 5 mandatory preflight passed across all A–AF readiness areas. The existing canonical CI
+workflow now runs the Docker-free hardening suite, pinned prepare, two equal profile probes,
+read-only committed-golden validation, the private live external-request rejection proof, and owned
+cleanup checks without update, secrets, or broad prune. Private tooling enforces closed canonical
+runtime failure envelopes and exact external-request failure ownership. The Browser Bridge now
+settles late `toBlob`, `Blob.arrayBuffer()`, and `createImageBitmap` operations correctly and closes
+a late bitmap exactly once. Deterministic coverage adds source/secret invisibility, source-list and
+context tamper rejection, exact image/container ownership, runtime-isolation arguments, foreign
+cleanup refusal, failure-matrix symmetry, CI policy, frozen-golden hashes, and async quiescence.
+The focused suite passes 14 files and 142 tests; the Task 4 and Task 5 Docker-only tests remain
+skipped in the normal suite. Frozen profile/resource/fixture/golden identities and `pnpm-lock.yaml`
+remain unchanged. The user-host Task 5 certification subsequently passed real Docker/Chromium
+prepare, two raw-byte-identical profile probes, committed-golden validate, and the private live
+external-request hardening proof. The exact eight PNGs plus manifest remained byte-identical, and
+cleanup left zero owned containers, run-unique images, or host run-root residue. Hosted CI
+certification remains pending under Z2; Task 6 is NOT STARTED.
+
+The recorded user-host authority used Docker Engine `29.8.0`, Docker Desktop `4.92.0`, and Buildx
+`v0.37.1`; these are execution evidence, not raster identity. `prepare` and `validate` exited `0`,
+validate reported `match` for all eight tuples, and the opt-in real-Chromium external-request test
+passed `1/1` with `browser_resource_failure / external_request`. Two consecutive probe stdout
+buffers were byte-identical canonical one-LF JSON without normalization.
 
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
@@ -107,8 +134,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: review this Task 4 closure and the intentionally uncommitted Task 4 change
-set before committing or starting Task 5. Task 5 remains NOT STARTED.
+Next recommended task: obtain and review one actual hosted CI PASS for the final Task 5 change set.
+Do not start Task 6.
 
 ## Phase 4 Planning
 
@@ -572,15 +599,17 @@ complete without changing either canonical architecture document.
   Scene Renderer visual gate (21/21), 26-entry AVAILABLE-target, local-link, failure-union/matrix,
   matrix-equivalence, and `git diff --check` gates passed. The repository has no root
   `test:visual` script; the existing canonical package-level visual command passed.
+- Phase 5 Task 5 user-host live-certification recording: format, `git diff --check`, 26-entry
+  AVAILABLE-target, five changed-document local-link, and four-document Task 5 status-consistency
+  gates passed. Docker and hosted CI were not rerun by the recording task.
 
 ## Known Issues
 
-No known issue within Phase 5 Task 4 scope. The full Task 4 implementation, canonical goldens, and
-closure documentation remain intentionally uncommitted for review.
+No known implementation issue within Phase 5 Task 5 scope. User-host Docker/Chromium live
+certification passed. One actual hosted CI PASS remains required before Task 5 can be completed.
 
 ## Next Recommended Task
 
-> Review the Phase 5 Task 4 closure and uncommitted change set.
+> Phase 5 Task 5 hosted CI certification.
 
-Task 4 is COMPLETE AND LIVE-CERTIFIED. Task 5 remains NOT STARTED and must not begin as part of this
-closure task.
+Obtain and review one actual hosted `.github/workflows/ci.yml` PASS. Task 6 remains NOT STARTED.

@@ -13,9 +13,9 @@ import {
   buildContextHashV1,
   canonicalJsonBytesV1,
   parseEnvironmentBootstrapV1,
-  sha256HexV1,
   sourceIdentityHashV1,
 } from "./contracts.mjs";
+import { verifyContextFileIdentitiesV1 } from "./context.mjs";
 
 const root = "/workspace/repo";
 const phaseRoot = path.join(root, "__phase5");
@@ -51,15 +51,7 @@ async function verifyControlInputs() {
   ) {
     throw new Error("Source Identity V1 hash mismatch.");
   }
-  for (const entry of source.files) {
-    const bytes = await readFile(path.join(root, ...entry.path.split("/")));
-    if (
-      bytes.byteLength !== entry.byteLength ||
-      sha256HexV1(bytes) !== entry.sha256
-    ) {
-      throw new Error("Source Identity V1 file mismatch.");
-    }
-  }
+  await verifyContextFileIdentitiesV1(root, source.files);
   const manifest = await parseJson("__phase5/build-context.json");
   const { buildContextSha256, ...manifestBase } = manifest;
   if (buildContextHashV1(manifestBase) !== buildContextSha256)
@@ -76,15 +68,7 @@ async function verifyControlInputs() {
   const bootstrap = parseEnvironmentBootstrapV1(bootstrapBytes);
   if (manifest.environmentBootstrapSha256 !== bootstrap.sha256)
     throw new Error("Bootstrap binding mismatch.");
-  for (const entry of manifest.files) {
-    const bytes = await readFile(path.join(root, ...entry.path.split("/")));
-    if (
-      bytes.byteLength !== entry.byteLength ||
-      sha256HexV1(bytes) !== entry.sha256
-    ) {
-      throw new Error("Build context file mismatch.");
-    }
-  }
+  await verifyContextFileIdentitiesV1(root, manifest.files);
   return { source, manifest };
 }
 

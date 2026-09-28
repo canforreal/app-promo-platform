@@ -121,6 +121,18 @@ async function updateRequest(root, catalog, pngBytes) {
   };
 }
 
+async function rewriteExchangeResultV1(exchangeRoot, mutate) {
+  const resultPath = path.join(exchangeRoot, "result.json");
+  const current = JSON.parse(await readFile(resultPath, "utf8"));
+  const next = mutate(current);
+  const bytes = canonicalJsonBytesV1(next);
+  await writeFile(resultPath, bytes);
+  await writeFile(
+    path.join(exchangeRoot, "result.sha256"),
+    `${sha256HexV1(bytes)}\n`,
+  );
+}
+
 describe("Task 4 strict contracts", () => {
   it("accepts exactly the eight canonically ordered Golden Manifest entries", async () => {
     const { catalog } = await setup();
@@ -314,6 +326,231 @@ describe("Task 4 strict contracts", () => {
 });
 
 describe("Task 4 host transactions", () => {
+  it("rejects the complete Update Transfer V1 tamper matrix before mutation", async () => {
+    const mutations = [
+      [
+        "result hash",
+        async (exchangeRoot) =>
+          writeFile(
+            path.join(exchangeRoot, "result.sha256"),
+            `${"0".repeat(64)}\n`,
+          ),
+      ],
+      [
+        "result hash grammar",
+        async (exchangeRoot) =>
+          writeFile(path.join(exchangeRoot, "result.sha256"), "bad\n"),
+      ],
+      [
+        "raw result bytes",
+        async (exchangeRoot) => {
+          const target = path.join(exchangeRoot, "result.json");
+          const bytes = await readFile(target);
+          const tampered = Buffer.concat([bytes, Buffer.from(" ")]);
+          await writeFile(target, tampered);
+          await writeFile(
+            path.join(exchangeRoot, "result.sha256"),
+            `${sha256HexV1(tampered)}\n`,
+          );
+        },
+      ],
+      [
+        "unknown key",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            unknown: true,
+          })),
+      ],
+      [
+        "schema",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            schemaVersion: 2,
+          })),
+      ],
+      [
+        "command",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            command: "inspect",
+          })),
+      ],
+      [
+        "profile",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            profileId: "wrong",
+          })),
+      ],
+      [
+        "profile fingerprint",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            profileFingerprintSha256: "0".repeat(64),
+          })),
+      ],
+      [
+        "resource binding",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            resourceManifestSha256: "0".repeat(64),
+          })),
+      ],
+      [
+        "fixture binding",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            fixtureRegistrySha256: "0".repeat(64),
+          })),
+      ],
+      [
+        "unsorted descriptors",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            files: [...value.files].reverse(),
+          })),
+      ],
+      [
+        "duplicate descriptor",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            files: [...value.files, value.files[0]],
+          })),
+      ],
+      [
+        "missing descriptor",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            files: value.files.slice(1),
+          })),
+      ],
+      [
+        "extra descriptor",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            files: [
+              ...value.files,
+              { ...value.files[0], relativePath: "goldens/x/extra.png" },
+            ],
+          })),
+      ],
+      [
+        "descriptor length",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            files: value.files.map((file, index) =>
+              index === 0 ? { ...file, byteLength: file.byteLength + 1 } : file,
+            ),
+          })),
+      ],
+      [
+        "descriptor sha",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            files: value.files.map((file, index) =>
+              index === 0 ? { ...file, sha256: "0".repeat(64) } : file,
+            ),
+          })),
+      ],
+      [
+        "unsafe relative",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            files: value.files.map((file, index) =>
+              index === 0 ? { ...file, relativePath: "../escape.png" } : file,
+            ),
+          })),
+      ],
+      [
+        "absolute relative",
+        (exchangeRoot) =>
+          rewriteExchangeResultV1(exchangeRoot, (value) => ({
+            ...value,
+            files: value.files.map((file, index) =>
+              index === 0 ? { ...file, relativePath: "/escape.png" } : file,
+            ),
+          })),
+      ],
+      [
+        "payload missing",
+        async (exchangeRoot) => {
+          const result = JSON.parse(
+            await readFile(path.join(exchangeRoot, "result.json"), "utf8"),
+          );
+          await rm(
+            path.join(
+              exchangeRoot,
+              "payload",
+              ...result.files[0].relativePath.split("/"),
+            ),
+          );
+        },
+      ],
+      [
+        "payload extra",
+        async (exchangeRoot) =>
+          writeFile(path.join(exchangeRoot, "payload", "extra.txt"), "x"),
+      ],
+      [
+        "payload sha",
+        async (exchangeRoot) => {
+          const result = JSON.parse(
+            await readFile(path.join(exchangeRoot, "result.json"), "utf8"),
+          );
+          await writeFile(
+            path.join(
+              exchangeRoot,
+              "payload",
+              ...result.files[0].relativePath.split("/"),
+            ),
+            Buffer.concat([PNG, Buffer.from([9])]),
+          );
+        },
+      ],
+    ];
+    for (const [name, mutate] of mutations) {
+      const { catalog, root, runRoot } = await setup();
+      const request = await updateRequest(root, catalog, PNG);
+      await mutate(request.exchangeRoot);
+      await expect(
+        processTask4ExchangeV1({
+          repoRoot: root,
+          runRoot,
+          exchangeRoot: request.exchangeRoot,
+          command: "update",
+          runId: "9".repeat(32),
+          catalog,
+        }),
+        name,
+      ).rejects.toMatchObject({
+        code: "filesystem_write_failure",
+        stage: "host_writeback",
+      });
+      await expect(
+        lstat(
+          path.join(
+            root,
+            "test/image-output-validation/goldens",
+            catalog.selected.profileId,
+          ),
+        ),
+      ).rejects.toMatchObject({ code: "ENOENT" });
+    }
+  });
   it("creates the complete golden set with manifest last contract and reuses unchanged bytes", async () => {
     const { catalog, root, runRoot } = await setup();
     const value = manifest(catalog);

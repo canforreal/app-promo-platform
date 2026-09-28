@@ -38,6 +38,7 @@ import {
   discoverRepositoryRootV1,
   removeOwnedRunRootV1,
 } from "./filesystem.mjs";
+import { parseRuntimeFailureLinesV1 } from "./hardening.mjs";
 
 function parseInspect(bytes) {
   return JSON.parse(bytes.toString("utf8"));
@@ -127,44 +128,19 @@ export async function runWithOwnedRunRootV1({
 
 function parseRuntimeFailureV1(error) {
   const bytes = error?.result?.stderr;
-  if (!Buffer.isBuffer(bytes)) return error;
-  const lines = bytes.toString("utf8").trim().split("\n");
-  try {
-    const value = JSON.parse(lines[0]);
-    if (
-      value !== null &&
-      typeof value === "object" &&
-      typeof value.code === "string" &&
-      typeof value.stage === "string" &&
-      typeof value.message === "string"
-    ) {
-      const primary = new ImageValidationFailureV1(
-        value.code,
-        value.stage,
-        value.message,
-      );
-      const secondary = lines.slice(1).map((line) => JSON.parse(line));
-      if (
-        secondary.some(
-          (item) =>
-            item === null ||
-            typeof item !== "object" ||
-            typeof item.code !== "string" ||
-            typeof item.stage !== "string" ||
-            typeof item.message !== "string",
-        )
-      )
-        return error;
-      if (secondary.length > 0)
-        Object.defineProperty(primary, "secondaryFailures", {
-          value: Object.freeze(secondary.map((item) => Object.freeze(item))),
-        });
-      return primary;
-    }
-  } catch {
-    // Untrusted container stderr is never forwarded verbatim.
-  }
-  return error;
+  const lines = parseRuntimeFailureLinesV1(bytes);
+  if (lines === null) return error;
+  const [value, ...secondary] = lines;
+  const primary = new ImageValidationFailureV1(
+    value.code,
+    value.stage,
+    value.message,
+  );
+  if (secondary.length > 0)
+    Object.defineProperty(primary, "secondaryFailures", {
+      value: secondary,
+    });
+  return primary;
 }
 
 async function inspectOrNull(reference, run, kind = "image") {
@@ -203,7 +179,7 @@ export async function verifyBaseImageV1(run) {
   }
 }
 
-function verifyContainerOwnershipV1(item, ownership) {
+export function verifyContainerOwnershipV1(item, ownership) {
   if (
     item?.Id !== ownership.containerId ||
     item?.Name !== `/app-promo-image-validation-${ownership.runId}` ||
@@ -227,6 +203,11 @@ function verifyContainerOwnershipV1(item, ownership) {
   ) {
     throw new Error("Container label ownership proof failed.");
   }
+}
+
+export function assertOwnedExchangeRootV1(runRoot, exchangeRoot) {
+  if (path.resolve(exchangeRoot) !== path.resolve(runRoot, "exchange"))
+    throw new Error("Exchange-root ownership proof failed.");
 }
 
 async function waitForContainerStateV1(containerId, run, requireAbsent) {
@@ -293,6 +274,7 @@ export async function runImageValidationFoundationV1(
   {
     writeOutput = (bytes) => process.stdout.write(bytes),
     task4ShadowMismatch = false,
+    task5ContextProjection = null,
   } = {},
 ) {
   if (
@@ -348,6 +330,13 @@ export async function runImageValidationFoundationV1(
             );
           context = await applyTask4LiveMismatchProjectionV1(context);
         }
+        if (task5ContextProjection !== null) {
+          if (command !== "prepare" || task4ShadowMismatch)
+            throw new Error(
+              "The private Task 5 context projection is prepare-only.",
+            );
+          context = await task5ContextProjection(context);
+        }
         await verifyBaseImageV1(run);
         if ((await inspectOrNull(tag, run)) !== null)
           throw new Error("Run-unique image tag already exists.");
@@ -384,7 +373,10 @@ export async function runImageValidationFoundationV1(
         const exchangeRoot = ["update", "inspect"].includes(command)
           ? path.join(ownership.runRoot, "exchange")
           : null;
-        if (exchangeRoot !== null) await mkdir(exchangeRoot, { mode: 0o700 });
+        if (exchangeRoot !== null) {
+          assertOwnedExchangeRootV1(ownership.runRoot, exchangeRoot);
+          await mkdir(exchangeRoot, { mode: 0o700 });
+        }
         let commandResult;
         try {
           commandResult = await run(

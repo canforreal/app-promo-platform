@@ -11,7 +11,9 @@ documentation blockers and seven pre-live audit blockers remain resolved in this
 live sequence passed prepare, profile-probe, update, both matching inspect runs, the controlled
 shadow-projection mismatch proof, and final validate. It produced the exact eight-PNG canonical
 profile plus manifest, preserved all frozen identities, and left zero owned containers,
-run-unique images, or host run roots. Task 5 is NOT STARTED.
+run-unique images, or host run roots. Task 5 is IMPLEMENTED, CERTIFICATION PENDING; Task 6 is NOT
+STARTED. Task 5 user-host Docker/Chromium live certification — PASSED. Task 5 hosted CI
+certification — PENDING.
 
 ## 1. Purpose and boundary
 
@@ -2317,8 +2319,34 @@ cardinality, prepare quiescence ordering, cleanup timing, disjoint profile-probe
 prefix mapping, and public-boundary hardening. It creates no second launcher, writer, bridge, oracle,
 or runtime.
 
+The Task 5 implementation extends the existing `.github/workflows/ci.yml` quality job rather than
+creating a parallel workflow. It runs frozen-lockfile installation, the Docker-free focused
+hardening suite, prepare, two canonically equal profile probes, read-only validate, the private
+external-request rejection proof, and exact owned-residue checks; it never runs update or uses a
+mutable browser identity. The private failure-envelope parser accepts only canonical compact JSON
+with the closed code/stage unions. The one authoritative runtime serializer emits the exact lexical
+key order `code,message,stage`, UTF-8 without BOM, and one final LF; the strict parser does not accept
+permuted keys, CRLF, prose, or extra lines. CI captures both profile probes as raw files and uses
+`cmp --silent` before separately checking the canonical one-line framing; it never normalizes or
+reserializes those bytes. Intercepted external HTTP(S) selects
+`browser_resource_failure / external_request`. Late `toBlob`, `Blob.arrayBuffer()`, and
+`createImageBitmap` settlement remains tracked and cannot publish a second result; a late bitmap is
+closed exactly once. A newly decoded image/device bitmap remains Bridge-owned until its mapping
+registration succeeds, then its idempotent finalizer transfers to the resource session; failed
+registration closes the retained bitmap exactly once. If controller construction succeeds but later
+initialization fails, controller disposal remains the first cleanup owner and quiescence/finalizer
+acknowledgement completes before the failure returns. These are private hardening changes and add no
+product/public API or writer. The user-host Docker/Chromium certification passed prepare, two raw
+profile probes with byte-identical canonical stdout, committed-golden validate, and the real
+external-request rejection path as `browser_resource_failure / external_request`. Before/after
+snapshots proved the exact eight PNGs plus manifest unchanged; cleanup proved zero owned
+containers, run-unique images, and host run-root residue. Task 5 uses completion policy Z2: this
+user-host evidence is satisfied, while at least one actual hosted-CI PASS remains required before
+Task 5 completion.
+
 Phase 5 closes only after the authoritative profile, Linux CI, all lower-layer regressions, command and
 filesystem security, cleanup/redaction, dependency/import/public-export boundaries, and a final
 audit pass. The independent documentation gate passed at `0/0/0/0`; Task 2 is COMPLETE AND
 LIVE-CERTIFIED, Task 3 is COMPLETE AND LIVE-CERTIFIED, Task 4 is COMPLETE AND LIVE-CERTIFIED, Task
-5 is NOT STARTED, and Phase 5 remains implementation in progress.
+5 is IMPLEMENTED, CERTIFICATION PENDING, Task 6 is NOT STARTED, and Phase 5 remains implementation
+in progress.
