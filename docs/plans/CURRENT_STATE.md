@@ -110,6 +110,16 @@ image/config ID is inspected and must match exact ID/OS/architecture. Pull failu
 inspect, no fallback exists, and the previous user-host PASS remains historical evidence pending a
 focused final-code base-preflight re-check.
 
+Hosted CI attempt `36416507429` for commit `4f0e392` passed every repository gate through queue
+integration and again failed only at Phase 5 prepare with `unsupported_environment / base_image`.
+The closed public failure combines exact-pull, local-addressability, inspect-parse, selected-object,
+ID, OS, and architecture failures, so this attempt does not identify the failing Docker
+sub-operation and does not justify another production semantic change. A temporary independent
+`ubuntu-24.04` diagnostic job now collects Docker client/server/store data, pre/post-pull inventory,
+local addressability, actual listed-ID inspection, and registry-side OCI identity evidence. The
+authoritative quality job and frozen base-image verification remain unchanged; hosted certification
+is pending until that diagnostic evidence is reviewed.
+
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
 Dockerfile/runtime, exact host launcher and cleanup boundaries, development-only validation route,
@@ -172,8 +182,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: commit and push the sequence-bound post-pull image-ID binding fix, then
-inspect hosted CI attempt #6. Do not start Task 6.
+Next recommended task: commit and push the diagnostic-only change once, then inspect the dedicated
+hosted base-image diagnostic job before proposing any further semantic fix. Do not start Task 6.
 
 ## Phase 4 Planning
 
@@ -661,14 +671,22 @@ complete without changing either canonical architecture document.
   Docker-only skips; format, lint, typecheck, documentation consistency, and `git diff --check`
   passed. Docker CLI was unavailable in the Codex environment, so final-code prepare remains
   pending for hosted CI attempt #6 and focused user-host re-check.
+- Phase 5 Task 5 hosted base-image diagnostic: attempt #6 passed all repository gates through queue
+  integration and failed prepare at the unchanged `unsupported_environment / base_image` boundary.
+  A separate temporary `ubuntu-24.04` job and deterministic parser/classifier tests collect the
+  missing Docker/MCR evidence without changing the quality job, production verifier, or frozen
+  identities. Hosted evidence has not yet been collected by this local task.
 
 ## Known Issues
 
-No known implementation issue within Phase 5 Task 5 scope. User-host Docker/Chromium live
-certification passed. One actual hosted CI PASS remains required before Task 5 can be completed.
+The hosted runner still fails Phase 5 prepare at `unsupported_environment / base_image`, and the
+closed public failure does not identify the internal Docker operation. User-host Docker/Chromium
+live certification remains historical PASS. Task 5 stays IMPLEMENTED, CERTIFICATION PENDING until
+the dedicated hosted diagnostic evidence is reviewed and one actual hosted CI PASS is obtained.
 
 ## Next Recommended Task
 
-> Phase 5 Task 5 hosted CI certification.
+> Phase 5 Task 5 hosted base-image diagnostic.
 
-Obtain and review one actual hosted `.github/workflows/ci.yml` PASS. Task 6 remains NOT STARTED.
+Commit and push the diagnostic-only change once, then inspect the independent hosted diagnostic
+job before proposing another base-image semantic fix. Task 6 remains NOT STARTED.

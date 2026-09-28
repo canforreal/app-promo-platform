@@ -355,6 +355,16 @@ boundaries on the same symlink: identity verification rejects with `/file type/u
 enumeration rejects with `/redirected entry/u`. Production semantics remain unchanged. A new
 actual hosted CI PASS remains required under Z2.
 
+Hosted CI attempt `36416507429` for commit `4f0e392` passed every repository gate through queue
+integration and failed only at prepare with `unsupported_environment / base_image`. Because that
+closed public failure intentionally combines pull, local-addressability, inspect-parse,
+selected-object, ID, OS, and architecture failures, attempt #6 is not sufficient evidence for
+another production base-image change. A temporary independent `ubuntu-24.04` diagnostic job now
+measures Docker client/server/API/store state, pre/post-pull inventory, the three local inspect
+targets, every actual listed image ID, and the registry-side linux/amd64 manifest/config chain. It
+does not alter or gate the authoritative quality job. Task 5 remains IMPLEMENTED, CERTIFICATION
+PENDING until hosted diagnostic evidence is reviewed and the Z2 hosted PASS is obtained.
+
 ### Task 6 — Final Audit & Phase Closure
 
 Independently audit source, tests, fixtures/resources/goldens/manifests, declarations, lockfile, CI,
@@ -435,5 +445,5 @@ TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
 TASK 5 HOSTED CI CERTIFICATION — PENDING
 ```
 
-Next: commit and push the sequence-bound post-pull image-ID binding fix, then inspect hosted CI
-attempt #6. Do not start Task 6.
+Next: commit and push the diagnostic-only change once, then inspect the dedicated hosted diagnostic
+job before proposing any further base-image semantic fix. Do not start Task 6.
