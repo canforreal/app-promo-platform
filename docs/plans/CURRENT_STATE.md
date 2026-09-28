@@ -658,11 +658,11 @@ complete without changing either canonical architecture document.
 - Template Engine: 33 files, 422 tests passed.
 - Template Schema: 22 files, 470 tests passed.
 - Web live-preview integration: 5 files, 28 tests passed.
-- Repository: 106 files, 1582 tests passed by package-result sum.
+- Repository: 109 files, 1600 tests passed by package-result sum.
 - Visual regression: 10 fixtures, 10 command-trace goldens, 21 assertions passed.
 - Format and lint: passed.
 - Typecheck and build: 18/18 workspaces passed.
-- Secret scan: 517 repository files and available browser artifacts passed.
+- Secret scan: 627 repository files and available browser artifacts passed.
 - Dependency audit: no known vulnerabilities found.
 - Browser Live Preview and Scene Renderer package/public-export/import boundaries: passed.
 - Template Engine and Template Schema regressions: passed.
@@ -729,7 +729,7 @@ No remaining Task 5 certification blocker is known. Task 6 has not started.
 
 ## Next Recommended Task
 
-> Prepare/review the canonical Phase 5 Task 6 scope before implementation.
+> Run the independent Phase 5 Task 6 final audit gate.
 
-Review and commit the Task 5 documentation-only closure first. Task 6 remains NOT STARTED; do not
-start it as part of this closure.
+Do not close Phase 5 or start Template Studio unless the audit reaches Blocker 0 / High 0 / Medium
+0 / Low 0 and the result is reviewed. Task 6 remains NOT STARTED.

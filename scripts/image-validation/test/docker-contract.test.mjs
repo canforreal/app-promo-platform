@@ -86,7 +86,7 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
     expect(imageTagRemoveArgsV1("tag")).toEqual(["image", "rm", "tag"]);
   });
 
-  it("accepts only the two frozen local base-image representations", () => {
+  it("accepts only the three frozen local base-image representations", () => {
     for (const Id of [
       PLAYWRIGHT_IMAGE_DIGEST,
       PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST,

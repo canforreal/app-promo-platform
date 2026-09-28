@@ -474,5 +474,6 @@ TASK 5 HOSTED CI CERTIFICATION — PASSED (RUN 36426191848)
 Z2 — SATISFIED
 ```
 
-Next: review and commit the Task 5 documentation-only closure, then prepare/review the canonical
-Task 6 scope before implementation. Do not start Task 6 as part of this closure.
+Next: run the independent Phase 5 Task 6 final audit gate. Phase 5 may close only after the audit
+reaches Blocker 0 / High 0 / Medium 0 / Low 0 and the result is reviewed. Do not begin Template
+Studio automatically.
