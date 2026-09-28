@@ -5,9 +5,13 @@
 AVAILABLE — self-contained canonical Phase 5 normative V1 contract. The independent review recorded
 exact final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Phase 5 implementation is in
 progress: Task 2 is COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker
-Desktop authority; Task 3 is COMPLETE AND LIVE-CERTIFIED from the same authority; and Task 4 is NOT
-STARTED. Task 4's four mandatory-preflight documentation blockers are resolved in this ACTIVE V1;
-implementation must restart from its mandatory preflight. Task 5 is NOT STARTED.
+Desktop authority; Task 3 is COMPLETE AND LIVE-CERTIFIED from the same authority; and Task 4 is
+COMPLETE AND LIVE-CERTIFIED from the same authority. Task 4's four mandatory-preflight
+documentation blockers and seven pre-live audit blockers remain resolved in this ACTIVE V1. The
+live sequence passed prepare, profile-probe, update, both matching inspect runs, the controlled
+shadow-projection mismatch proof, and final validate. It produced the exact eight-PNG canonical
+profile plus manifest, preserved all frozen identities, and left zero owned containers,
+run-unique images, or host run roots. Task 5 is NOT STARTED.
 
 ## 1. Purpose and boundary
 
@@ -1984,11 +1988,27 @@ interface UpdateDirectoryJournalV1 {
 }
 ```
 
+The journal is not memory-only. Every original byte sequence needed for restoration is persisted
+and read-back verified before repository mutation under the exact host-only path
+`<host-run-root>/task4-update-rollback/originals/<zero-padded-index>.bin`. The corresponding internal
+record contains only launcher-generated `relativePath`, `backupRelativePath`, `byteLength`, and raw
+`sha256`; it never accepts a caller backup path. An in-memory mirror may assist execution, but the
+verified OS-temp copy is rollback authority. The rollback root is outside the repository, container,
+exchange, and golden tree and is removed only by ordinary owned host-run-root cleanup.
+
 Journal paths are validated internal relative paths, never caller input. A missing directory is
 added only after successful creation and revalidation. Every same-directory temporary sibling is
 registered before write and removed from that list after successful rename. Update atomically
 writes/replaces every required PNG, atomically writes `manifest.json` last, and only after manifest
 success removes obsolete old-manifest-owned PNGs.
+
+The transaction/rollback boundary begins before creation of any repository directory or temporary
+sibling. Before that boundary may mutate the repository, an existing profile is accepted only after
+exact manifest schema/canonical bytes/bindings/tuple coverage, flat exact directory contents, every
+referenced safe regular PNG, raw SHA-256, and PNG signature all pass. A referenced missing manifest
+or PNG is `golden_missing / profile_bootstrap`; present corrupt manifest/PNG identity is
+`golden_manifest_failure` at the exhaustive-matrix stage; unsafe redirection remains the filesystem
+path domain. Update never repairs a dirty prior set.
 
 Failure before/during manifest commit restores original files, removes transaction-created final
 files and remaining owned temporary siblings, then processes `createdDirectories` deepest-first.
@@ -1997,11 +2017,28 @@ empty, and removed non-recursively; pre-existing directories are never removed. 
 first generation restores an absent profile directory, and removes the golden root too when it was
 transaction-created and is empty. An unexpected non-empty directory is not recursively deleted and
 is reported only as a secondary sanitized rollback diagnostic. The primary result remains
-`filesystem_write_failure`. Failure deleting obsolete files after manifest commit also returns
-`filesystem_write_failure`; the new set remains authoritative but ordinary subsequent validation
-rejects the orphan as `golden_manifest_failure`. Update reports only sanitized profile ID, entry,
+`filesystem_write_failure`. Failure deleting obsolete files after manifest commit also rolls the
+transaction back to the exact prior committed set and returns `filesystem_write_failure`; rollback
+failures remain sanitized secondary diagnostics. Update reports only sanitized profile ID, entry,
 created/replaced/unchanged-byte/removed counts and manifest-changed yes/no; it writes no inspect
 artifact and performs no Git action.
+
+Inspect Result V3 mismatch summaries are an ordered unique subset of the verified canonical eight
+fixture/time tuples. Unknown fixture/time pairs, duplicates, and noncanonical order are invalid.
+The trusted staged exact set is derived from those semantics: actual, expected, and Diagnostic JSON
+for every tuple, plus a diff only for each mismatch. Host summary cardinality is derived from that
+verified set as `3 * tupleCount + mismatchCount`; no caller-declared count is trusted independently.
+
+The only live mismatch certification seam is the private test
+`scripts/image-validation/test/task4-live-mismatch.test.mjs`, gated by
+`APP_PROMO_TASK4_LIVE_MISMATCH=1`; it is not a CLI command. It snapshots every committed golden hash,
+builds the ordinary private validation projection, replaces only projected `animated@500` expected
+bytes with projected `animated@0` donor bytes, changes only that projected manifest SHA, and
+recomputes ordinary projection hashes. It then runs the same derived image, network-none/read-only
+runtime, Browser Bridge, comparison, exchange verification, inspect writer, and cleanup path.
+Success means exactly one `animated@500` mismatch, 25 artifacts, a matching diff SHA, unchanged
+repository golden hashes, then a normal inspect match with 24 artifacts/no diff and a normal
+validate pass. No committed golden is mutated or restored by this proof.
 
 There is one authoritative golden root,
 `test/image-output-validation/goldens/`, belonging to the selected digest-pinned Linux OCI profile.
@@ -2283,5 +2320,5 @@ or runtime.
 Phase 5 closes only after the authoritative profile, Linux CI, all lower-layer regressions, command and
 filesystem security, cleanup/redaction, dependency/import/public-export boundaries, and a final
 audit pass. The independent documentation gate passed at `0/0/0/0`; Task 2 is COMPLETE AND
-LIVE-CERTIFIED, Task 3 is COMPLETE AND LIVE-CERTIFIED, Task 4 is NOT STARTED, and
-Phase 5 remains implementation in progress.
+LIVE-CERTIFIED, Task 3 is COMPLETE AND LIVE-CERTIFIED, Task 4 is COMPLETE AND LIVE-CERTIFIED, Task
+5 is NOT STARTED, and Phase 5 remains implementation in progress.

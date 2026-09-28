@@ -3,14 +3,14 @@
 ## Status
 
 IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE AND LIVE-CERTIFIED; TASK 3 COMPLETE AND
-LIVE-CERTIFIED; TASK 4 NOT STARTED
+LIVE-CERTIFIED; TASK 4 COMPLETE AND LIVE-CERTIFIED; TASK 5 NOT STARTED
 
 Phase 4 Browser Live Preview is COMPLETE AND CLOSED. The independent Phase 5 documentation review
 passed at `Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate. Task 2 is
 COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Desktop authority. Task 3
-is COMPLETE AND LIVE-CERTIFIED from the same authority; Task 4 is NOT STARTED. Its four
-mandatory-preflight documentation blockers are resolved; implementation must be re-run from that
-preflight. Task 5 is NOT STARTED.
+is COMPLETE AND LIVE-CERTIFIED from the same authority. Task 4 is COMPLETE AND LIVE-CERTIFIED from
+the same authority; its four mandatory-preflight documentation blockers and seven pre-live audit
+blockers remain resolved. Task 5 is NOT STARTED.
 
 Canonical contract:
 [`LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`](../architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md).
@@ -270,6 +270,24 @@ canonical goldens. Validate/update/inspect use the canonical compact-JSON-plus-L
 failure framing defined by the architecture. Diagnostic JSON V1 has `diffSha256=null` on match;
 inspect artifacts total `3 * tupleCount + mismatchCount`.
 
+Pre-live remediation freezes the remaining writer details: rollback originals are persisted and
+read-back verified beneath `<host-run-root>/task4-update-rollback/`; rollback ownership begins before
+repository directory creation and tracks every created directory and same-directory temporary file;
+an existing committed set passes exact manifest/directory/PNG SHA/signature integrity before any
+mutation. Inspect mismatch tuples are an ordered unique subset of the canonical eight tuples and its
+artifact set/cardinality is derived rather than trusted. Missing referenced PNGs map to
+`golden_missing / profile_bootstrap`. Raw CLI framing and deterministic transaction fault injection
+are acceptance tests. The sole controlled live mismatch proof is the env-gated, test-only shadow
+projection in `scripts/image-validation/test/task4-live-mismatch.test.mjs`: projected
+`animated@500` uses projected `animated@0` bytes while committed goldens remain byte-identical.
+
+Task 4 user-host live certification passed prepare and profile-probe, created the canonical
+`linux-x64-726837e5b87a` set of eight PNGs plus `manifest.json`, validated all eight tuples, and
+produced 24 match artifacts with zero diffs in both the initial and post-mismatch normal inspect
+runs. The opt-in shadow-projection controlled-mismatch test passed, final normal validate passed,
+and cleanup left zero owned containers, run-unique images, or host run roots. The frozen resource,
+fixture, profile, active-profile, and bootstrap identities were unchanged.
+
 ### Task 5 — CI, Security, Determinism & Lifecycle Hardening
 
 Owns context secret isolation and tamper/traversal; base/derived image ownership; runtime
@@ -286,8 +304,7 @@ Independently audit source, tests, fixtures/resources/goldens/manifests, declara
 security, filesystem behavior, public boundaries, and docs. Close only at zero findings. Do not
 begin Template Studio automatically.
 
-Task 2 and Task 3 are COMPLETE AND LIVE-CERTIFIED. Tasks 4–6 are NOT STARTED. Task 4 requires a
-separate explicit start request.
+Tasks 2, 3, and 4 are COMPLETE AND LIVE-CERTIFIED. Tasks 5–6 are NOT STARTED.
 
 ## 7. Planned commands
 
@@ -352,8 +369,9 @@ contracts, regressions, and Task 6 counts `Blocker 0 / High 0 / Medium 0 / Low 0
 ```text
 TASK 2 — COMPLETE AND LIVE-CERTIFIED
 TASK 3 — COMPLETE AND LIVE-CERTIFIED
-TASK 4 — NOT STARTED
+TASK 4 — COMPLETE AND LIVE-CERTIFIED
+TASK 5 — NOT STARTED
 ```
 
-Next: Phase 5 Task 4 — Golden Oracle, Validation Commands & Safe Host Write-Back. Do not begin it
-without a separate explicit request.
+Next: review the Task 4 closure and intentionally uncommitted Task 4 change set before committing or
+starting Task 5. Task 5 remains NOT STARTED.

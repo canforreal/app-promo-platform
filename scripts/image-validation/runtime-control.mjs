@@ -158,7 +158,7 @@ async function createPreparedRuntime() {
     nextVersion: NEXT_VERSION,
     playwrightVersion: PLAYWRIGHT_VERSION,
     nextBuildId,
-    profile: null,
+    profile: manifest.profile,
   };
   await writeFile(
     path.join(controlRoot, "prepared-runtime.json"),

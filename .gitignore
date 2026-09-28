@@ -27,6 +27,7 @@ logs/
 pnpm-debug.log*
 
 # Local persistence and generated media
+.artifacts/image-output-validation/
 /.local-data/
 /tmp/
 /temp/

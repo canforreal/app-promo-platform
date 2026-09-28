@@ -60,8 +60,13 @@ export function buildArgsV1({ contextRoot, runRoot, runId, manifest }) {
   return args;
 }
 
-export function runArgsV1({ derivedImageId, runId, cidfile }) {
-  return [
+export function runArgsV1({
+  derivedImageId,
+  runId,
+  cidfile,
+  exchangeRoot = null,
+}) {
+  const args = [
     "run",
     "--init",
     "--network=none",
@@ -72,8 +77,11 @@ export function runArgsV1({ derivedImageId, runId, cidfile }) {
     `--name=app-promo-image-validation-${runId}`,
     `--label=${PHASE5_IMAGE_LABEL_PREFIX}run-id=${runId}`,
     `--label=${PHASE5_IMAGE_LABEL_PREFIX}derived-image-id=${derivedImageId}`,
-    derivedImageId,
   ];
+  if (exchangeRoot !== null)
+    args.push(`--mount=type=bind,src=${exchangeRoot},dst=/workspace/exchange`);
+  args.push(derivedImageId);
+  return args;
 }
 
 export const containerInspectArgsV1 = (containerId) => [

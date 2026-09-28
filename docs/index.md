@@ -75,7 +75,7 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_4_PREVIEW_DOCUMENTATION_REVIEW.md` | AVAILABLE   | Phase 4 implementation gate evidence                  |
 | `/docs/plans/PHASE_4_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 4 closure                                       |
 | `/docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 documentation review and implementation       |
-| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–3 live-certified; Task 4 not started |
+| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–4 complete and live-certified; Task 5 not started |
 | `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 gate evidence; independent review passed 0/0/0/0 |
 | `/docs/architecture/TEMPLATE_STUDIO.md`    | REQUIRED BEFORE PHASE | Template Studio implementation                         |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
@@ -657,9 +657,11 @@ including Task 2 immutable image/private bridge foundation, Task 3 deterministic
 profile, Task 4 sole safe writer and initial goldens, and Task 5 CI/security hardening.
 
 The independent review passed at `0/0/0/0`. Phase 5 implementation is in progress; Task 2 is
-`COMPLETE AND LIVE-CERTIFIED`; Task 3 is `COMPLETE AND LIVE-CERTIFIED`; and Task 4 is `NOT STARTED`.
-Task 4's four mandatory-preflight documentation blockers are resolved in ACTIVE V1; its
-implementation must be re-run from mandatory preflight. Task 5 is `NOT STARTED`.
+`COMPLETE AND LIVE-CERTIFIED`; Task 3 is `COMPLETE AND LIVE-CERTIFIED`; and Task 4 is `COMPLETE AND
+LIVE-CERTIFIED`. Task 4's four mandatory-preflight documentation blockers and seven pre-live
+implementation/audit blockers remain resolved. Its user-host Docker/Chromium sequence passed the
+initial eight-PNG update, validate, both matching inspect runs, the controlled shadow-projection
+mismatch proof, final validate, and exact cleanup checks. Task 5 is `NOT STARTED`.
 
 ---
 
@@ -669,7 +671,8 @@ Defines the independent Phase 5 documentation review protocol and implementation
 the repaired normative V1 contract. The source-of-truth review recorded final unresolved
 Blocker/High/Medium/Low counts of `0/0/0/0`, which opened Task 2 implementation; Task 2 subsequently
 completed its user-host live certification. Task 3 subsequently completed its user-host live
-certification; Task 4 has not started.
+certification; Task 4 subsequently completed its user-host live certification. Task 5 is not
+started.
 
 ---
 

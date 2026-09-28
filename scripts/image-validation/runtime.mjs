@@ -39,6 +39,7 @@ import {
   sha256HexV1,
   sourceIdentityHashV1,
 } from "./contracts.mjs";
+import { runTask4RuntimeV1 } from "./task4-runtime.mjs";
 
 const ROOT = "/workspace/repo";
 const CONTROL_ROOT = path.join(ROOT, ".image-validation");
@@ -102,7 +103,7 @@ async function verifyPreparedRuntimeV1() {
     nextVersion: NEXT_VERSION,
     playwrightVersion: PLAYWRIGHT_VERSION,
     nextBuildId: buildId,
-    profile: null,
+    profile: context.profile,
   };
   if (!canonicalJsonBytesV1(prepared).equals(canonicalJsonBytesV1(expected))) {
     throw new Error("Prepared Runtime V1 is not exact.");
@@ -410,6 +411,14 @@ async function runBrowserV1({ runtimeBasePath, prepared, bootstrap }) {
     });
     if (bridge.version !== 1 || bridge.executable !== true)
       throw new Error("Browser Bridge V1 is unavailable.");
+    if (["validate", "update", "inspect"].includes(prepared.command))
+      await runTask4RuntimeV1({
+        page,
+        command: prepared.command,
+        bootstrap,
+        executableSha256: executable.sha256,
+        chromiumVersion: browser.version(),
+      });
   } finally {
     if (page) await closeWithinV1(() => page.close());
     if (context) await closeWithinV1(() => context.close());
@@ -431,14 +440,21 @@ try {
   await createAndVerifyHomeV1();
   await runBrowserV1({ runtimeBasePath, prepared, bootstrap });
 } catch (error) {
+  const mapped = error?.validationFailure;
   const failure =
     error instanceof ImageValidationFailureV1
       ? createFailureV1(error.code, error.stage, error.message)
-      : createFailureV1(
-          "unsupported_environment",
-          "prepared_runtime",
-          "The immutable validation runtime failed safely.",
-        );
+      : mapped
+        ? createFailureV1(mapped.code, mapped.stage, error.message)
+        : createFailureV1(
+            "unsupported_environment",
+            "prepared_runtime",
+            "The immutable validation runtime failed safely.",
+          );
   process.stderr.write(`${JSON.stringify(failure)}\n`);
+  if (Array.isArray(error?.secondaryFailures)) {
+    for (const secondary of error.secondaryFailures)
+      process.stderr.write(`${JSON.stringify(secondary)}\n`);
+  }
   process.exitCode = 1;
 }

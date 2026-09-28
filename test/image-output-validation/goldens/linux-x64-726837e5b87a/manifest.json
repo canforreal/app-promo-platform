@@ -1,0 +1,73 @@
+{
+  "entries": [
+    {
+      "fileName": "animated--t0.png",
+      "fixtureId": "animated",
+      "height": 128,
+      "sha256": "aec7a36821cef21c15179ed64686b5c62376f049cc2aface7f66419563da5de5",
+      "timeMs": 0,
+      "width": 128
+    },
+    {
+      "fileName": "animated--t500.png",
+      "fixtureId": "animated",
+      "height": 128,
+      "sha256": "817921500af681da33af6594b88a8a1c29a1c69be4bb38e326eeec58d14824b7",
+      "timeMs": 500,
+      "width": 128
+    },
+    {
+      "fileName": "animated--t1000.png",
+      "fixtureId": "animated",
+      "height": 128,
+      "sha256": "4301589918343ba1db5b5fa1a4ca690c6796a694e72b621c1765cfcbb1096985",
+      "timeMs": 1000,
+      "width": 128
+    },
+    {
+      "fileName": "group-responsive--t0.png",
+      "fixtureId": "group-responsive",
+      "height": 256,
+      "sha256": "e53a7aa3ecb3b0ae8bbff9d2716c0a84a407a70285ab3834c517303be405b794",
+      "timeMs": 0,
+      "width": 256
+    },
+    {
+      "fileName": "media-device--t0.png",
+      "fixtureId": "media-device",
+      "height": 256,
+      "sha256": "ae64931fe7318b92f5b82d985ccd33724ffa1063b21e11217e89aca0abf043f0",
+      "timeMs": 0,
+      "width": 256
+    },
+    {
+      "fileName": "static-core--t0.png",
+      "fixtureId": "static-core",
+      "height": 64,
+      "sha256": "fa1143b5ef7d9d05c22d9f02dbebec71e2d96962296ee92240e188ac8b24bb50",
+      "timeMs": 0,
+      "width": 64
+    },
+    {
+      "fileName": "text-font--t0.png",
+      "fixtureId": "text-font",
+      "height": 80,
+      "sha256": "dcf3873a3b99db03f8534e6b3c0063bcac030b4ad8c189f74bf192865d40766e",
+      "timeMs": 0,
+      "width": 320
+    },
+    {
+      "fileName": "transition--t500.png",
+      "fixtureId": "transition",
+      "height": 128,
+      "sha256": "464110068e31472a2545ffb5a4fea55c22c8b0f885376ed6c122350c777648f8",
+      "timeMs": 500,
+      "width": 128
+    }
+  ],
+  "fixtureRegistrySha256": "4383aee8065d95d26e85d2bbb4ad30cc9a89ea2d7259e23633a909d622ed4970",
+  "profileFingerprintSha256": "726837e5b87a94acb94357ef82efd39932c9985732a95237b069862bdd6b2acf",
+  "profileId": "linux-x64-726837e5b87a",
+  "resourceManifestSha256": "e549cd631119e377308910021a80b6e023dcd83b3b5a2ca41c25435b8e64eede",
+  "version": 1
+}

@@ -1,6 +1,18 @@
 # Codex Task — Phase 5 Task 4
 ## Golden Oracle, Validation Commands & Safe Host Write-Back
 
+## Current status
+
+COMPLETE AND LIVE-CERTIFIED. Task 5 is NOT STARTED.
+
+The authoritative user-host Windows PowerShell + Docker Desktop run passed prepare, profile-probe,
+the initial eight-PNG update, validate, initial matching inspect, the opt-in shadow-projection
+controlled-mismatch proof, post-mismatch matching inspect, and final validate. Both normal inspect
+runs produced 24 artifacts and zero diffs. The canonical profile is
+`linux-x64-726837e5b87a`; its eight PNGs plus `manifest.json` remain immutable. Cleanup reported zero
+owned containers, run-unique images, and host run roots. Resource, fixture, profile, active-profile,
+and environment-bootstrap identities remained unchanged.
+
 ## Baseline
 
 Repository:
@@ -685,6 +697,13 @@ No broad recursive deletion outside the exact owned golden destination.
 
 Use host filesystem semantics for reparse/symlink safety.
 
+Pre-live clarification: original restoration bytes MUST be persisted and read-back verified under
+`<host-run-root>/task4-update-rollback/originals/` before repository mutation. The rollback boundary
+starts before directory creation; `createdDirectories` and `createdTemporaryFiles` own every Task 4
+repository mutation. Existing manifest/flat exact contents/referenced PNG SHA/signature integrity
+must pass before update writes. Any failure, including obsolete-owned-file cleanup after manifest
+write, restores the exact prior committed set; the original write failure stays primary.
+
 ---
 
 # 18. Initial goldens
@@ -1320,12 +1339,13 @@ validate against generated goldens
 inspect a match case
 ```
 
-Also execute the exact safe mismatch/inspect proof required by ACTIVE V1 without
-corrupting canonical goldens.
-
-If a controlled mismatch procedure is specified in ACTIVE docs, use it exactly.
-
-Do not invent a destructive mutation procedure.
+Execute the exact private safe mismatch proof with
+`APP_PROMO_TASK4_LIVE_MISMATCH=1` and
+`scripts/image-validation/test/task4-live-mismatch.test.mjs`. It uses only a launcher-owned shadow
+validation projection: projected `animated@500` receives projected `animated@0` bytes and only the
+projected manifest/hash controls change. It must observe exactly one mismatch and 25 artifacts,
+prove committed golden hashes unchanged, then run normal inspect for 24 match artifacts/no diff and
+normal validate. It is not a sixth CLI command and normal commands cannot activate the seam.
 
 ---
 

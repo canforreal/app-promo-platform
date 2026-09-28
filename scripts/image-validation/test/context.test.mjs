@@ -9,6 +9,10 @@ import {
   verifyContextExactSetsV1,
 } from "../context.mjs";
 import { discoverRepositoryRootV1 } from "../filesystem.mjs";
+import {
+  buildTask4ContextV1,
+  readTask4ReferencedGoldenV1,
+} from "../task4-context.mjs";
 
 const roots = [];
 afterEach(async () =>
@@ -76,13 +80,44 @@ describe("sanitized build contexts", () => {
     ).rejects.toThrow(/exact-set/u);
   });
 
-  it("rejects Task 3+ command construction", async () => {
+  it("rejects unknown command construction", async () => {
     await expect(
       buildSanitizedContextV1({
         repoRoot: "x",
         runRoot: "y",
-        command: "validate",
+        command: "unknown",
       }),
-    ).rejects.toThrow(/Task 2/u);
+    ).rejects.toThrow(/unsupported/u);
+  });
+
+  it("constructs the update context with exact profile/resource/fixture inputs and no goldens", async () => {
+    const temp = await mkdtemp(path.join(os.tmpdir(), "phase5-context-test-"));
+    roots.push(temp);
+    const runRoot = path.join(temp, "run");
+    await mkdir(runRoot);
+    const result = await buildTask4ContextV1({
+      repoRoot: await discoverRepositoryRootV1(import.meta.url),
+      runRoot,
+      command: "update",
+    });
+    expect(result.manifest.profile.profileId).toBe("linux-x64-726837e5b87a");
+    expect(result.contextFileSet).toContain(
+      "test/image-output-validation/fixtures/registry.json",
+    );
+    expect(
+      result.contextFileSet.some((entry) => entry.includes("/goldens/")),
+    ).toBe(false);
+  });
+
+  it("maps a missing referenced golden to golden_missing/profile_bootstrap", async () => {
+    const temp = await mkdtemp(path.join(os.tmpdir(), "phase5-context-test-"));
+    roots.push(temp);
+    await mkdir(path.join(temp, "goldens"));
+    await expect(
+      readTask4ReferencedGoldenV1(temp, "goldens/missing.png"),
+    ).rejects.toMatchObject({
+      code: "golden_missing",
+      stage: "profile_bootstrap",
+    });
   });
 });

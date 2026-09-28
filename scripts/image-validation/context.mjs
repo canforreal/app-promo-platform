@@ -107,8 +107,12 @@ export async function verifyContextExactSetsV1(
 }
 
 export async function buildSanitizedContextV1({ repoRoot, runRoot, command }) {
-  if (command !== "prepare" && command !== "profile-probe")
-    throw new Error("Task 2 supports only prepare and profile-probe.");
+  if (
+    !["prepare", "profile-probe", "validate", "update", "inspect"].includes(
+      command,
+    )
+  )
+    throw new Error("Image validation command is unsupported.");
   const sourceManifestBytes = await safeReadRepositoryFileV1(
     repoRoot,
     SOURCE_MANIFEST_PATH,

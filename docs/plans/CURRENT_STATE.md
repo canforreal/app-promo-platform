@@ -16,14 +16,34 @@ Task 0 — Scope Recovery, Canonical Contract & Documentation Freeze: Complete. 
 Documentation Review & Implementation Gate: Complete at final unresolved counts
 `Blocker 0 / High 0 / Medium 0 / Low 0`. Task 2 — Immutable Validation Image & Browser Capture
 Foundation: COMPLETE AND LIVE-CERTIFIED. Task 3 — Deterministic Resources, Exact-Six Fixtures &
-Final Profile: COMPLETE AND LIVE-CERTIFIED. Tasks 4–6: NOT STARTED.
+Final Profile: COMPLETE AND LIVE-CERTIFIED. Task 4 — Golden Oracle, Validation Commands & Safe
+Host Write-Back: COMPLETE AND LIVE-CERTIFIED. Tasks 5–6: NOT STARTED.
 
 Task 4 mandatory preflight documentation blockers are resolved by documentation-only remediation:
 profile zero-match failure ownership, inspect complete-replacement/rollback semantics, the exact
 inspect-artifact `.gitignore` rule, and validate/update/inspect output framing are now canonical.
-Task 4 implementation remains NOT STARTED. Next, re-run
-`PHASE_5_TASK_4_GOLDEN_ORACLE_VALIDATION_COMMANDS_SAFE_WRITEBACK.md` from its mandatory preflight;
-Task 5 remains NOT STARTED.
+The mandatory preflight passed and Task 4 is implemented. The implementation adds Golden Manifest
+V1, all eight exact fixture/time goldens through the live-only update path, read-only validate,
+diagnostic inspect, strict exchange verification, transactional host golden/artifact writers,
+rollback coverage, and the exact `.artifacts/image-output-validation/` ignore rule. The user-host
+Windows PowerShell + Docker Desktop authority completed prepare, profile-probe, initial eight-PNG
+update, validate, matching inspect, the shadow-projection controlled-mismatch proof, a second
+matching inspect, and final validate successfully. Task 4 is COMPLETE AND LIVE-CERTIFIED; Task 5
+remains NOT STARTED.
+
+The independent pre-live audit then found seven non-live blockers. They are now remediated without
+changing Task 3 identities or adding dependencies: update rollback originals persist beneath the
+owned OS-temp run root, repository mutation ownership begins before directory creation, existing
+goldens receive full integrity preflight, Inspect Result V3 mismatches are bound to the canonical
+tuple set, missing referenced PNGs preserve `golden_missing / profile_bootstrap`, raw CLI framing and
+fault-injection coverage are present, and the private env-gated live mismatch proof uses only a
+shadow validation projection. The Docker-free image-validation suite passes 110 tests with the one
+live mismatch test skipped by default. Repository format, lint, typecheck, test, build, Scene
+Renderer visual, secret, dependency-audit, and diff gates pass. The live run produced the canonical
+`linux-x64-726837e5b87a` golden set (eight PNGs plus one manifest), both normal inspect runs produced
+24 match artifacts and zero diffs, and final validate proved that the controlled mismatch left the
+committed goldens unchanged. Cleanup left zero owned containers, run-unique images, or host run
+roots. Task 4 is COMPLETE AND LIVE-CERTIFIED; Task 5 remains NOT STARTED.
 
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
@@ -87,8 +107,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: Phase 5 Task 4 — Golden Oracle, Validation Commands & Safe Host Write-Back.
-Task 4 remains NOT STARTED and requires a separate explicit start request.
+Next recommended task: review this Task 4 closure and the intentionally uncommitted Task 4 change
+set before committing or starting Task 5. Task 5 remains NOT STARTED.
 
 ## Phase 4 Planning
 
@@ -555,13 +575,12 @@ complete without changing either canonical architecture document.
 
 ## Known Issues
 
-No known pre-implementation contract omission; independent review has not yet re-certified Phase 5,
-so the implementation gate remains closed.
+No known issue within Phase 5 Task 4 scope. The full Task 4 implementation, canonical goldens, and
+closure documentation remain intentionally uncommitted for review.
 
 ## Next Recommended Task
 
-> Phase 5 Task 1 — Independent Documentation Re-Review & Implementation Gate.
+> Review the Phase 5 Task 4 closure and uncommitted change set.
 
-Rerun the independent documentation review from the beginning against the consolidated normative
-V1 contract without treating this task as proof. Do not begin Phase 5 Task 2 until the review
-reports Blocker/High/Medium/Low = `0/0/0/0`.
+Task 4 is COMPLETE AND LIVE-CERTIFIED. Task 5 remains NOT STARTED and must not begin as part of this
+closure task.

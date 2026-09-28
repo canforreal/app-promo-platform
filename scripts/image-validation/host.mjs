@@ -14,6 +14,12 @@ import {
 } from "./constants.mjs";
 import { buildSanitizedContextV1 } from "./context.mjs";
 import {
+  applyTask4LiveMismatchProjectionV1,
+  buildTask4ContextV1,
+} from "./task4-context.mjs";
+import { processTask4ExchangeV1 } from "./task4-host.mjs";
+import {
+  canonicalJsonBytesV1,
   ImageValidationFailureV1,
   parseEnvironmentAttestationLineV1,
 } from "./contracts.mjs";
@@ -124,7 +130,7 @@ function parseRuntimeFailureV1(error) {
   if (!Buffer.isBuffer(bytes)) return error;
   const lines = bytes.toString("utf8").trim().split("\n");
   try {
-    const value = JSON.parse(lines.at(-1));
+    const value = JSON.parse(lines[0]);
     if (
       value !== null &&
       typeof value === "object" &&
@@ -132,11 +138,28 @@ function parseRuntimeFailureV1(error) {
       typeof value.stage === "string" &&
       typeof value.message === "string"
     ) {
-      return new ImageValidationFailureV1(
+      const primary = new ImageValidationFailureV1(
         value.code,
         value.stage,
         value.message,
       );
+      const secondary = lines.slice(1).map((line) => JSON.parse(line));
+      if (
+        secondary.some(
+          (item) =>
+            item === null ||
+            typeof item !== "object" ||
+            typeof item.code !== "string" ||
+            typeof item.stage !== "string" ||
+            typeof item.message !== "string",
+        )
+      )
+        return error;
+      if (secondary.length > 0)
+        Object.defineProperty(primary, "secondaryFailures", {
+          value: Object.freeze(secondary.map((item) => Object.freeze(item))),
+        });
+      return primary;
     }
   } catch {
     // Untrusted container stderr is never forwarded verbatim.
@@ -265,9 +288,19 @@ export async function cleanupImageTagV1(
   await run("docker", ["image", "rm", tag]);
 }
 
-export async function runImageValidationFoundationV1(command) {
-  if (command !== "prepare" && command !== "profile-probe")
-    throw new Error("Task 2 command is unsupported.");
+export async function runImageValidationFoundationV1(
+  command,
+  {
+    writeOutput = (bytes) => process.stdout.write(bytes),
+    task4ShadowMismatch = false,
+  } = {},
+) {
+  if (
+    !["prepare", "profile-probe", "validate", "update", "inspect"].includes(
+      command,
+    )
+  )
+    throw new Error("Image validation command is unsupported.");
   const commandDeadline = Date.now() + COMMAND_TOTAL_TIMEOUT_MS;
   const run = (executable, args, options = {}) => {
     const remaining = commandDeadline - Date.now();
@@ -279,7 +312,9 @@ export async function runImageValidationFoundationV1(command) {
     });
   };
   const runId = randomBytes(16).toString("hex");
-  return runWithOwnedRunRootV1({
+  let deferredOutput = null;
+  let deferredMismatch = false;
+  await runWithOwnedRunRootV1({
     basePath: path.join(os.tmpdir(), "app-promo-image-validation"),
     runId,
     operation: async (ownership) => {
@@ -295,11 +330,24 @@ export async function runImageValidationFoundationV1(command) {
       let cidfile = null;
       let primaryError = null;
       try {
-        const context = await buildSanitizedContextV1({
-          repoRoot,
-          runRoot: ownership.runRoot,
-          command,
-        });
+        let context = ["validate", "update", "inspect"].includes(command)
+          ? await buildTask4ContextV1({
+              repoRoot,
+              runRoot: ownership.runRoot,
+              command,
+            })
+          : await buildSanitizedContextV1({
+              repoRoot,
+              runRoot: ownership.runRoot,
+              command,
+            });
+        if (task4ShadowMismatch) {
+          if (command !== "inspect")
+            throw new Error(
+              "The private Task 4 mismatch seam is inspect-only.",
+            );
+          context = await applyTask4LiveMismatchProjectionV1(context);
+        }
         await verifyBaseImageV1(run);
         if ((await inspectOrNull(tag, run)) !== null)
           throw new Error("Run-unique image tag already exists.");
@@ -333,6 +381,10 @@ export async function runImageValidationFoundationV1(command) {
           containerOwnership.expectedImageLabels,
         );
         cidfile = path.join(ownership.runRoot, "container.cid");
+        const exchangeRoot = ["update", "inspect"].includes(command)
+          ? path.join(ownership.runRoot, "exchange")
+          : null;
+        if (exchangeRoot !== null) await mkdir(exchangeRoot, { mode: 0o700 });
         let commandResult;
         try {
           commandResult = await run(
@@ -341,6 +393,7 @@ export async function runImageValidationFoundationV1(command) {
               derivedImageId: containerOwnership.derivedImageId,
               runId,
               cidfile,
+              exchangeRoot,
             }),
           );
         } catch (error) {
@@ -364,7 +417,44 @@ export async function runImageValidationFoundationV1(command) {
             commandResult.stdout,
             context.bootstrap,
           );
-          process.stdout.write(commandResult.stdout);
+          deferredOutput = commandResult.stdout;
+        } else if (command === "validate") {
+          const text = commandResult.stdout.toString("utf8");
+          const value = JSON.parse(text);
+          if (
+            text !== `${canonicalJsonBytesV1(value).toString("utf8")}\n` ||
+            JSON.stringify(Object.keys(value).sort()) !==
+              JSON.stringify([
+                "command",
+                "outcome",
+                "profileId",
+                "schemaVersion",
+                "validatedTupleCount",
+              ]) ||
+            value.schemaVersion !== 1 ||
+            value.command !== "validate" ||
+            value.profileId !== context.catalog.selected.profileId ||
+            value.outcome !== "match" ||
+            value.validatedTupleCount !== 8
+          )
+            throw new Error("Validate success output is invalid.");
+          deferredOutput = commandResult.stdout;
+        } else if (command === "update" || command === "inspect") {
+          if (commandResult.stdout.length !== 0)
+            throw new Error("Task 4 runtime emitted unexpected stdout.");
+          const summary = await processTask4ExchangeV1({
+            repoRoot,
+            runRoot: ownership.runRoot,
+            exchangeRoot,
+            command,
+            runId,
+            catalog: context.catalog,
+          });
+          deferredOutput = Buffer.from(
+            `${canonicalJsonBytesV1(summary).toString("utf8")}\n`,
+          );
+          if (command === "inspect" && summary.outcome === "pixel_mismatch")
+            deferredMismatch = true;
         } else if (commandResult.stdout.length !== 0) {
           throw new Error("Prepare runtime emitted unexpected stdout.");
         }
@@ -398,9 +488,36 @@ export async function runImageValidationFoundationV1(command) {
       } catch (error) {
         cleanupError ??= error;
       }
-      if (primaryError) throw primaryError;
+      if (primaryError) {
+        if (cleanupError)
+          attachSecondaryFailureV1(
+            primaryError,
+            new ImageValidationFailureV1(
+              "cleanup_failure",
+              "container_cleanup",
+              "Owned Docker cleanup failed safely.",
+            ),
+          );
+        throw primaryError;
+      }
       if (cleanupError) throw cleanupError;
     },
+  });
+  if (deferredOutput !== null) writeOutput(deferredOutput);
+  if (deferredMismatch)
+    throw new ImageValidationFailureV1(
+      "pixel_golden_mismatch",
+      "pixel_compare",
+      "One or more inspected tuples differ from the committed goldens.",
+    );
+}
+
+export async function runTask4LiveMismatchHarnessV1(options = {}) {
+  if (process.env.APP_PROMO_TASK4_LIVE_MISMATCH !== "1")
+    throw new Error("The private Task 4 live mismatch opt-in is absent.");
+  return runImageValidationFoundationV1("inspect", {
+    ...options,
+    task4ShadowMismatch: true,
   });
 }
 
