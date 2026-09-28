@@ -19,12 +19,7 @@ export function pullArgsV1() {
 }
 
 export function baseInspectArgsV1() {
-  return [
-    "image",
-    "inspect",
-    `--platform=${TARGET_PLATFORM}`,
-    PLAYWRIGHT_BASE_IMAGE_REFERENCE,
-  ];
+  return ["image", "inspect", PLAYWRIGHT_BASE_IMAGE_REFERENCE];
 }
 
 export function imageLabelsV1(manifest) {

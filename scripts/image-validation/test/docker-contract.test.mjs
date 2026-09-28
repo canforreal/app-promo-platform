@@ -38,9 +38,11 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
     expect(baseInspectArgsV1()).toEqual([
       "image",
       "inspect",
-      "--platform=linux/amd64",
       expect.stringContaining("@sha256:"),
     ]);
+    expect(pullArgsV1()).toContain("--platform=linux/amd64");
+    expect(baseInspectArgsV1()).not.toContain("--platform=linux/amd64");
+    expect(baseInspectArgsV1().at(-1)).toContain("@sha256:");
     const build = buildArgsV1({
       contextRoot: "C:/safe/context",
       runRoot: "C:/safe/run",

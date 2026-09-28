@@ -94,6 +94,13 @@ while the test expected a noncanonical symbolic-link message. The test now check
 for identity verification and additionally checks `/redirected entry/u` through exact-set
 enumeration on the same symlink. Production behavior is unchanged; hosted CI remains pending.
 
+Hosted CI attempt `36412630813` for commit `c2425e2` passed every repository gate through queue
+integration and failed only at Phase 5 prepare with `unsupported_environment / base_image`. The
+hosted Docker daemon/client API is 1.48, while the canonical base inspect used the API-1.49-only
+`--platform` option. Base preflight now preserves the exact platform-bound immutable pull, inspects
+that immutable reference without the incompatible option, and still requires the frozen selected
+`.Id`, Linux OS, and amd64 architecture. No frozen identity is relaxed; hosted CI remains pending.
+
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
 Dockerfile/runtime, exact host launcher and cleanup boundaries, development-only validation route,
@@ -156,8 +163,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: commit and push the POSIX symlink assertion fix, then inspect hosted CI
-attempt #4. Do not start Task 6.
+Next recommended task: commit and push the Docker API 1.48 base-image inspect compatibility fix,
+then inspect hosted CI attempt #5. Do not start Task 6.
 
 ## Phase 4 Planning
 
@@ -636,6 +643,10 @@ complete without changing either canonical architecture document.
   image-validation 143/143 passed with two intentional Docker-only skips; format, lint, typecheck,
   and `git diff --check` passed. The available Docker Desktop WSL distribution has no repository
   mount or Node runtime, so the corrected POSIX-only branch still requires hosted CI attempt #4.
+- Phase 5 Task 5 Docker API 1.48 compatibility fix: focused Docker-contract and Task 5 hardening
+  tests passed 27/27; full image-validation passed 144/144 with two intentional Docker-only skips;
+  format, lint, typecheck, documentation consistency, and `git diff --check` passed. Docker CLI was
+  unavailable in the Codex environment, so prepare awaits hosted CI attempt #5.
 
 ## Known Issues
 

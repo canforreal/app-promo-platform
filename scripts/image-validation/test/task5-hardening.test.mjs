@@ -17,6 +17,7 @@ import {
   verifyContextFileIdentitiesV1,
 } from "../context.mjs";
 import {
+  EXPECTED_LINUX_AMD64_IMAGE_ID,
   FAILURE_CODES,
   FAILURE_STAGES,
   PLAYWRIGHT_BASE_IMAGE_REFERENCE,
@@ -30,7 +31,9 @@ import {
 } from "../contracts.mjs";
 import {
   assertImageInspectionV1,
+  baseInspectArgsV1,
   imageLabelsV1,
+  pullArgsV1,
   runArgsV1,
 } from "../docker.mjs";
 import {
@@ -639,6 +642,25 @@ describe("Task 5 identity, isolation, and cleanup ownership", () => {
 });
 
 describe("Task 5 canonical matrix, CI, and immutable evidence", () => {
+  it("keeps base pull platform-bound and API-1.48-compatible inspect identity-bound", () => {
+    expect(pullArgsV1()).toEqual([
+      "image",
+      "pull",
+      "--platform=linux/amd64",
+      PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+    ]);
+    expect(baseInspectArgsV1()).toEqual([
+      "image",
+      "inspect",
+      PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+    ]);
+    expect(baseInspectArgsV1()).not.toContain("--platform=linux/amd64");
+    expect(baseInspectArgsV1()).not.toContain(EXPECTED_LINUX_AMD64_IMAGE_ID);
+    expect(EXPECTED_LINUX_AMD64_IMAGE_ID).toBe(
+      "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7",
+    );
+  });
+
   it("keeps typecheck clean-checkout safe through dependency builds", async () => {
     const turbo = JSON.parse(
       await readFile(path.resolve("turbo.json"), "utf8"),

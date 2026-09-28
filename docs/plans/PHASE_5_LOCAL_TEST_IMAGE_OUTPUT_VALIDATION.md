@@ -64,7 +64,8 @@ superseded and non-authoritative.
   for `linux/amd64`; raster contract is `pw-1.63.0-noble-amd64-v1`.
 - The OCI index digest is distinct from the exact expected selected Linux/amd64 image/config `.Id`
   `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`;
-  exact platform pull plus platform-aware immutable-reference inspection is authoritative. The
+  exact platform pull plus immutable-reference inspection and exact ID/OS/architecture proof are
+  authoritative. The
   expected digest is compared to the returned `.Id` and is not required to be independently
   addressable by `docker image inspect <digest>` under the containerd image store;
   `.RepoDigests` remains diagnostic-only.
@@ -154,11 +155,14 @@ by image ID or prunes shared state.
 
 Before build, direct argv runs exactly
 `docker image pull --platform=linux/amd64 <immutable-index-reference>`, then runs exactly one
-authoritative `docker image inspect --platform=linux/amd64 <immutable-index-reference>`. The
+authoritative `docker image inspect <immutable-index-reference>`. The hosted GitHub runner exposes
+Docker API 1.48 while image-inspect `--platform` requires API 1.49+, so the compatible inspection
+omits that flag without relaxing identity. The
 selected object must resolve to
 `.Id == sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
-`.Os == "linux"`, and `.Architecture == "amd64"`. `.RepoDigests` is diagnostic-only. Pull,
-platform-inspect support, absence, or identity mismatch is `unsupported_environment / base_image`.
+`.Os == "linux"`, and `.Architecture == "amd64"`. `.RepoDigests` is diagnostic-only. Pull failure,
+immutable-reference inspect failure, absence, or identity mismatch is
+`unsupported_environment / base_image`.
 The expected config/image digest is not used as a standalone `docker image inspect <digest>` target.
 Runtime inherits exact root UID/GID `0:0`; Dockerfile `USER` changes and `docker run --user`/`-u`
 are forbidden. Entrypoint verifies UID/GID before creating root:root mode-0700 `/tmp/home`; identity
@@ -200,7 +204,8 @@ The simplification does not change:
 ### Task 2 — Immutable Validation Image & Browser Capture Foundation
 
 **Complete and live-certified.** The containerd image-store compatibility fix makes the single
-platform-aware immutable-reference inspect authoritative. On the user-host Windows PowerShell +
+immutable-reference inspect plus exact selected ID/OS/architecture proof authoritative after the
+platform-bound pull. On the user-host Windows PowerShell +
 Docker Desktop authority, `pnpm image:validate:prepare` passed, then
 `pnpm image:validate:profile-probe -- --json` passed and matched the frozen
 `pw-1.63.0-noble-amd64-v1` raster environment contract.

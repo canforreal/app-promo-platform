@@ -215,7 +215,7 @@ the target platform is `linux/amd64`, and callers have no override. The immutabl
 and the platform-specific image/config ID are distinct identities and are never treated as
 interchangeable. Under a containerd image store the selected config/image digest is not required to
 be independently addressable by `docker image inspect <digest>`; it is the expected `.Id` returned
-by the platform-aware immutable-reference inspection. `environmentBootstrapSha256`
+by immutable-reference inspection after the exact platform-bound pull. `environmentBootstrapSha256`
 is lowercase SHA-256 over compact UTF-8 JSON after exact
 schema validation and recursive Unicode-code-unit object-key sorting, with arrays preserved, no
 BOM, and no final LF. The bootstrap is independent of `profiles.json`. Normal commands require the
@@ -403,13 +403,15 @@ mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120
 It then performs this single authoritative exact direct-argv inspection:
 
 ```text
-docker image inspect --platform=linux/amd64 mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+docker image inspect mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
 ```
 
 The command must return exactly one selected object whose `.Id` is
 `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
-`.Os` is `"linux"`, and `.Architecture` is `"amd64"`. Missing platform-specific inspect support,
-pull/inspect failure, a missing selected object, or any field mismatch is
+`.Os` is `"linux"`, and `.Architecture` is `"amd64"`. GitHub-hosted Docker API 1.48 does not
+support the API-1.49-only `docker image inspect --platform` option, so platform selection remains
+authoritative at immutable-reference pull time and the inspection deliberately omits that option.
+Pull failure, immutable-reference inspect failure, a missing selected object, or any field mismatch is
 `unsupported_environment` at `base_image`; there is no fallback to another version, tag, platform,
 or locally related Playwright object. The selected object `.Id` is compared as an expected value;
 the host never attempts a standalone `docker image inspect <expected-config-id>` correctness gate.
@@ -2155,7 +2157,7 @@ No other active table maps an operation to a primary code or stage.
 | sanitized context final file/directory enumeration and manifest verification | all/context | `filesystem_write_failure` | `build_context` | `observedFiles` or `observedDirectories` differs from its exact set, or length/SHA/Linux mode normalization fails; no transport-byte identity exists. |
 | Docker executable or daemon | all/host | `unsupported_environment` | `oci_launcher` | Fails before base-image pull. |
 | exact immutable index/platform pull | all/base preflight | `unsupported_environment` | `base_image` | Pull failure; mutable tag or omitted platform has no fallback. |
-| selected Linux/amd64 object presence | all/base preflight | `unsupported_environment` | `base_image` | Platform-aware immutable-reference inspect must return exactly one object; the expected config/image digest need not be independently addressable. |
+| selected Linux/amd64 object presence | all/base preflight | `unsupported_environment` | `base_image` | Immutable-reference inspect after the platform-bound pull must return exactly one object; the expected config/image digest need not be independently addressable. |
 | expected object `.Id` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal the frozen Linux/amd64 image/config ID. |
 | expected object `.Os` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal `linux`. |
 | expected object `.Architecture` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal `amd64`. |
