@@ -38,10 +38,25 @@ Template Studio V1 provides:
 - Browser Live Preview as the only rendered visual preview;
 - capability-based administrative authorization and append-only critical-action audit records.
 
-Image masks, blur, glow, and other effects are exposed only where TemplateV1 has a corresponding
-canonical field. Template Schema 1.0 has no general gradient value or gradient layer. Phase 6 MUST
-NOT add a Studio-only gradient representation or change Template Schema; a gradient control may be
-added only after a separately reviewed schema/product-contract change makes it representable.
+Image masks, blur, glow, and other effects are exposed only where the active Template Schema has a
+corresponding canonical field. Product V1 requires **linear-gradient fills for Shape fill and Card
+background authoring**. The minimum product meaning is `type = linear`, a finite logical
+`angleDeg`, and an ordered list of two through eight stops. Each stop has an `offset` in `[0, 1]`
+and an approved canonical color value source; offsets are strictly ascending.
+
+Template Schema 1.0 cannot represent this paint and MUST NOT be silently widened. Before ordinary
+Studio implementation, Phase 6 therefore requires two explicit cross-layer prerequisites:
+
+1. a gradient-contract documentation/versioning task and independent `0/0/0/0` review; then
+2. a gradient Schema/Engine/Scene Graph/Renderer/Browser Preview implementation and regression
+   certification task.
+
+The documentation prerequisite must choose a new schema-version identity and freeze backward
+compatibility with 1.0, parsing/validation, migration or explicit-upgrade behavior, paint/binding
+shape, resolved Engine and Scene Graph representation, renderer semantics, Browser Live Preview,
+Phase 5 validation/golden impact, public API compatibility, and tests. Studio gradient controls
+remain blocked until both prerequisites pass. Radial/conic/text/stroke/effect gradients, animated
+stops, arbitrary CSS gradient strings, and shader code remain outside V1.
 
 Template Studio is not a general-purpose design application. Professional 3D editing, arbitrary
 paths, arbitrary shaders, executable scripts, arbitrary CSS/HTML, arbitrary easing curves,
@@ -78,11 +93,12 @@ apps/api Studio application services
   → database repositories
 ```
 
-The planned `packages/template-studio` workspace (`@app-promo/template-studio`) is justified because immutable editing
-commands, authoring transactions, history entries, and editor-metadata contracts must be tested
-without React, DOM, HTTP, or database dependencies. It will be added only in its dedicated Phase 6
-task. It MUST NOT import `apps/*`, React, Browser Live Preview, database code, or provider adapters.
-Existing lower-layer packages MUST NOT import Studio code.
+The planned `packages/template-studio` workspace (`@app-promo/template-studio`) is justified because
+immutable editing commands, authoring transactions, history entries, and editor-metadata contracts
+must be tested without React, DOM, HTTP, or database dependencies. It will be added only after the
+gradient representation is documented, implemented, and certified. It MUST NOT import `apps/*`,
+React, Browser Live Preview, database code, or provider adapters. Existing lower-layer packages
+MUST NOT import Studio code.
 
 `apps/web` owns presentation, interaction, browser lifecycle, and local editor state. `apps/api`
 owns authorization and application commands/queries. The database layer owns persistence and
@@ -93,6 +109,19 @@ review state, or publication eligibility.
 
 Every Studio route, API operation, draft, library record, review transition, and publication action
 requires server-side authorization. Hidden or disabled controls are not authorization.
+
+The current repository has no real authenticated principal/session implementation. A dedicated
+**Admin Authentication Foundation prerequisite** MUST complete and pass an independent security
+review before any protected Studio API or `/admin/...` route is reachable. It provides a
+server-authenticated principal, server-side session resolution, default-deny capability source,
+admin role/capability resolution, 2FA-qualified admin-session state, recent re-auth state for
+critical actions, session-revocation awareness, and safe unauthorized/forbidden handling. This is
+the minimum Studio admin-security foundation, not the later full email/password, Google/GitHub,
+account-linking, or customer-auth product phase.
+
+Browser state, client role text, route visibility, and client-provided principal/role/capability
+are never authority. Until this prerequisite is complete, protected Studio handlers and pages MUST
+remain absent or unreachable; a default-deny interface by itself is not completion.
 
 The canonical capability names are:
 
@@ -314,6 +343,24 @@ failure retains the same mutation ID and may be retried explicitly by the author
 browser reports connectivity restored. There is no unbounded background retry. Save failure is
 always visible and dirty state remains true.
 
+### Navigation, reload, and close
+
+The editor is **clean** only when no save is in flight and the acknowledged server revision covers
+the current local document generation. Clean navigation/reload/close proceeds without a Studio
+data-loss warning.
+
+Internal Studio/application navigation is guarded whenever the current generation is not
+server-acknowledged or a save is in flight. The author may choose `Stay` or explicitly discard
+local unsaved changes and leave. The UI may wait for the current single in-flight save, but it MUST
+NOT navigate after an unacknowledged failure or conflict. A save receipt for an older generation
+does not make a newer generation clean.
+
+While dirty or save-in-flight, reload, tab close, and window close register/use the browser's
+available `beforeunload` protection. No custom browser warning text is relied upon; this is
+best-effort lifecycle protection, not persistence authority. A save failure or conflict keeps the
+working state in memory while the page remains open, shows an actionable state, and requires
+explicit discard before internal navigation.
+
 ## 10. Undo and Redo
 
 Undo/redo is browser-local authoring history, separate from server revision history. The pure
@@ -332,9 +379,28 @@ Selection, focus, hover, panel state, playhead movement, preview playback, save/
 and server receipts create no history entry. A cancelled or schema-invalid transaction creates no
 entry.
 
-History contains validated forward and inverse authoring commands. It is bounded to 100 entries
-and 16 MiB of canonical serialized command payload, whichever is reached first; oldest entries are
-evicted until both bounds hold. A single command larger than 16 MiB is rejected before mutation.
+History contains validated forward and inverse authoring commands. Both normative bounds apply:
+at most 100 retained undo entries and at most 16 MiB of retained history payload, with the first
+reached bound controlling effective capacity.
+
+For each entry, the counted payload is the UTF-8 byte length of canonical compact JSON for exactly:
+
+```json
+{"forward":<canonical forward authoring command>,"inverse":<canonical inverse authoring command>}
+```
+
+Canonical compact JSON has no whitespace or trailing line feed, preserves array order, and sorts
+object keys by ascending Unicode code-unit order recursively. Labels, timestamps, UI descriptions,
+and other non-replay metadata are excluded. The shared repository canonical-JSON/UTF-8 approach is
+reused when available; Studio MUST NOT define a conflicting platform encoding.
+
+For a new non-redo edit, redo is cleared, the new undo entry is appended, and then the oldest undo
+entries are evicted while count exceeds 100 **or** total retained payload exceeds 16 MiB. The new
+entry is never discarded in favor of older entries. If the new entry alone exceeds 16 MiB, the
+validated authoring mutation may commit, both history stacks are cleared, the oversized entry is
+not retained, and a safe non-fatal `history_capacity` diagnostic is shown. This diagnostic does not
+invalidate or roll back TemplateV1.
+
 Undo applies the most recent inverse command, redo reapplies its forward command, and a new edit
 after undo clears redo. Deleting a group or component-created subtree records enough canonical
 content and metadata to restore that exact subtree. Variant and timeline operations are undone as
@@ -364,8 +430,11 @@ never edited or deleted by Studio commands.
 
 ## 12. Web, API, and Persistence Ownership
 
-The canonical web route family is App Router `/admin/templates/[draftId]/studio`. A server component
-or server-side route guard resolves the session and `template.draft.read` capability before the
+After the Admin Authentication Foundation prerequisite is implemented and independently
+security-reviewed, the canonical web route family is App Router
+`/admin/templates/[draftId]/studio`. Before then, no protected Studio route or mutation API is
+reachable. A server component or server-side route guard resolves the server session, 2FA-qualified
+principal, revocation state, and `template.draft.read` capability before protected data or the
 browser editor is loaded. Unauthorized requests render the administrative not-authorized state;
 missing drafts render not-found; loading and safe error states remain distinct. The client editor
 owns browser-only Canvas, pointer, keyboard, ResizeObserver, and preview adapters.
@@ -403,9 +472,9 @@ validated Studio working TemplateV1
 → display Canvas
 ```
 
-One mounted editor owns one private Task 7 Browser Live Preview host controller, one subscription,
-and its browser resources. Document changes call `setDocument()`; they do not recreate the
-controller unless an immutable construction dependency changes. Playback, visibility,
+One mounted editor owns one private **Phase 4 Task 7** Browser Live Preview host controller, one
+subscription, and its browser resources. Document changes call `setDocument()`; they do not
+recreate the controller unless an immutable construction dependency changes. Playback, visibility,
 reduced-motion, quality, viewport, resource, and disposal semantics remain owned by the completed
 Browser Live Preview contracts.
 
@@ -515,6 +584,20 @@ authoring recipes that expand once into concrete canonical tracks; no runtime pr
 persisted. Additive/blended animation, springs, and arbitrary cubic-bezier persistence are outside
 V1.
 
+### Audio-track authoring
+
+Studio V1 logically authors every canonical `AudioTrackV1` field: `id`, `source`, `startMs`,
+optional `endMs`, `sourceOffsetMs`, `volume`, `loop`, `fadeInMs`, and `fadeOutMs`. It supports
+create, select, edit, delete, timeline visualization, field/timing diagnostics, and duration-variant
+revalidation. Source/type, total-duration, effective-range, fade, and ordering constraints remain
+owned by Template Schema and Template Engine.
+
+Browser Live Preview and Scene Renderer do not play or mix audio. Phase 6 Studio therefore presents
+a clearly labeled **silent visual preview** for authored audio; Phase 6 Task 11 MUST NOT add audio
+audition to those completed lower layers. Canonical audio-track authoring and non-audition
+validation may still pass publication QA. Future in-editor audition requires a separate reviewed
+preview-audio contract.
+
 ## 18. Transitions
 
 Transitions are authored only between adjacent scenes using the canonical transition union and
@@ -557,8 +640,17 @@ validation result; the Studio never auto-normalizes it behind the author.
 ## 21. Inputs, Theme Tokens, and Bindings
 
 Studio authors core and custom theme tokens, input definitions, constraints, defaults, and the
-binding-capable fields that consume them. Required core tokens cannot be removed. IDs are canonical
-identifiers and all references revalidate after rename/delete.
+binding-capable fields that consume them. Input IDs, custom theme-token IDs, and dependency IDs are
+immutable after creation. Display labels may change only where the canonical schema provides a
+label field. Core theme-token IDs cannot be renamed or deleted.
+
+Deleting a referenced input, custom token, or dependency is rejected. There is no silent dangling
+reference and no silent cascade. An unreferenced non-core item may be deleted if the complete result
+validates. Where Studio offers replacement, it is one explicit atomic command: select a compatible
+replacement, rewrite every affected reference, revalidate the full TemplateV1, optionally remove
+the now-unreferenced old item, and commit all-or-nothing. Compatibility follows canonical types,
+including font-to-font, image-to-image, text-input-to-text-input, and color-input-to-color-input.
+An incompatible replacement or any failed rewrite leaves the document unchanged.
 
 For each binding-capable property the UI exposes only source forms exported by Template Schema:
 static, input-bound, and theme-bound where supported. Input defaults must satisfy their declared
@@ -568,20 +660,44 @@ the customer Live Editor arbitrary layer access.
 ## 22. Reusable Components
 
 `@app-promo/component-library` is currently a marker and gains behavior only in its dedicated
-Phase 6 task. Runtime TemplateV1 documents never depend on it.
+Phase 6 task. Runtime TemplateV1 documents never depend on it. Its authoring-only artifact is an
+approved exact-version record with:
+
+```text
+componentId
+componentVersion (exact SemVer; never mutable "latest")
+display metadata
+component-local canonical layers
+component-local input requirements
+component-local dependency requirements
+component-local custom theme-token requirements
+optional aspect-variant override fragments for component-owned layers
+root insertion/group metadata
+```
+
+Core semantic tokens are host-owned and are never duplicated. Component custom-token requirements
+receive deterministic collision-safe host IDs when needed, and all component references are
+rewritten to the resulting host token IDs.
 
 Insertion is deterministic:
 
 ```text
-select approved component identity + exact version
-→ load and validate its canonical layer fragment
-→ allocate fresh globally unique layer IDs
-→ rewrite all internal child references
-→ apply an explicit insertion placement transform
-→ insert concrete canonical layers, grouped under one fresh group when the fragment has
-  multiple roots
-→ optionally record separate Studio provenance
+load and validate one approved exact component artifact
+→ allocate fresh host IDs for every local layer
+→ allocate fresh host IDs for every required local input, dependency, and custom token
+→ construct one complete remap table
+→ merge required root collections and rewrite every internal reference
+→ apply insertion placement/grouping
+→ validate the complete resulting TemplateV1
+→ commit all changes atomically or commit nothing
 ```
+
+Reference rewriting covers group `childLayerIds`, text font dependency/input references,
+image/video/audio asset or input sources, device dependency and screen source, all other input and
+theme-token bindings, aspect-variant layer-override keys, and every dependency/input reference in
+inserted layers. A local collision never overwrites a host record: a fresh valid host identifier is
+allocated, recorded in the remap table, and used by every affected reference. Unsupported or
+unmappable references reject the entire insertion without partial root-collection changes.
 
 Insertion computes the canonical fragment bounds and applies one uniform x/y delta to its root
 layers so that the fragment center lands at the current logical viewport center; dimensions,
@@ -624,15 +740,25 @@ Validation has three layers:
 1. **Structural/semantic schema validation:** the current public Template Schema validator.
 2. **Application/catalog validation:** authorized category, dependency, asset, version, and review
    relationships.
-3. **Publication QA:** schema validity plus required checks for missing dependencies, broken media,
-   text overflow, overlap, safe areas, animation timing, contrast/readability, flashing risk,
-   accessibility, similarity, and test render.
+3. **Publication QA:** required machine checks plus human review/polish, all bound to the exact
+   draft revision/document hash.
 
-Phase 6 integrates existing schema/engine/preview/render validation. Studio-specific tasks may add
-author-facing overflow, overlap, safe-area, timing, contrast, flashing, accessibility, dependency,
-and deterministic preview/test checks. Similarity and automated-generation policy belong to future
-Template Factory; production codec/export proof belongs to production rendering. A publication
-transaction requires a successful QA attestation bound to the same document hash and draft revision
+For manually authored Studio templates, Phase 6 Task 15 solely owns the mandatory publication
+matrix: canonical schema validity; application/catalog reference validity; missing dependency and
+resource checks; text overflow; overlap and safe-area checks where canonical data supports them;
+animation/timing validity; contrast/readability; flashing risk; color accessibility; deterministic
+structural similarity; and required deterministic test-render/local-validation evidence. Every
+mandatory machine check must pass; unavailable or failing evidence blocks publication and cannot be
+overridden by a warning or human button.
+
+The manual-template similarity gate is a deterministic structural fingerprint/comparison service
+owned by Phase 6 QA. It is independent of Template Factory generation. Future Template Factory may
+reuse and extend these checks for generated candidates, but Design DNA, recipes, automatic
+candidate generation, and automatic similarity exploration remain outside Phase 6. Production
+codec/export proof belongs to production rendering.
+
+Human review/polish follows successful machine checks and does not replace them. A publication
+transaction requires successful QA evidence bound to the same document hash and draft revision
 that was reviewed and approved. A UI “valid” badge cannot bypass the server gate.
 
 ## 25. Error and Diagnostic Model
@@ -732,10 +858,12 @@ Phase 6 does not include:
 
 - customer Live Editor expansion into free-form design;
 - arbitrary code, HTML, CSS, shaders, plugins, or remote package execution;
-- Template Schema 1.0, Template Engine, Scene Renderer, Browser Live Preview, or Phase 5 contract
-  changes;
+- silent or unversioned changes to completed Template Schema 1.0, Template Engine, Scene Renderer,
+  Browser Live Preview, or Phase 5 contracts; the separately reviewed and certified versioned
+  linear-gradient prerequisite is the only authorized cross-layer extension in this plan;
 - multi-select, persistent guides, magnetic snapping, collaborative editing, or offline editing;
-- general gradient authoring before a canonical schema decision;
+- radial/conic/text/stroke/effect gradients, animated stops, arbitrary CSS gradient strings, or
+  shader-based gradient authoring outside the certified V1 linear-gradient prerequisite;
 - 3D editing, arbitrary paths, springs, arbitrary cubic-bezier, or additive animation;
 - customer media-library/upload implementation;
 - Template Factory, automatic template publication, or AI-dependent authoring;
@@ -750,25 +878,33 @@ remediation explicitly changes them:
 
 - TemplateV1 is the only render document; Studio metadata is separate.
 - Completed Phase 1–5 public contracts are dependencies, not redesign targets.
+- V1 linear-gradient authoring remains required and is blocked on the separately reviewed and
+  certified versioned cross-layer gradient prerequisites.
 - Browser Live Preview is the only rendered preview.
 - Draft saves use server revision comparison plus idempotent mutation IDs and no automatic merge.
 - Undo/redo is bounded client authoring history; server revisions and published versions are
   separate immutable history.
 - Components expand exact versions into concrete layers; devices/fonts/assets use approved exact
   dependencies.
+- Input, custom-token, and dependency IDs are immutable; referenced deletion rejects and compatible
+  replacement is explicit and atomic.
+- Studio audio authoring covers canonical AudioTrackV1 fields while Browser Live Preview remains a
+  silent visual preview.
 - Review, QA, approval, and publication bind to the same revision/document hash.
 - Published versions are immutable and existing projects remain exact-version bound.
 - Authorization and publication truth are server-owned and capability-based.
-- `packages/auth` supplies a default-deny authenticated-principal/capability seam during Phase 6;
-  full login/provider/account flows remain their later product phase, and Studio cannot mount in a
-  deployment without an approved server session resolver.
+- The Admin Authentication Foundation prerequisite supplies a real server principal/session,
+  capability authority, 2FA-qualified state, recent re-auth state, and revocation awareness before
+  any Studio route/API is reachable; full customer/provider auth remains its later product phase.
 - Database/API names are assigned only in their implementation task; their required transactional
   behavior is fixed here.
 
-Production implementation is **NOT STARTED**. The independent Phase 6 documentation review is
-**PENDING**. No implementation task may begin until an independent review of this document, the
-Phase 6 plan, all cited canonical documents, actual public TypeScript contracts, and repository
-boundaries reports:
+Production implementation is **NOT STARTED**. The first independent Phase 6 documentation review
+**FAILED — 2 Blocker / 3 High / 4 Medium / 0 Low**. Documentation Remediation Round 1 addresses
+that finding set, but does not itself establish a clean review result. The implementation gate
+remains **CLOSED**. No implementation or prerequisite task may begin until a fresh independent
+review of this document, the Phase 6 plan, all cited canonical documents, actual public TypeScript
+contracts, and repository boundaries reports:
 
 ```text
 Blocker 0

@@ -10,11 +10,12 @@ Phase 4 — Browser Live Preview remains COMPLETE AND CLOSED.
 
 ## Next Phase Preparation
 
-Phase 6 — Template Studio documentation preparation is complete for independent review.
+Phase 6 — Template Studio architecture/plan: PREPARED, UNDER REMEDIATION.
 
-Architecture and dependency-ordered implementation-plan documentation are prepared. Template
-Studio production implementation is NOT STARTED. The independent documentation /
-pre-implementation review is PENDING, so the Phase 6 implementation gate remains CLOSED.
+The first independent documentation/pre-implementation review FAILED at `Blocker 2 / High 3 /
+Medium 4 / Low 0`. Documentation Remediation Round 1 addresses that finding set; a full independent
+review must be rerun from the beginning. Template Studio production implementation is NOT STARTED,
+and the Phase 6 implementation gate remains CLOSED.
 
 ## Phase 5 Planning
 
@@ -744,7 +745,8 @@ None within the closed Phase 5 scope.
 
 ## Next Recommended Task
 
-> Run the independent Template Studio documentation / pre-implementation review. Do not begin
-> implementation until Blocker 0 / High 0 / Medium 0 / Low 0.
+> Rerun the full independent Template Studio documentation/pre-implementation review after
+> Remediation Round 1. Do not begin implementation until it reports Blocker 0 / High 0 / Medium 0 /
+> Low 0.
 
 Template Studio production implementation remains NOT STARTED.

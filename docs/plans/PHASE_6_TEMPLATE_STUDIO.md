@@ -2,11 +2,14 @@
 
 ## Status
 
-Documentation preparation: COMPLETE FOR INDEPENDENT REVIEW.
+Documentation preparation: PREPARED, UNDER REMEDIATION.
 
 Production implementation: **NOT STARTED**.
 
-Independent documentation/pre-implementation review: **PENDING**.
+First independent documentation/pre-implementation review: **FAILED — 2 Blocker / 3 High / 4
+Medium / 0 Low**.
+
+Remediation Round 1: documentation changes prepared; full independent re-review remains required.
 
 Phase 5 remains **COMPLETE AND CLOSED**. This plan does not reopen or modify any completed Phase
 1–5 contract.
@@ -39,10 +42,14 @@ report the conflict. It must not invent a workaround or silently change a comple
 
 ## Phase-Wide Rules
 
-- No task may begin before Task 1 passes at `Blocker 0 / High 0 / Medium 0 / Low 0`.
+- No implementation/prerequisite task may begin before a fresh Task 1 review passes at
+  `Blocker 0 / High 0 / Medium 0 / Low 0`.
 - Every task begins with a focused canonical/public-contract preflight.
 - A task owns only the files/modules named by its approved task instruction.
-- TemplateV1 remains strict schema `1.0`; Studio metadata remains separate.
+- Template Schema 1.0 remains strict and unmodified. Task 2 must choose the separate versioned
+  gradient-extension identity, and only Task 3 may implement that reviewed identity while
+  preserving 1.0 compatibility. Studio metadata remains separate from every render-document
+  version.
 - Rendered preview must use Browser Live Preview; DOM is authoring chrome only.
 - Server authorization, revision checks, QA state, and publication are authoritative.
 - Published versions and audit events are immutable.
@@ -56,25 +63,36 @@ report the conflict. It must not invent a workaround or silently change a comple
 ```text
 Task 0 Documentation Preparation
   → Task 1 Independent Documentation Review
-  → Task 2 Studio Domain and Metadata Contracts
-  → Task 3 Draft Persistence, Revisions, and Migrations
-  → Task 4 API, RBAC, Concurrency, and Audit
-  → Task 5 Admin Route, Shell, and Preview Composition
-  → Task 6 Schema-Driven Properties, Inputs, Themes, and Dependencies
-  → Task 7 Canvas, Scene, Layer, and Group Authoring
-  → Task 8 Timeline, Keyframes, Transitions, and Audio Authoring
-  → Task 9 Aspect and Duration Variants
-  → Task 10 Component, Device, Font, and Asset Libraries
-  → Task 11 Autosave, Undo/Redo, Checkpoints, and Conflict UX
-  → Task 12 QA, Review, Publication, and Immutable Versioning
-  → Task 13 Accessibility, Security, Determinism, and Performance Hardening
-  → Task 14 Final Independent Audit and Phase Closure
+  → Task 2 Gradient Contract Documentation and Independent Review
+  → Task 3 Gradient Cross-Layer Implementation and Certification
+  → Task 4 Studio Domain and Metadata Contracts
+  → Task 5 Admin Authentication Foundation Prerequisite
+  → Task 6 Draft Persistence, Revisions, and Migrations
+  → Task 7 Protected Draft API, RBAC, Concurrency, and Audit Foundation
+  → Task 8 Admin Route, Shell, and Preview Composition
+  → Task 9 Schema-Driven Properties, Inputs, Themes, and Dependencies
+  → Task 10 Canvas, Scene, Layer, and Group Authoring
+  → Task 11 Timeline, Keyframes, Transitions, and Logical Audio Authoring
+  → Task 12 Aspect and Duration Variants
+  → Task 13 Component, Device, Font, and Asset Libraries
+  → Task 14 Autosave, Undo/Redo, Checkpoints, and Conflict UX
+  → Task 15 Manual QA, Review, Publication, and Immutable Versioning
+  → Task 16 Accessibility, Security, Determinism, and Performance Hardening
+  → Task 17 Final Independent Audit and Phase Closure
 ```
 
-Tasks 6–10 depend on the route/preview composition from Task 5 and domain/API foundations from
-Tasks 2–4. Task 11 integrates completed mutation surfaces from Tasks 6–10. Task 12 depends on all
-authoring and persistence behavior. Task 13 hardens the integrated system. Task 14 changes closure
+Tasks 2–3 are cross-layer prerequisites: Task 2 freezes/version-reviews the missing V1 linear-
+gradient contract, and Task 3 implements/certifies it across completed lower layers before the
+Studio authoring domain begins. Task 5 is a security prerequisite and must pass independent
+security review before Tasks 7–8 expose protected API/route behavior. Tasks 9–13 depend on the
+route/preview and domain/API foundations. Task 14 integrates all completed mutation surfaces. Task
+15 solely owns QA/review/publication. Task 16 hardens the integrated system. Task 17 changes closure
 status only if every audit finding is zero.
+
+Task classification is explicit: Task 2 is the cross-layer documentation/review prerequisite;
+Task 3 is the cross-layer implementation/certification prerequisite; Task 5 is the security
+prerequisite; Tasks 4 and 6–15 are Studio implementation; Task 16 is final hardening; and Task 17 is
+the independent closure gate.
 
 ## Task 0 — Architecture and Implementation Plan Preparation
 
@@ -109,7 +127,8 @@ status only if every audit finding is zero.
 
 - Both documents are self-contained and leave no known implementation-significant ambiguity for
   the independent review.
-- Implementation remains NOT STARTED and review remains PENDING.
+- At Task 0 completion, implementation remained NOT STARTED and review was PENDING; the first review
+  later failed and is now under documentation remediation.
 
 **Documentation updates**
 
@@ -156,10 +175,97 @@ status only if every audit finding is zero.
 
 **Completion gate**
 
-- Any finding keeps Tasks 2–14 CLOSED and requires a dedicated documentation remediation followed
+- Any finding keeps Tasks 2–17 CLOSED and requires a dedicated documentation remediation followed
   by a fresh independent review.
 
-## Task 2 — Studio Domain and Metadata Contracts
+## Task 2 — Gradient Contract Documentation and Independent Review
+
+**Classification:** cross-layer prerequisite; documentation and review only.
+
+**Scope**
+
+- Freeze the minimum V1 linear-gradient paint for Shape fill and Card background: finite logical
+  angle, two through eight strictly ascending stops in `[0, 1]`, and approved canonical color-value
+  sources.
+- Decide the new Template Schema version identity, 1.0 backward compatibility, parse/validate and
+  upgrade behavior, paint/binding shape, Engine/Scene Graph representation, Renderer/Browser Live
+  Preview semantics, Phase 5 impact, public compatibility, and test plan.
+- Run a separate independent gradient-contract review.
+
+**Owned files/modules**
+
+- New/revised canonical documentation and review evidence only; exact files require the dedicated
+  task's allowlist.
+
+**Dependencies**
+
+- Fresh Task 1 PASS.
+
+**Explicit non-goals**
+
+- Schema, Engine, Renderer, Preview, Phase 5, or Studio implementation; radial/conic/text/stroke/
+  effect gradients; animated stops; CSS strings; shaders.
+
+**Tests/gates**
+
+- Cross-document/public-contract/versioning audit and documentation gates.
+
+**Acceptance criteria**
+
+- The cross-layer gradient contract is self-contained and its independent review reports
+  `Blocker 0 / High 0 / Medium 0 / Low 0`.
+
+**Documentation updates**
+
+- Versioned schema/engine/renderer/preview/validation plan and compatibility decision.
+
+**Completion gate**
+
+- Task 3 remains closed until the dedicated independent gradient review is clean.
+
+## Task 3 — Gradient Cross-Layer Implementation and Certification
+
+**Classification:** cross-layer prerequisite implementation.
+
+**Scope**
+
+- Implement only the reviewed versioned linear-gradient contract across Template Schema, Template
+  Engine, Scene Graph, Scene Renderer, Browser Live Preview, and affected Phase 5 validation.
+- Preserve Schema 1.0 parsing and published-project compatibility exactly as Task 2 specifies.
+
+**Owned files/modules**
+
+- Only lower-layer source/tests/docs explicitly named by the reviewed gradient task; no Studio UI.
+
+**Dependencies**
+
+- Task 2 clean review.
+
+**Explicit non-goals**
+
+- Template Studio implementation, unsupported gradient families, arbitrary CSS/shaders, Template
+  Factory, or production export.
+
+**Tests/gates**
+
+- Version compatibility, schema parse/validation, Engine resolution, Scene Graph, Renderer command
+  trace, Browser Live Preview, Phase 5 image-validation impact, public declarations, and all
+  repository quality/security gates required by the reviewed contract.
+
+**Acceptance criteria**
+
+- The reviewed linear-gradient representation is implemented/certified without changing Schema
+  1.0 meaning or regressing completed Phase 1–5 behavior.
+
+**Documentation updates**
+
+- Actual version/public-contract and regression evidence.
+
+**Completion gate**
+
+- Task 4 remains closed until certification and an independent post-implementation audit are clean.
+
+## Task 4 — Studio Domain and Metadata Contracts
 
 **Scope**
 
@@ -176,7 +282,7 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Task 1 PASS.
+- Task 3 certification PASS.
 
 **Explicit non-goals**
 
@@ -201,7 +307,53 @@ status only if every audit finding is zero.
 
 - Focused tests and repository format/lint/typecheck/test/build/import-boundary gates pass.
 
-## Task 3 — Draft Persistence, Revisions, and Migrations
+## Task 5 — Admin Authentication Foundation Prerequisite
+
+**Classification:** security prerequisite implementation.
+
+**Scope**
+
+- Implement the minimum reusable server/admin security foundation required by Studio: authenticated
+  principal extraction, server session resolution, default-deny capability evaluation, admin
+  role/capability source, 2FA-qualified admin-session state, recent re-auth state, session-revocation
+  awareness, and safe unauthorized/forbidden handling.
+- Complete a separate independent security review before protected Studio APIs/routes are reachable.
+
+**Owned files/modules**
+
+- `packages/auth` and narrowly required server session/security adapters, tests, and canonical auth
+  documentation named by the dedicated task.
+
+**Dependencies**
+
+- Task 1 PASS. It may follow Task 4 in the linear plan but does not depend on Studio UI behavior.
+
+**Explicit non-goals**
+
+- Full customer authentication, Google/GitHub OAuth, account linking, customer login UI, Studio
+  draft/API/route implementation, or weakening mandatory admin 2FA/re-auth requirements.
+
+**Tests**
+
+- Principal/session authenticity, default deny, capability source, 2FA qualification, recent
+  re-auth, revocation, forged client identity rejection, unauthorized/forbidden safety, redaction,
+  and security-boundary tests.
+
+**Acceptance criteria**
+
+- Server code can identify an authenticated and non-revoked 2FA-qualified admin principal and
+  evaluate capabilities/re-auth without trusting browser claims; the independent security review is
+  clean.
+
+**Documentation updates**
+
+- Exact principal/session/capability/2FA/re-auth/revocation contracts and broader-auth non-goals.
+
+**Completion gate**
+
+- Tasks 7 and 8 remain blocked until implementation and independent security review pass.
+
+## Task 6 — Draft Persistence, Revisions, and Migrations
 
 **Scope**
 
@@ -218,7 +370,7 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Task 2 contracts and current Database architecture.
+- Task 4 contracts and current Database architecture.
 
 **Explicit non-goals**
 
@@ -244,43 +396,40 @@ status only if every audit finding is zero.
 
 - PostgreSQL integration and migration gates plus repository-wide quality gates pass.
 
-## Task 4 — API, RBAC, Concurrency, and Audit
+## Task 7 — Protected Draft API, RBAC, Concurrency, and Audit Foundation
 
 **Scope**
 
-- Implement server application commands/queries for create/load/save/history/restore, review
-  transitions, draft-from-published, and publish orchestration contracts without freezing cosmetic
-  endpoint names in this plan.
-- Replace the current `packages/auth` marker with the minimal reusable, default-deny
-  authenticated-principal/capability seam needed by Studio. Full email/password, OAuth, account
-  linking, and login UI remain the later Authentication phase. A deployment without an approved
-  server session resolver must deny Studio server/API access and must not mount the client editor.
-- Enforce capability checks, resource authorization, expected revision, mutation idempotency,
-  safe diagnostics, correlation IDs, and append-only audit writes.
+- Implement protected draft create/load/list/save/checkpoint-history/restore and
+  draft-from-published application commands/queries without freezing cosmetic endpoint names.
+- Enforce the completed Task 5 principal/session/capability authority, resource authorization,
+  expected revision, mutation idempotency, safe conflict/diagnostic responses, correlation IDs, and
+  non-publication draft audit events.
 
 **Owned files/modules**
 
-- `packages/auth` principal/capability seam; `apps/api` Studio application/transport modules;
-  `apps/web` server-route authorization adapter; authorization/API tests; and API documentation.
+- `apps/api` draft application/transport modules, authorization/API tests, and API documentation.
 
 **Dependencies**
 
-- Tasks 2–3 and the current Security architecture.
+- Tasks 4–6 and the current Security architecture.
 
 **Explicit non-goals**
 
-- End-user login/provider/account flows, client editor/preview, component/device catalog
-  implementation, QA algorithms, or automatic publication.
+- Authentication implementation; client editor/preview; submit-for-review; review decisions;
+  approval; QA orchestration; publication; immutable published-version transaction; publication
+  audit; component/device catalog implementation; or automatic publication.
 
 **Tests**
 
-- Every capability and role default; cross-resource access; stale revisions; identical/divergent
-  mutation IDs; workflow guards; publication stale race; audit append; redaction/error envelopes.
+- Draft capability/ownership matrix; cross-resource access; stale revisions; identical/divergent
+  mutation IDs; draft workflow guards; safe conflicts; draft audit append; redaction/error
+  envelopes.
 
 **Acceptance criteria**
 
-- No operation trusts client IDs or browser state; Support/Finance have no implicit access;
-  publication cannot bypass approval/QA/re-auth policy.
+- No operation trusts client IDs or browser state; Support/Finance have no implicit access; no
+  review/approval/publication endpoint or transaction exists in this task.
 
 **Documentation updates**
 
@@ -291,7 +440,7 @@ status only if every audit finding is zero.
 - API integration/security tests and repository gates pass with no unresolved authorization
   foundation gap.
 
-## Task 5 — Admin Route, Shell, and Preview Composition
+## Task 8 — Admin Route, Shell, and Preview Composition
 
 **Scope**
 
@@ -306,12 +455,12 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Task 4 and completed Browser Live Preview public contracts.
+- Tasks 5 and 7 plus completed Browser Live Preview public contracts.
 
 **Explicit non-goals**
 
 - Parallel renderer/timing, Phase 5 private bridge/routes, authoring property/canvas/timeline logic,
-  or Task 12 publication UI.
+  or Task 15 publication UI.
 
 **Tests**
 
@@ -320,8 +469,9 @@ status only if every audit finding is zero.
 
 **Acceptance criteria**
 
-- Rendered pixels are owned only by Browser Live Preview and unauthorized users never mount the
-  client editor or resolve private resources.
+- Rendered pixels are owned only by Browser Live Preview; the route is absent/unreachable until
+  Task 5 passes; unauthorized, revoked, non-2FA-qualified, or insufficient-capability users never
+  mount the client editor or resolve private resources.
 
 **Documentation updates**
 
@@ -332,7 +482,7 @@ status only if every audit finding is zero.
 - Web functional tests, Browser Live Preview regressions, accessibility smoke, and repository
   gates pass.
 
-## Task 6 — Schema-Driven Properties, Inputs, Themes, and Dependencies
+## Task 9 — Schema-Driven Properties, Inputs, Themes, and Dependencies
 
 **Scope**
 
@@ -346,17 +496,19 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 2, 4, and 5.
+- Tasks 3, 4, 7, and 8.
 
 **Explicit non-goals**
 
-- General gradient fields, schema changes, arbitrary URLs/filesystem paths, customer media upload,
-  or component/device management.
+- Gradient behavior outside the certified Task 3 contract, further schema changes, arbitrary URLs/
+  filesystem paths, customer media upload, or component/device management.
 
 **Tests**
 
-- Field registry exhaustiveness against layer discriminators; source-mode changes; defaults/
-  constraints; reference rename/delete; invalid local buffers; final validator authority.
+- Field registry exhaustiveness against layer discriminators; certified linear-gradient controls;
+  source-mode changes; defaults/constraints; immutable input/token/dependency IDs; referenced-delete
+  rejection; compatible atomic replacement; incompatible replacement rollback; unreferenced delete;
+  invalid local buffers; final validator authority.
 
 **Acceptance criteria**
 
@@ -371,7 +523,7 @@ status only if every audit finding is zero.
 
 - Focused UI/domain tests, Template Schema regressions, and repository gates pass.
 
-## Task 7 — Canvas, Scene, Layer, and Group Authoring
+## Task 10 — Canvas, Scene, Layer, and Group Authoring
 
 **Scope**
 
@@ -385,7 +537,7 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 2, 5, and 6.
+- Tasks 4, 8, and 9.
 
 **Explicit non-goals**
 
@@ -409,13 +561,16 @@ status only if every audit finding is zero.
 
 - Domain, web, accessibility, preview regression, and repository gates pass.
 
-## Task 8 — Timeline, Keyframes, Transitions, and Audio Authoring
+## Task 11 — Timeline, Keyframes, Transitions, and Logical Audio Authoring
 
 **Scope**
 
 - Implement scene-local millisecond timeline, playhead integration, active ranges, unique property
   tracks, keyframe CRUD/move, four canonical easings, preset expansion, adjacent transitions, and
-  canonical audio-track authoring.
+  canonical audio-track authoring for `id`, `source`, `startMs`, optional `endMs`, `sourceOffsetMs`,
+  `volume`, `loop`, `fadeInMs`, and `fadeOutMs`.
+- Support audio create/select/edit/delete, timeline visualization, validation diagnostics, and
+  duration-variant revalidation while clearly labeling Browser Live Preview as silent for audio.
 
 **Owned files/modules**
 
@@ -423,22 +578,24 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 2, 5–7.
+- Tasks 4 and 8–10.
 
 **Explicit non-goals**
 
 - Persisted FPS, arbitrary curves/springs, additive animation, interpolation/timing
-  reimplementation, or production audio/video export.
+  reimplementation, audio audition/playback, Browser Live Preview/Renderer audio changes, or
+  production audio/video export.
 
 **Tests**
 
 - Integer times; ascending uniqueness; one track/property; endpoints; scene/transition constraints;
-  reorder/delete invalidation; preset expansion; audio ranges; keyboard/non-drag alternatives.
+  reorder/delete invalidation; preset expansion; every AudioTrackV1 field; source/range/fade/
+  duration-variant validation; silent-preview labeling; keyboard/non-drag alternatives.
 
 **Acceptance criteria**
 
-- Template Engine remains timing authority and all timeline commands round-trip through Template
-  Schema.
+- Template Engine remains timing authority, all timeline/audio commands round-trip through Template
+  Schema, and no preview-audio behavior is introduced.
 
 **Documentation updates**
 
@@ -448,7 +605,7 @@ status only if every audit finding is zero.
 
 - Timeline/domain tests, Engine regressions, preview integration, and repository gates pass.
 
-## Task 9 — Aspect and Duration Variants
+## Task 12 — Aspect and Duration Variants
 
 **Scope**
 
@@ -461,7 +618,7 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 6–8.
+- Tasks 9–11.
 
 **Explicit non-goals**
 
@@ -485,15 +642,17 @@ status only if every audit finding is zero.
 
 - Schema/Engine/preview variant regressions and repository gates pass.
 
-## Task 10 — Component, Device, Font, and Asset Libraries
+## Task 13 — Component, Device, Font, and Asset Libraries
 
 **Scope**
 
-- Implement the minimal approved/versioned authoring-library contracts required by Studio.
+- Implement the exact approved/versioned component artifact and authoring-library contracts defined
+  by the architecture.
 - Add authorized browse/use and, where product-authorized, capability-gated management for reusable
   components and devices; add approved font/asset browse/use.
-- Expand exact component versions into concrete layers and write exact device/font/asset
-  dependencies.
+- Atomically allocate/remap/merge component-local layers, inputs, dependencies, custom theme
+  tokens, group references, bindings, device/media/font references, and optional aspect overrides;
+  then validate and commit self-contained TemplateV1 output.
 
 **Owned files/modules**
 
@@ -502,7 +661,7 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 2–4 and 6–9.
+- Tasks 4–7 and 9–12.
 
 **Explicit non-goals**
 
@@ -511,9 +670,11 @@ status only if every audit finding is zero.
 
 **Tests**
 
-- Exact-version pinning; deterministic expansion/placement/grouping; collision rewrites;
-  provenance independence; upgrade diff/transaction; device dependency/screen source; capability
-  matrix; library update does not alter existing templates.
+- Exact-version artifact validation; deterministic expansion/placement/grouping; complete remap
+  table and collision rewrites; root-collection all-or-nothing merge; unsupported-reference
+  rejection; custom-token/core-token policy; aspect override remap; provenance independence;
+  upgrade diff/transaction; device dependency/screen source; capability matrix; library update does
+  not alter existing templates.
 
 **Acceptance criteria**
 
@@ -527,7 +688,7 @@ status only if every audit finding is zero.
 
 - Library/API/database/Studio/security tests and repository gates pass.
 
-## Task 11 — Autosave, Undo/Redo, Checkpoints, and Conflict UX
+## Task 14 — Autosave, Undo/Redo, Checkpoints, and Conflict UX
 
 **Scope**
 
@@ -541,7 +702,7 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 2–10.
+- Tasks 4 and 6–13.
 
 **Explicit non-goals**
 
@@ -552,12 +713,15 @@ status only if every audit finding is zero.
 
 - Two tabs; stale saves; out-of-order/lost responses; same/different mutation retry; edits during
   flight; explicit-save drain; connectivity retry; history bounds/grouping/redo invalidation;
-  deletion/component/variant/timeline undo; reload/new-draft conflict choices.
+  exact canonical UTF-8 history-byte accounting/eviction/oversized diagnostic; deletion/component/
+  variant/timeline undo; reload/new-draft conflict choices; clean navigation; dirty and in-flight
+  internal-navigation guard; older-generation acknowledgment; beforeunload registration/removal;
+  failed/conflicted save and explicit discard behavior.
 
 **Acceptance criteria**
 
-- No newer local mutation is cleared by an older receipt and no stale browser can overwrite or
-  publish a newer draft.
+- No newer local mutation is cleared by an older receipt, no stale browser can overwrite a newer
+  draft, and no Studio-controlled navigation silently discards an unacknowledged generation.
 
 **Documentation updates**
 
@@ -568,12 +732,14 @@ status only if every audit finding is zero.
 - Deterministic orchestration tests, API/database concurrency regressions, and repository gates
   pass.
 
-## Task 12 — QA, Review, Publication, and Immutable Versioning
+## Task 15 — Manual QA, Review, Publication, and Immutable Versioning
 
 **Scope**
 
-- Integrate structural, catalog, resource, accessibility/readability/timing, and deterministic
-  test-render checks available in Phase 6.
+- Implement the complete mandatory manual-template machine QA matrix: schema; catalog/references;
+  missing dependencies/resources; overflow; overlap/safe areas; animation/timing; contrast/
+  readability; flashing risk; color accessibility; deterministic structural similarity; and
+  deterministic test-render/local-validation evidence.
 - Implement workflow transitions, review comments, change requests, approval, recent re-auth/2FA
   enforcement, exact revision/hash binding, semantic-version validation, immutable publication,
   and append-only audit evidence.
@@ -584,23 +750,26 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 3–11.
+- Tasks 5–14.
 
 **Explicit non-goals**
 
-- Automatic/direct publication, Template Factory similarity generation, production render/export,
-  unpublish/hide unless separately canonicalized, or changing existing project bindings.
+- Automatic/direct publication, Template Factory generation/Design DNA/recipes/candidate
+  exploration, production render/export, unpublish/hide unless separately canonicalized, or
+  changing existing project bindings.
 
 **Tests**
 
-- Complete workflow and permission matrix; QA failures; stale QA/review/publication; re-auth; version
-  uniqueness/order; immutable bytes; audit append; changes after approval invalidate approval;
+- Complete workflow and permission matrix; every mandatory machine QA check including deterministic
+  manual-template structural similarity; unavailable/failing-check publication block; human review
+  cannot bypass; stale QA/review/publication; re-auth/2FA/revocation; version uniqueness/order;
+  atomic immutable bytes plus publication audit; changes after approval invalidate approval;
   existing project version stability.
 
 **Acceptance criteria**
 
-- Only the exact QA-passed and approved revision/hash can publish once; old versions and projects
-  remain unchanged.
+- This is the sole review/QA/approval/publication owner. Only the exact machine-QA-passed and
+  human-approved revision/hash can publish once; old versions and projects remain unchanged.
 
 **Documentation updates**
 
@@ -610,7 +779,7 @@ status only if every audit finding is zero.
 
 - End-to-end API/web/database/security/publication tests and repository gates pass.
 
-## Task 13 — Accessibility, Security, Determinism, and Performance Hardening
+## Task 16 — Accessibility, Security, Determinism, and Performance Hardening
 
 **Scope**
 
@@ -624,7 +793,7 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 2–12.
+- Tasks 2–15.
 
 **Explicit non-goals**
 
@@ -651,11 +820,11 @@ status only if every audit finding is zero.
 - Package/web/API/database/repository quality, security, accessibility, visual, migration, secret,
   dependency, boundary, and diff gates pass.
 
-## Task 14 — Final Independent Audit and Phase Closure
+## Task 17 — Final Independent Audit and Phase Closure
 
 **Scope**
 
-- Independently audit Tasks 1–13 from final source, tests, declarations, manifests, migrations,
+- Independently audit Tasks 1–16 from final source, tests, declarations, manifests, migrations,
   lockfile, canonical docs, authorization/audit behavior, and quality/security evidence without
   trusting completion reports.
 - Classify every real finding as Blocker, High, Medium, or Low.
@@ -666,7 +835,7 @@ status only if every audit finding is zero.
 
 **Dependencies**
 
-- Tasks 1–13 complete.
+- Tasks 1–16 complete.
 
 **Explicit non-goals**
 
@@ -702,10 +871,8 @@ boundaries.
 The current gate is:
 
 ```text
-Blocker: not yet independently assessed
-High: not yet independently assessed
-Medium: not yet independently assessed
-Low: not yet independently assessed
+First independent review: FAILED (2 Blocker / 3 High / 4 Medium / 0 Low)
+Remediation Round 1: prepared for full independent re-review
 Implementation gate: CLOSED
 ```
 
@@ -714,15 +881,16 @@ constitutes a review PASS.
 
 ## Phase-Wide Explicit Non-Goals
 
-- Product Spec or completed Phase 1–5 public-contract changes.
+- Product Spec changes or silent/unversioned mutation of completed Phase 1–5 contracts; only the
+  separately reviewed versioned Task 2–3 gradient extension is authorized.
 - Customer free-form Live Editor, customer media management, or collaboration.
-- General gradients or other data not representable by Template Schema 1.0.
+- Gradient families outside the Task 2–3 certified V1 linear-gradient contract.
 - Template Factory, automatic publishing, or AI-dependent generation.
 - Queue/worker production image/video export and delivery.
 - Billing/credits, marketplace, public developer API, native mobile Studio, or production deploy.
 
 ## Final Phase Decision
 
-Template Studio architecture and planning are ready for independent review only. Phase 6 production
-implementation is NOT STARTED, and the implementation gate remains CLOSED until Task 1 reports
-Blocker 0 / High 0 / Medium 0 / Low 0.
+Template Studio architecture and planning are prepared for a fresh independent re-review only.
+Phase 6 production implementation is NOT STARTED, and the implementation gate remains CLOSED until
+Task 1 is rerun and reports Blocker 0 / High 0 / Medium 0 / Low 0.

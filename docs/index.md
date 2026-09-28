@@ -78,8 +78,8 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 COMPLETE AND CLOSED; Tasks 2–5 complete/live-certified; Task 6 complete |
 | `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 pre-implementation gate evidence; independent review passed 0/0/0/0 |
 | `/docs/plans/PHASE_5_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 5 closure                                         |
-| `/docs/architecture/TEMPLATE_STUDIO.md`    | AVAILABLE             | Phase 6 documentation preparation; implementation gated by independent review |
-| `/docs/plans/PHASE_6_TEMPLATE_STUDIO.md`   | AVAILABLE             | Phase 6 documentation preparation; implementation gated by independent review |
+| `/docs/architecture/TEMPLATE_STUDIO.md`    | AVAILABLE             | Phase 6 review failed; Round 1 remediation prepared; implementation gate closed |
+| `/docs/plans/PHASE_6_TEMPLATE_STUDIO.md`   | AVAILABLE             | Phase 6 review failed; Round 1 remediation prepared; implementation gate closed |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
 | `/docs/architecture/RENDER_PIPELINE.md`    | REQUIRED BEFORE PHASE | Production render pipeline                             |
 | `/docs/seo/SEO_AND_PUBLIC_SITE.md`         | PLANNED               | Public site / SEO phase                                |
@@ -384,10 +384,11 @@ Read before modifying:
 
 ## `/docs/plans/PHASE_6_TEMPLATE_STUDIO.md`
 
-Defines dependency-ordered Phase 6 Tasks 0–14. Task 0 documentation preparation is complete for
-independent review. Production implementation is `NOT STARTED`; the independent documentation /
-pre-implementation review is `PENDING`, and the implementation gate remains closed until that
-separate review reports Blocker/High/Medium/Low `0/0/0/0`.
+Defines dependency-ordered Phase 6 Tasks 0–17. Task 0 documentation preparation is complete. The
+first independent review failed at Blocker/High/Medium/Low `2/3/4/0`; Round 1 documentation
+remediation addresses that finding set, but does not establish a clean result. Production
+implementation is `NOT STARTED`, and the implementation gate remains closed until a fresh full
+independent review reports `0/0/0/0`.
 
 Read after `TEMPLATE_STUDIO.md` and before reviewing or implementing any Phase 6 task.
 
