@@ -130,6 +130,7 @@ template.draft.read
 template.draft.create
 template.draft.edit
 template.review
+template.review.override
 template.publish
 template.version.create
 component.read
@@ -154,7 +155,18 @@ Role defaults are:
 
 Review capability may be granted to selected Template Editors by the central authorization model.
 Submitting an editable draft for QA/review requires `template.draft.edit`; `template.review` owns
-review claim, approval, and change-request decisions.
+review claim, comment, approval, and change-request decisions. `template.review.override` is a
+separate default-deny capability and is never sufficient without `template.review`. For an
+operation normally owned by the active reviewer claim, the actor MUST have `template.review` and
+MUST either own the authoritative active claim or also have `template.review.override`. Ordinary
+review capability cannot bypass another reviewer's claim. Claim creation itself requires
+`template.review` and no conflicting active claim; the override capability cannot silently steal or
+transfer a claim through that command.
+
+Workflow commands authorize capabilities and claim ownership from server state, never from a role
+name, browser claim, or route visibility. Role-to-capability mapping is server-owned policy. The
+highest-trust administrative role may be configured to receive `template.review.override`, but no
+operation hard-codes that role name and the capability remains denied when no mapping grants it.
 Publication is a critical administrative action. It requires `template.publish`, the Security
 architecture's 2FA/re-authentication policy, a current approved revision, and an append-only audit
 record. Component or device management similarly requires the matching `manage` capability.
@@ -179,7 +191,6 @@ Studio metadata is stored separately from TemplateV1 and may contain:
 
 - authoring provenance for expanded component instances;
 - draft title/notes not represented by TemplateV1;
-- review comments linked to stable draft/revision/layer/scene identifiers;
 - the last accepted client mutation receipt needed for idempotent save recovery.
 
 Component provenance records the exact component identity/version and the concrete inserted layer
@@ -198,8 +209,8 @@ allows a non-rendering preference.
 
 The server stores draft identity, template identity, base published version, mutable revision,
 workflow state, canonical document, Studio metadata, accepted save receipts/revisions, checkpoints,
-review decisions, immutable published versions, authorization relationships, and append-only audit
-events. Browser state is never publication truth.
+append-only review comments and decisions, immutable published versions, authorization
+relationships, and append-only audit events. Browser state is never publication truth.
 
 No class may be serialized into another by adding unknown TemplateV1 fields.
 
@@ -233,10 +244,11 @@ Persisted Studio metadata has its own server-validated contract and version. Its
 MUST be strict and MUST NOT be forwarded to Template Engine or Browser Live Preview.
 
 Component insertion provenance is keyed by a Studio instance ID and records the selected exact
-component version plus the final concrete layer IDs. Review comments reference stable identifiers
-but do not alter rendering. Checkpoint labels and authors belong to their separate immutable
-checkpoint records, not Studio metadata. Selection, panel arrangement, zoom/pan, active gesture,
-and local history never belong in persisted metadata.
+component version plus the final concrete layer IDs. Standalone review comments and decision
+comments are separate append-only server review-history records, not mutable Studio metadata, and
+do not alter rendering. Checkpoint labels and authors belong to their separate immutable checkpoint
+records, not Studio metadata. Selection, panel arrangement, zoom/pan, active gesture, and local
+history never belong in persisted metadata.
 
 If metadata references a layer or scene removed by a valid edit, the same authoring transaction
 must remove the stale metadata reference. Metadata cannot resurrect deleted render content.
@@ -286,10 +298,11 @@ The following event/state matrix is closed; every unlisted source/event pair is 
 | submit QA | `draft`, `qa_failed`, `changes_requested` | `qa_pending` | require canonical document plus application/catalog prechecks and matching expected revision; increment revision once; bind idempotent request to draft/subject-revision/hash |
 | apply QA pass | `qa_pending` | `review_ready` | accept only exact still-current draft/subject-revision/hash and matching expected revision; increment revision once; append immutable QA evidence |
 | apply QA fail | `qa_pending` | `qa_failed` | accept only exact still-current draft/subject-revision/hash and matching expected revision; increment revision once; append immutable QA evidence |
-| claim review | `review_ready` | `in_review` | require `template.review`; increment revision once; atomically create the sole active reviewer claim |
-| release review | `in_review` | `review_ready` | require claim owner or explicitly authorized administrative override; increment revision once; clear only the active claim and retain current QA-pass evidence |
-| request changes | `in_review` | `changes_requested` | require claim owner or authorized override; increment revision once; append immutable decision/comment, clear claim, and retain QA evidence as historical only |
-| approve | `in_review` | `approved` | require claim owner or authorized override, current QA pass, and exact subject-revision/hash equality; increment revision once; append immutable approval and clear claim |
+| claim review | `review_ready` | `in_review` | require `template.review` and no active claim; increment revision once; atomically create the sole active reviewer claim; override cannot steal/transfer a claim |
+| release review | `in_review` | `review_ready` | require `template.review` and either claim ownership or additional `template.review.override`; increment revision once; clear only the active claim and retain current QA-pass evidence |
+| add_review_comment | `in_review` | `in_review` | require `template.review` and either claim ownership or additional `template.review.override`; verify current revision, claim, and subject pair; append one immutable retry-safe comment record; do not change draft revision, state, claim, or evidence |
+| request changes | `in_review` | `changes_requested` | require `template.review` and either claim ownership or additional `template.review.override`; increment revision once; append immutable decision and optional decision comment, clear claim, and retain QA evidence as historical only |
+| approve | `in_review` | `approved` | require `template.review` and either claim ownership or additional `template.review.override`, current QA pass, and exact subject-revision/hash equality; increment revision once; append immutable approval and optional decision comment, then clear claim |
 | publish | `approved` | `published` | Task 15-only transaction described below; complete the final draft revision and create publication records atomically |
 
 Content/metadata mutation is rejected from `qa_pending` and `published`; a successful mutation from
@@ -300,8 +313,10 @@ whether or not another edit was necessary, re-review always requires a new QA cy
 can resume.
 
 Server `revision` represents the complete mutable draft record: canonical document, persisted
-Studio metadata, workflow state, and active claim state. Every successful mutable-draft event in
-the matrix uses `expectedRevision` and increments revision exactly once. Publication atomically
+Studio metadata, workflow state, and active claim state. Every successful event that mutates that
+record uses `expectedRevision` and increments revision exactly once. `add_review_comment` also
+requires the current `expectedRevision`, but creates only a separate immutable review-history record
+and therefore does not increment draft revision. Publication atomically
 increments the draft to its final revision, moves it to `published`, creates the immutable published
 version and publication record, and appends the publication audit event. There is no in-place
 `published → draft`; further editing creates a new mutable draft with a new `draftId` and explicit
@@ -314,6 +329,29 @@ QA, review, approval, and publication means the unchanged `subjectRevision + doc
 concurrency always compares `expectedRevision` with the current complete-record `revision`. A
 content mutation sets a new subject revision to its resulting server revision and invalidates all
 current evidence for the old pair.
+
+`add_review_comment` accepts `draftId`, `expectedRevision`, the current active-claim identity, the
+current `subjectRevision + documentHash`, a retry identity, and a plain-text comment. It is allowed
+only in `in_review`. After rejecting null bytes, the body must contain 1 through 2000 Unicode code
+points and has no executable HTML or Markdown semantics. The server rejects a stale revision,
+changed claim, changed subject pair, or non-`in_review` state. A successful command preserves state,
+claim, QA/approval evidence, subject pair, TemplateV1, Studio metadata, and draft revision. A
+standalone comment is review history only and is not publication evidence by itself.
+
+Standalone comment idempotency is scoped by draft plus actor/session plus `clientMutationId` or an
+equivalent retry key. An identical canonical payload returns the original immutable receipt; reuse
+of the same scoped key with different canonical payload rejects as an idempotency conflict. The
+receipt contains `commentId`, `draftId`, `subjectRevision`, `documentHash`, and `createdAt`, and a
+valid retry never creates a duplicate. `request changes` and `approve` may instead carry an optional
+decision comment inside their own atomic workflow transaction. Such a comment follows its parent
+event's revision/state effects and is immutable decision history; it is not implemented by calling
+`add_review_comment`.
+
+Every claim-owner workflow action records normal append-only workflow/audit evidence with
+`overrideUsed = false`. Every successful use of `template.review.override` records append-only
+security/workflow audit evidence containing actor principal ID, draft ID, workflow event, previous
+claim owner where applicable, subject revision/hash, server timestamp, and
+`overrideUsed = true`; full template bytes are excluded.
 
 New template-family draft creation returns a server-generated `draftId`, a stable `templateId`,
 revision `1`, and a valid minimal TemplateV1 document whose initial `templateVersion` is `1.0.0`.
@@ -468,28 +506,56 @@ user-visible version-history item. User-visible draft history consists of:
 - restore operations; and
 - publication snapshots.
 
-`Create checkpoint` accepts `draftId`, `expectedRevision`, an optional bounded user-visible label,
-and a retry-safe mutation identity. It may run only against the exact current acknowledged server
+`Create checkpoint` accepts `draftId`, `expectedRevision`, an optional user-visible label, and a
+retry-safe mutation identity. It may run only against the exact current acknowledged server
 revision. If local state is dirty, the client first completes Save and then targets the resulting
-acknowledged revision. The checkpoint is a separate immutable record containing `checkpointId`,
-`draftId`, `sourceRevision`, canonical document hash, creation time, actor principal, optional
-label, and either immutable snapshot bytes or an immutable reference to that exact revision. It
-does not use `saveKind`, mutate TemplateV1, change workflow state, or increment mutable draft
-revision solely for its creation.
+acknowledged revision. The sole restore authority is the checkpoint's own immutable canonical
+UTF-8 snapshot bytes; `sourceRevision` is provenance, not restore authority, and no retained
+ordinary revision is required.
 
-Restoring a draft checkpoint copies its validated document and Studio metadata into the current
-draft as a new content mutation with `expectedRevision`, increments to a new revision, transitions
-to `draft`, and invalidates current QA/review/approval evidence; it never rewinds the server
-revision or rewrites the checkpoint. Restoring a published version
+The canonical snapshot object contains exactly the normalized TemplateV1 as `template` and the
+persisted authoring metadata as `studioMetadata`. It excludes workflow state, reviewer claim, QA or
+approval evidence, review comments, audit records, autosave UI state, undo/redo, selection, panels,
+zoom/pan, playhead, and preview state. Snapshot bytes use compact JSON, recursively ascending
+Unicode code-unit object-key ordering, preserved array order, UTF-8, and no trailing line feed.
+
+The immutable checkpoint record binds `checkpointId`, `draftId`, `sourceRevision`,
+`templateDocumentHash`, `studioMetadataHash`, `checkpointSnapshotHash`, `createdAt`,
+`actorPrincipalId`, optional label, and the snapshot bytes. `checkpointSnapshotHash` hashes the
+complete canonical snapshot bytes. Database column/storage split is Task 6-owned, but these logical
+authorities cannot vary. `templateDocumentHash` hashes the canonical normalized TemplateV1 bytes;
+`studioMetadataHash` hashes the canonical persisted-authoring-metadata bytes.
+
+When present, the server trims leading/trailing Unicode whitespace from the checkpoint label before
+validation/storage. The stored plain-text label must then contain 1 through 120 Unicode code points,
+at least one non-whitespace character, and no null byte; an empty trimmed value rejects. Labels have
+no HTML/executable semantics and are never identifiers.
+
+Checkpoint creation atomically verifies authorization and current `expectedRevision`, obtains the
+exact normalized template and authoring metadata, canonicalizes and hashes the snapshot, creates
+the immutable record, and returns its receipt. It does not use `saveKind`, mutate TemplateV1 or
+Studio metadata, change workflow state, or increment mutable draft revision. Idempotency is scoped
+to draft plus actor/session plus checkpoint `clientMutationId` or an equivalent retry key: the same
+scoped key and canonical request returns the same immutable receipt and `checkpointId`; the same
+key with a different request rejects. The receipt contains `checkpointId`, `draftId`,
+`sourceRevision`, all three hashes, stored label, and `createdAt`.
+
+Restoring a draft checkpoint first verifies its immutable snapshot bytes and hash, then copies the
+snapshot template and Studio metadata into the current draft as a validated new content mutation
+with `expectedRevision`. It increments to a new revision, transitions to `draft`, clears the active
+claim, and invalidates current QA/review/approval evidence. It never rewinds server revision,
+rewrites the checkpoint, or restores historical workflow/claim/QA/approval state. Restoring a
+published version
 means creating a new draft based on that exact version. Only an actor with
 `template.version.create` may create such a draft, and only an actor with `template.publish` may
 create the next immutable published version. Published records and publication audit events are
 never edited or deleted by Studio commands.
 
-V1 ordinary save cleanup does not automatically delete user-created checkpoints. Any future
-checkpoint retention/deletion policy requires a separately reviewed product and data-retention
-decision. Review/audit records and published versions likewise remain outside ordinary-save
-retention.
+V1 ordinary save cleanup may prune old ordinary revision records but cannot delete user-created
+checkpoint snapshot bytes. Because those bytes are the sole restore authority, no revision pin is
+required and revision pruning cannot make a checkpoint unrestorable. Any future checkpoint
+retention/deletion policy requires a separately reviewed product and data-retention decision.
+Review/audit records and published versions likewise remain outside ordinary-save retention.
 
 ## 12. Web, API, and Persistence Ownership
 
@@ -514,7 +580,7 @@ The server operations are defined by responsibilities, not frozen URL spellings:
 - separately create/list immutable checkpoints, list published versions, and restore a checkpoint
   as a new content revision;
 - submit the current revision for QA/review;
-- claim/release review and approve/request changes;
+- claim/release review, add standalone review comments, and approve/request changes;
 - create a new draft from an immutable published version; and
 - publish the exact approved revision as a new immutable version.
 
@@ -970,14 +1036,19 @@ remediation explicitly changes them:
   mutable workflow concurrency uses the current complete-record revision.
 - Published versions are immutable and existing projects remain exact-version bound.
 - Authorization and publication truth are server-owned and capability-based.
+- Reviewer-claim overrides require both `template.review` and the default-deny
+  `template.review.override`; standalone comments are append-only review records and never mutate
+  draft state/revision/evidence.
+- Checkpoints own immutable canonical snapshot bytes as their sole restore authority and survive
+  ordinary revision pruning.
 - The Admin Authentication Foundation prerequisite supplies a real server principal/session,
   capability authority, 2FA-qualified state, recent re-auth state, and revocation awareness before
   any Studio route/API is reachable; full customer/provider auth remains its later product phase.
 - Database/API names are assigned only in their implementation task; their required transactional
   behavior is fixed here.
 
-Production implementation is **NOT STARTED**. The second independent Phase 6 documentation review
-**FAILED — 0 Blocker / 0 High / 3 Medium / 0 Low**. Documentation Remediation Round 2 addresses
+Production implementation is **NOT STARTED**. The latest independent Phase 6 documentation review
+**FAILED — 0 Blocker / 1 High / 2 Medium / 0 Low**. Documentation Remediation Round 3 addresses
 that finding set, but does not itself establish a clean review result. The implementation gate
 remains **CLOSED**. No implementation or prerequisite task may begin until a fresh independent
 review of this document, the Phase 6 plan, all cited canonical documents, actual public TypeScript

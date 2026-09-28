@@ -2,7 +2,7 @@
 
 ## Status
 
-Documentation preparation: PREPARED, UNDER REMEDIATION ROUND 2.
+Documentation preparation: PREPARED, UNDER REMEDIATION ROUND 3.
 
 Production implementation: **NOT STARTED**.
 
@@ -12,7 +12,10 @@ Medium / 0 Low**.
 Second independent documentation/pre-implementation review: **FAILED — 0 Blocker / 0 High / 3
 Medium / 0 Low**.
 
-Remediation Round 2: documentation changes prepared; full independent re-review remains required.
+Latest independent documentation/pre-implementation review: **FAILED — 0 Blocker / 1 High / 2
+Medium / 0 Low**.
+
+Remediation Round 3: documentation changes prepared; full independent re-review remains required.
 
 Phase 5 remains **COMPLETE AND CLOSED**. This plan does not reopen or modify any completed Phase
 1–5 contract.
@@ -319,7 +322,8 @@ the independent closure gate.
 - Implement the minimum reusable server/admin security foundation required by Studio: authenticated
   principal extraction, server session resolution, default-deny capability evaluation, admin
   role/capability source, 2FA-qualified admin-session state, recent re-auth state, session-revocation
-  awareness, and safe unauthorized/forbidden handling.
+  awareness, exact `template.review.override` availability/default-deny evaluation, and safe
+  unauthorized/forbidden handling.
 - Complete a separate independent security review before protected Studio APIs/routes are reachable.
 
 **Owned files/modules**
@@ -339,14 +343,15 @@ the independent closure gate.
 **Tests**
 
 - Principal/session authenticity, default deny, capability source, 2FA qualification, recent
-  re-auth, revocation, forged client identity rejection, unauthorized/forbidden safety, redaction,
+  re-auth, revocation, override absent-by-default and server mapping, override without base-review
+  denial, forged client identity/capability rejection, unauthorized/forbidden safety, redaction,
   and security-boundary tests.
 
 **Acceptance criteria**
 
 - Server code can identify an authenticated and non-revoked 2FA-qualified admin principal and
-  evaluate capabilities/re-auth without trusting browser claims; the independent security review is
-  clean.
+  evaluate capabilities/re-auth without trusting browser claims; `template.review.override` is
+  distinct, server-owned, and default-deny; the independent security review is clean.
 
 **Documentation updates**
 
@@ -361,11 +366,12 @@ the independent closure gate.
 **Scope**
 
 - Add PostgreSQL migrations and repositories for drafts, accepted ordinary-save revisions/mutation
-  receipts, immutable user-visible checkpoints, review/QA records/comments, immutable published
-  versions, and audit events.
+  receipts, immutable user-visible checkpoints with authoritative snapshot bytes, append-only
+  review/QA records/comments, immutable published versions, and audit events.
 - Implement transaction-safe expected-revision comparison, idempotent mutation receipts,
-  the 500-entry ordinary-save retention bound, separate checkpoint identity/snapshot binding,
-  uniqueness, immutable published rows, and practical recovery/rollback documentation.
+  the 500-entry ordinary-save retention bound, canonical checkpoint snapshot/hashes and immutable
+  receipts, retry identity constraints, uniqueness, immutable published rows, and practical
+  recovery/rollback documentation.
 
 **Owned files/modules**
 
@@ -385,15 +391,17 @@ the independent closure gate.
 
 - Forward migration, clean rollback/recovery where practical, constraints, transaction isolation,
   two-writer conflict, mutation retry and pruned-receipt conflict, transactional ordinary-save
-  pruning, checkpoint source-revision/hash integrity and non-pruning, preserved review/audit
+  pruning, canonical checkpoint bytes/hash integrity, exact label bounds, idempotent receipt/
+  divergent-payload rejection, checkpoint survival after revision pruning, preserved review/audit
   history, immutable publication, ownership joins, and pagination.
 
 **Acceptance criteria**
 
 - Stale writes cannot overwrite a newer revision; identical mutation retry returns the original
   receipt; autosave and explicit Save share one ordinary persistence class; checkpoints are
-  separate immutable records that neither change workflow state nor increment draft revision;
-  published rows/audits cannot be updated by Studio repositories.
+  separate immutable snapshot-byte authorities that neither change workflow state nor increment
+  draft revision and never depend on retained ordinary revisions; published rows/audits cannot be
+  updated by Studio repositories.
 
 **Documentation updates**
 
@@ -432,14 +440,17 @@ the independent closure gate.
 
 - Draft capability/ownership matrix; cross-resource access; stale revisions; identical/divergent
   mutation IDs; autosave/explicit Save equivalence; separate idempotent checkpoint creation;
-  checkpoint only after acknowledged save; checkpoint restore as a new content revision; closed
-  content-mutation workflow guards; safe conflicts; draft audit append; redaction/error envelopes.
+  checkpoint only after acknowledged save; exact label trim/bounds; canonical snapshot/hash and
+  receipt fields; divergent retry rejection; checkpoint restore as a new content revision without
+  restoring workflow/claim/evidence or mutating the checkpoint; closed content-mutation workflow
+  guards; safe conflicts; draft audit append; redaction/error envelopes.
 
 **Acceptance criteria**
 
 - No operation trusts client IDs or browser state; Support/Finance have no implicit access; no
   review/approval/publication endpoint or transaction exists in this task; explicit Save never
-  creates a checkpoint and checkpoint creation targets an exact acknowledged server revision.
+  creates a checkpoint; checkpoint creation targets an exact acknowledged server revision and
+  stores its own authoritative immutable canonical snapshot bytes.
 
 **Documentation updates**
 
@@ -726,9 +737,10 @@ the independent closure gate.
 
 - Two tabs; stale saves; out-of-order/lost responses; same/different mutation retry; edits during
   flight; explicit-save drain without checkpoint creation; dirty-state save-before-checkpoint;
-  idempotent checkpoint creation against acknowledged revision; checkpoint restore creates a new
-  content revision; ordinary-save pruning does not prune checkpoints; connectivity retry; history
-  bounds/grouping/redo invalidation;
+  idempotent checkpoint creation against acknowledged revision; checkpoint label trim/bounds;
+  snapshot hash verification; checkpoint restore creates a new content revision without restoring
+  workflow history; ordinary-save pruning cannot remove checkpoint bytes; connectivity retry;
+  history bounds/grouping/redo invalidation;
   exact canonical UTF-8 history-byte accounting/eviction/oversized diagnostic; deletion/component/
   variant/timeline undo; reload/new-draft conflict choices; clean navigation; dirty and in-flight
   internal-navigation guard; older-generation acknowledgment; beforeunload registration/removal;
@@ -759,9 +771,11 @@ the independent closure gate.
   readability; flashing risk; color accessibility; deterministic structural similarity; and
   deterministic test-render/local-validation evidence.
 - Implement the closed `draft | qa_pending | qa_failed | review_ready | in_review |
-  changes_requested | approved | published` event/state matrix, review comments, claim/release,
-  change requests, approval, recent re-auth/2FA enforcement, exact evidence-subject revision/hash
-  binding, semantic-version validation, immutable publication, and append-only audit evidence.
+  changes_requested | approved | published` event/state matrix, append-only standalone
+  `add_review_comment`, decision comments, claim/release, change requests, approval, exact
+  claim-owner-or-base-review-plus-override authorization, recent re-auth/2FA enforcement, exact
+  evidence-subject revision/hash binding, semantic-version validation, immutable publication, and
+  append-only audit evidence.
 
 **Owned files/modules**
 
@@ -781,7 +795,12 @@ the independent closure gate.
 
 - Every listed and unlisted event/state pair; content-mutation reset from all allowed states;
   mutation rejection while QA-pending/published; exact workflow revision increments; stale QA
-  rejection; QA pass/fail; sole review claim; owner/override release; request changes; approval;
+  rejection; QA pass/fail; sole review claim; claim-owner success; non-owner base-review denial;
+  base-review-plus-override success; override-without-base-review denial; no normal claim stealing;
+  override audit evidence and forged browser capability rejection; standalone comment only in
+  `in_review`; stale revision/changed claim denial; exact subject binding; comment retry and
+  divergent-payload conflict; no comment revision/state/claim/evidence change; decision-comment
+  atomicity; request changes; approval;
   every mandatory machine QA check including deterministic manual-template structural similarity;
   unavailable/failing-check publication block; human review cannot bypass; stale QA/review/
   publication; re-auth/2FA/revocation; version uniqueness/order; atomic final draft revision,
@@ -792,7 +811,8 @@ the independent closure gate.
 
 - This is the sole review/QA/approval/publication owner. Only the exact machine-QA-passed and
   human-approved evidence-subject revision/hash can publish once; every unlisted state/event pair
-  rejects; old versions and projects remain unchanged.
+  rejects; claim override requires both review capabilities and is audited; standalone comments are
+  immutable retry-safe records with no draft mutation; old versions and projects remain unchanged.
 
 **Documentation updates**
 
@@ -894,8 +914,8 @@ boundaries.
 The current gate is:
 
 ```text
-Second independent review: FAILED (0 Blocker / 0 High / 3 Medium / 0 Low)
-Remediation Round 2: prepared for full independent re-review
+Latest independent review: FAILED (0 Blocker / 1 High / 2 Medium / 0 Low)
+Remediation Round 3: prepared for full independent re-review
 Implementation gate: CLOSED
 ```
 
