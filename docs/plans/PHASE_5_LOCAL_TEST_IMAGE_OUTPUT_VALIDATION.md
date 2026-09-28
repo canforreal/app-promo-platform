@@ -11,8 +11,8 @@ COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Deskt
 is COMPLETE AND LIVE-CERTIFIED from the same authority. Task 4 is COMPLETE AND LIVE-CERTIFIED from
 the same authority; its four mandatory-preflight documentation blockers and seven pre-live audit
 blockers remain resolved. Task 5 is IMPLEMENTED, CERTIFICATION PENDING; Task 6 is NOT STARTED.
-Task 5 user-host Docker/Chromium live certification — PASSED. Task 5 hosted CI certification —
-PENDING.
+Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final base-preflight focused
+re-check — PENDING. Task 5 hosted CI certification — PENDING.
 
 Canonical contract:
 [`LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`](../architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md).
@@ -64,10 +64,10 @@ superseded and non-authoritative.
   for `linux/amd64`; raster contract is `pw-1.63.0-noble-amd64-v1`.
 - The OCI index digest is distinct from the exact expected selected Linux/amd64 image/config `.Id`
   `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`;
-  exact platform pull plus immutable-reference inspection and exact ID/OS/architecture proof are
-  authoritative. The
-  expected digest is compared to the returned `.Id` and is not required to be independently
-  addressable by `docker image inspect <digest>` under the containerd image store;
+  exact platform pull plus post-pull frozen image/config-ID inspection and exact
+  ID/OS/architecture proof are authoritative. The compound tag/index-digest reference need not
+  remain locally inspectable after pull; the frozen config ID must be content-addressable only
+  after the mandatory pull succeeds;
   `.RepoDigests` remains diagnostic-only.
 - Exact direct root devDependency is `playwright@1.63.0`; Task 2 chooses no environment version.
 - The image-supplied Chromium is used; no browser install/download occurs.
@@ -155,15 +155,16 @@ by image ID or prunes shared state.
 
 Before build, direct argv runs exactly
 `docker image pull --platform=linux/amd64 <immutable-index-reference>`, then runs exactly one
-authoritative `docker image inspect <immutable-index-reference>`. The hosted GitHub runner exposes
-Docker API 1.48 while image-inspect `--platform` requires API 1.49+, so the compatible inspection
-omits that flag without relaxing identity. The
+post-pull `docker image inspect
+sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`. The inspect is reached
+only after the immutable pull succeeds; a pre-existing expected ID cannot bypass pull failure. The
 selected object must resolve to
 `.Id == sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
 `.Os == "linux"`, and `.Architecture == "amd64"`. `.RepoDigests` is diagnostic-only. Pull failure,
-immutable-reference inspect failure, absence, or identity mismatch is
+post-pull exact-ID inspect failure, absence, or identity mismatch is
 `unsupported_environment / base_image`.
-The expected config/image digest is not used as a standalone `docker image inspect <digest>` target.
+The expected ID inspect alone is not authority; there is no fallback and no mutable-tag-only
+correctness gate.
 Runtime inherits exact root UID/GID `0:0`; Dockerfile `USER` changes and `docker run --user`/`-u`
 are forbidden. Entrypoint verifies UID/GID before creating root:root mode-0700 `/tmp/home`; identity
 mismatch is `unsupported_environment / runtime_identity`.
@@ -203,9 +204,9 @@ The simplification does not change:
 
 ### Task 2 — Immutable Validation Image & Browser Capture Foundation
 
-**Complete and live-certified.** The containerd image-store compatibility fix makes the single
-immutable-reference inspect plus exact selected ID/OS/architecture proof authoritative after the
-platform-bound pull. On the user-host Windows PowerShell +
+**Complete and live-certified.** The cross-store compatibility model requires a successful
+platform-bound immutable pull followed by exact frozen image/config-ID inspection and exact
+ID/OS/architecture proof. The ID inspection alone is never authority. On the user-host Windows PowerShell +
 Docker Desktop authority, `pnpm image:validate:prepare` passed, then
 `pnpm image:validate:profile-probe -- --json` passed and matched the frozen
 `pw-1.63.0-noble-amd64-v1` raster environment contract.
@@ -434,5 +435,5 @@ TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
 TASK 5 HOSTED CI CERTIFICATION — PENDING
 ```
 
-Next: commit and push the POSIX symlink assertion fix, then inspect hosted CI attempt #4. Do not
-start Task 6.
+Next: commit and push the sequence-bound post-pull image-ID binding fix, then inspect hosted CI
+attempt #6. Do not start Task 6.

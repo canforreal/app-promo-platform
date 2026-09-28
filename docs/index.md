@@ -75,7 +75,7 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_4_PREVIEW_DOCUMENTATION_REVIEW.md` | AVAILABLE   | Phase 4 implementation gate evidence                  |
 | `/docs/plans/PHASE_4_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 4 closure                                       |
 | `/docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 documentation review and implementation       |
-| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–4 live-certified; Task 5 user-host live PASS, hosted CI pending |
+| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–4 live-certified; Task 5 historical user-host PASS, final base re-check and hosted CI pending |
 | `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 gate evidence; independent review passed 0/0/0/0 |
 | `/docs/architecture/TEMPLATE_STUDIO.md`    | REQUIRED BEFORE PHASE | Template Studio implementation                         |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
@@ -676,8 +676,9 @@ the repaired normative V1 contract. The source-of-truth review recorded final un
 Blocker/High/Medium/Low counts of `0/0/0/0`, which opened Task 2 implementation; Task 2 subsequently
 completed its user-host live certification. Task 3 subsequently completed its user-host live
 certification; Task 4 subsequently completed its user-host live certification. Task 5 is
-implemented and its user-host Docker/Chromium live certification passed; one actual hosted CI PASS
-remains pending before completion. Task 6 is not started.
+implemented; its earlier user-host Docker/Chromium proof remains historical evidence, while a
+focused final-code base-preflight re-check and one actual hosted CI PASS remain pending before
+completion. Task 6 is not started.
 
 ---
 

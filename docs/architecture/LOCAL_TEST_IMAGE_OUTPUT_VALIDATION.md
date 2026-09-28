@@ -12,8 +12,8 @@ live sequence passed prepare, profile-probe, update, both matching inspect runs,
 shadow-projection mismatch proof, and final validate. It produced the exact eight-PNG canonical
 profile plus manifest, preserved all frozen identities, and left zero owned containers,
 run-unique images, or host run roots. Task 5 is IMPLEMENTED, CERTIFICATION PENDING; Task 6 is NOT
-STARTED. Task 5 user-host Docker/Chromium live certification — PASSED. Task 5 hosted CI
-certification — PENDING.
+STARTED. Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final
+base-preflight focused re-check — PENDING. Task 5 hosted CI certification — PENDING.
 
 ## 1. Purpose and boundary
 
@@ -213,9 +213,10 @@ the expected selected Linux/amd64 image/config `.Id` is
 `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
 the target platform is `linux/amd64`, and callers have no override. The immutable OCI index digest
 and the platform-specific image/config ID are distinct identities and are never treated as
-interchangeable. Under a containerd image store the selected config/image digest is not required to
-be independently addressable by `docker image inspect <digest>`; it is the expected `.Id` returned
-by immutable-reference inspection after the exact platform-bound pull. `environmentBootstrapSha256`
+interchangeable. The compound tag/index-digest reference is not required to remain locally
+inspectable after pull. Instead, a successful exact platform-bound immutable pull is mandatory,
+after which the frozen content-addressed image/config ID must be locally inspectable and is verified
+again as the returned `.Id`. `environmentBootstrapSha256`
 is lowercase SHA-256 over compact UTF-8 JSON after exact
 schema validation and recursive Unicode-code-unit object-key sorting, with arrays preserved, no
 BOM, and no final LF. The bootstrap is independent of `profiles.json`. Normal commands require the
@@ -400,21 +401,22 @@ pull
 mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
 ```
 
-It then performs this single authoritative exact direct-argv inspection:
+Only after that pull succeeds, it performs this exact direct-argv local-object inspection:
 
 ```text
-docker image inspect mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+docker image inspect sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
 ```
 
-The command must return exactly one selected object whose `.Id` is
+This inspection is permitted only after the preceding immutable pull succeeds; an already-present
+ID never bypasses a failed pull. The command must return exactly one selected object whose `.Id` is
 `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
-`.Os` is `"linux"`, and `.Architecture` is `"amd64"`. GitHub-hosted Docker API 1.48 does not
-support the API-1.49-only `docker image inspect --platform` option, so platform selection remains
-authoritative at immutable-reference pull time and the inspection deliberately omits that option.
-Pull failure, immutable-reference inspect failure, a missing selected object, or any field mismatch is
+`.Os` is `"linux"`, and `.Architecture` is `"amd64"`. Platform selection and registry/index binding
+remain authoritative at immutable-reference pull time; the post-pull ID inspection proves the exact
+local selected object across classic and containerd image-store reference representations. Pull
+failure, post-pull exact-ID inspect failure, a missing selected object, or any field mismatch is
 `unsupported_environment` at `base_image`; there is no fallback to another version, tag, platform,
-or locally related Playwright object. The selected object `.Id` is compared as an expected value;
-the host never attempts a standalone `docker image inspect <expected-config-id>` correctness gate.
+or locally related Playwright object. There is no mutable-tag-only correctness gate. The exact-ID
+inspection alone is never authority and is never attempted after pull failure.
 `.RepoDigests` is diagnostic-only because Docker stores may
 expose the OCI index or platform-child representation differently; it is not a Phase 5 correctness
 authority and no exact `.RepoDigests` string is required.
@@ -2157,7 +2159,7 @@ No other active table maps an operation to a primary code or stage.
 | sanitized context final file/directory enumeration and manifest verification | all/context | `filesystem_write_failure` | `build_context` | `observedFiles` or `observedDirectories` differs from its exact set, or length/SHA/Linux mode normalization fails; no transport-byte identity exists. |
 | Docker executable or daemon | all/host | `unsupported_environment` | `oci_launcher` | Fails before base-image pull. |
 | exact immutable index/platform pull | all/base preflight | `unsupported_environment` | `base_image` | Pull failure; mutable tag or omitted platform has no fallback. |
-| selected Linux/amd64 object presence | all/base preflight | `unsupported_environment` | `base_image` | Immutable-reference inspect after the platform-bound pull must return exactly one object; the expected config/image digest need not be independently addressable. |
+| selected Linux/amd64 object presence | all/base preflight | `unsupported_environment` | `base_image` | After and only after a successful immutable platform-bound pull, exact frozen image/config-ID inspect must return exactly one object; compound tag/index-digest local addressability is not required. |
 | expected object `.Id` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal the frozen Linux/amd64 image/config ID. |
 | expected object `.Os` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal `linux`. |
 | expected object `.Architecture` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal `amd64`. |

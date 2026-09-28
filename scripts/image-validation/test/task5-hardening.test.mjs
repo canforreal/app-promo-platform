@@ -48,6 +48,7 @@ import {
   cleanupContainerV1,
   cleanupImageTagV1,
   runWithOwnedRunRootV1,
+  verifyBaseImageV1,
   verifyContainerOwnershipV1,
 } from "../host.mjs";
 import {
@@ -642,7 +643,7 @@ describe("Task 5 identity, isolation, and cleanup ownership", () => {
 });
 
 describe("Task 5 canonical matrix, CI, and immutable evidence", () => {
-  it("keeps base pull platform-bound and API-1.48-compatible inspect identity-bound", () => {
+  it("keeps base proof sequence-bound to immutable pull then exact-ID inspect", async () => {
     expect(pullArgsV1()).toEqual([
       "image",
       "pull",
@@ -652,13 +653,26 @@ describe("Task 5 canonical matrix, CI, and immutable evidence", () => {
     expect(baseInspectArgsV1()).toEqual([
       "image",
       "inspect",
-      PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+      EXPECTED_LINUX_AMD64_IMAGE_ID,
     ]);
     expect(baseInspectArgsV1()).not.toContain("--platform=linux/amd64");
-    expect(baseInspectArgsV1()).not.toContain(EXPECTED_LINUX_AMD64_IMAGE_ID);
+    expect(pullArgsV1()).not.toContain(EXPECTED_LINUX_AMD64_IMAGE_ID);
     expect(EXPECTED_LINUX_AMD64_IMAGE_ID).toBe(
       "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7",
     );
+    const calls = [];
+    await expect(
+      verifyBaseImageV1(async (_executable, args) => {
+        calls.push(args);
+        if (args[0] === "version") return { stdout: Buffer.alloc(0) };
+        throw new Error("immutable pull failed");
+      }),
+    ).rejects.toMatchObject({
+      code: "unsupported_environment",
+      stage: "base_image",
+    });
+    expect(calls).toEqual([["version"], pullArgsV1()]);
+    expect(calls).not.toContainEqual(baseInspectArgsV1());
   });
 
   it("keeps typecheck clean-checkout safe through dependency builds", async () => {

@@ -5,7 +5,8 @@
 
 IMPLEMENTED, CERTIFICATION PENDING. Task 6 is NOT STARTED.
 
-Task 5 user-host Docker/Chromium live certification — PASSED.
+Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final base-preflight
+focused re-check — PENDING.
 Task 5 hosted CI certification — PENDING.
 
 Mandatory A–AF preflight passed against ACTIVE V1 and the `e1b7fee` immutable ancestor. The private

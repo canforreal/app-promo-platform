@@ -20,8 +20,8 @@ Final Profile: COMPLETE AND LIVE-CERTIFIED. Task 4 — Golden Oracle, Validation
 Host Write-Back: COMPLETE AND LIVE-CERTIFIED. Task 5 — CI, Security, Determinism & Lifecycle
 Hardening: IMPLEMENTED, CERTIFICATION PENDING. Task 6: NOT STARTED.
 
-Task 5 user-host Docker/Chromium live certification — PASSED. Task 5 hosted CI certification —
-PENDING.
+Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final base-preflight focused
+re-check — PENDING. Task 5 hosted CI certification — PENDING.
 
 Task 4 mandatory preflight documentation blockers are resolved by documentation-only remediation:
 profile zero-match failure ownership, inspect complete-replacement/rollback semantics, the exact
@@ -101,6 +101,15 @@ hosted Docker daemon/client API is 1.48, while the canonical base inspect used t
 that immutable reference without the incompatible option, and still requires the frozen selected
 `.Id`, Linux OS, and amd64 architecture. No frozen identity is relaxed; hosted CI remains pending.
 
+Hosted CI attempt `36414608766` for commit `777da37` again passed every repository gate through
+queue integration and failed only at Phase 5 prepare with `unsupported_environment / base_image`.
+Removing the API-1.49 flag was insufficient because the classic local store did not preserve the
+compound tag/index-digest reference as an inspectable local name. Base proof is now strict and
+sequence-bound: the exact immutable linux/amd64 pull must succeed, then the frozen content-addressed
+image/config ID is inspected and must match exact ID/OS/architecture. Pull failure never reaches
+inspect, no fallback exists, and the previous user-host PASS remains historical evidence pending a
+focused final-code base-preflight re-check.
+
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
 Dockerfile/runtime, exact host launcher and cleanup boundaries, development-only validation route,
@@ -163,8 +172,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: commit and push the Docker API 1.48 base-image inspect compatibility fix,
-then inspect hosted CI attempt #5. Do not start Task 6.
+Next recommended task: commit and push the sequence-bound post-pull image-ID binding fix, then
+inspect hosted CI attempt #6. Do not start Task 6.
 
 ## Phase 4 Planning
 
@@ -647,6 +656,11 @@ complete without changing either canonical architecture document.
   tests passed 27/27; full image-validation passed 144/144 with two intentional Docker-only skips;
   format, lint, typecheck, documentation consistency, and `git diff --check` passed. Docker CLI was
   unavailable in the Codex environment, so prepare awaits hosted CI attempt #5.
+- Phase 5 Task 5 classic-store post-pull image-ID binding fix: focused Docker-contract and Task 5
+  hardening tests passed 28/28; full image-validation passed 145/145 with two intentional
+  Docker-only skips; format, lint, typecheck, documentation consistency, and `git diff --check`
+  passed. Docker CLI was unavailable in the Codex environment, so final-code prepare remains
+  pending for hosted CI attempt #6 and focused user-host re-check.
 
 ## Known Issues
 

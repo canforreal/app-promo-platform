@@ -16,6 +16,7 @@ import {
 } from "../docker.mjs";
 import { discoverRepositoryRootV1 } from "../filesystem.mjs";
 import { verifyBaseImageV1 } from "../host.mjs";
+import { PLAYWRIGHT_BASE_IMAGE_REFERENCE } from "../constants.mjs";
 
 const expectedBaseId =
   "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7";
@@ -33,16 +34,14 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
       "image",
       "pull",
       "--platform=linux/amd64",
-      expect.stringContaining("@sha256:"),
+      PLAYWRIGHT_BASE_IMAGE_REFERENCE,
     ]);
-    expect(baseInspectArgsV1()).toEqual([
-      "image",
-      "inspect",
-      expect.stringContaining("@sha256:"),
-    ]);
+    expect(baseInspectArgsV1()).toEqual(["image", "inspect", expectedBaseId]);
     expect(pullArgsV1()).toContain("--platform=linux/amd64");
     expect(baseInspectArgsV1()).not.toContain("--platform=linux/amd64");
-    expect(baseInspectArgsV1().at(-1)).toContain("@sha256:");
+    expect(pullArgsV1().at(-1)).toContain("v1.63.0-noble@sha256:");
+    expect(baseInspectArgsV1().at(-1)).toBe(expectedBaseId);
+    expect(baseInspectArgsV1().at(-1)).not.toContain("v1.63.0-noble");
     const build = buildArgsV1({
       contextRoot: "C:/safe/context",
       runRoot: "C:/safe/run",
@@ -120,6 +119,15 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
         expectedId,
       ),
     ).toThrow(/identity/u);
+    expect(() =>
+      assertImageInspectionV1(
+        [
+          { Id: expectedId, Os: "linux", Architecture: "amd64" },
+          { Id: expectedId, Os: "linux", Architecture: "amd64" },
+        ],
+        expectedId,
+      ),
+    ).toThrow(/exactly one/u);
   });
 
   it("maps launcher and base-image preflight failures to their exact stages", async () => {
@@ -147,7 +155,8 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
       pullArgsV1(),
       baseInspectArgsV1(),
     ]);
-    expect(successCalls.flat()).not.toContain(expectedBaseId);
+    expect(successCalls[1]).not.toContain(expectedBaseId);
+    expect(successCalls[2]).toEqual(["image", "inspect", expectedBaseId]);
 
     await expect(
       verifyBaseImageV1(async () => {
@@ -199,6 +208,33 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
       code: "unsupported_environment",
       stage: "base_image",
     });
+  });
+
+  it("never bypasses a failed immutable pull with a pre-existing expected ID", async () => {
+    const calls = [];
+    await expect(
+      verifyBaseImageV1(async (_executable, args) => {
+        calls.push(args);
+        if (args[0] === "version") return { stdout: Buffer.alloc(0) };
+        if (args[1] === "pull") throw new Error("immutable pull failed");
+        return {
+          stdout: Buffer.from(
+            JSON.stringify([
+              {
+                Id: expectedBaseId,
+                Os: "linux",
+                Architecture: "amd64",
+              },
+            ]),
+          ),
+        };
+      }),
+    ).rejects.toMatchObject({
+      code: "unsupported_environment",
+      stage: "base_image",
+    });
+    expect(calls).toEqual([["version"], pullArgsV1()]);
+    expect(calls).not.toContainEqual(baseInspectArgsV1());
   });
 
   it("has exactly one networked install RUN and network-none later RUNs", async () => {
