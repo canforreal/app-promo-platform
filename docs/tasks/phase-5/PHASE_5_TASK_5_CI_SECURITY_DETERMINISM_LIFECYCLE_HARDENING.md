@@ -3,17 +3,18 @@
 
 ## Current status
 
-IMPLEMENTED, CERTIFICATION PENDING. Task 6 is NOT STARTED.
+Phase 5 Task 5 — COMPLETE AND LIVE-CERTIFIED. Task 6 is NOT STARTED.
 
-Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final base-preflight
-focused re-check — PENDING.
-Task 5 hosted CI certification — PENDING.
+Task 5 final user-host Docker/Chromium live certification — PASSED.
+Task 5 hosted GitHub Actions certification — PASSED in run `36426191848` (run number 8) on final
+implementation commit `eba3f5852aa34b4fe60f0db0649994ad9e061259`.
+Z2 — SATISFIED.
 
 Mandatory A–AF preflight passed against ACTIVE V1 and the `e1b7fee` immutable ancestor. The private
 hardening implementation and existing-workflow CI integration are complete without dependency,
 public-contract, writer, profile, resource, fixture, or golden changes. User-host Docker/Chromium
-live certification is PASSED; actual hosted-CI execution evidence remains PENDING and is required
-before Task 5 can be marked complete.
+live certification is PASSED; actual hosted-CI execution evidence also PASSED, so Task 5 is
+COMPLETE AND LIVE-CERTIFIED.
 The pre-live remediation aligns the runtime serializer with the strict canonical
 `code,message,stage` framing, closes Bridge pre-transfer/failure cleanup ownership, compares both CI
 profile probes as raw files with `cmp`, and preserves hosted-CI completion policy Z2.
@@ -22,6 +23,12 @@ The successful user-host sequence passed Docker and Buildx availability, prepare
 raw-byte-identical profile probes, committed-golden validate, and the private real-Chromium external-
 request rejection proof. It preserved the exact eight PNGs plus manifest and all frozen identities;
 cleanup reported zero owned containers, run-unique images, and host run-root residue.
+
+Final hosted CI run `36426191848` completed successfully on commit
+`eba3f5852aa34b4fe60f0db0649994ad9e061259`. All 25 authoritative steps passed, including pinned
+prepare, raw profile-probe reproducibility, committed-golden validate for all eight tuples, real
+external-request rejection, and owned cleanup. The final decision is: Phase 5 Task 5 is COMPLETE
+under the CURRENT canonical completion contract. Task 6 remains NOT STARTED.
 
 ## Purpose
 

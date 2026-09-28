@@ -11,11 +11,11 @@ documentation blockers and seven pre-live audit blockers remain resolved in this
 live sequence passed prepare, profile-probe, update, both matching inspect runs, the controlled
 shadow-projection mismatch proof, and final validate. It produced the exact eight-PNG canonical
 profile plus manifest, preserved all frozen identities, and left zero owned containers,
-run-unique images, or host run roots. Task 5 is IMPLEMENTED, CERTIFICATION PENDING; Task 6 is NOT
-STARTED. Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final
-base-preflight focused re-check — PENDING. The first interactive pre-push attempt is FAILED / NOT
-CERTIFIED because Docker Desktop returned the valid index-digest `.Id` omitted by the then-active
-two-ID set; its later false `PASS` markers are not evidence. Task 5 hosted CI certification — PENDING.
+run-unique images, or host run roots. Task 5 is COMPLETE AND LIVE-CERTIFIED; Task 6 is NOT STARTED.
+The final fail-fast user-host Docker/Chromium certification passed, and hosted GitHub Actions run
+`36426191848` (run number 8) passed all authoritative steps on final implementation commit
+`eba3f5852aa34b4fe60f0db0649994ad9e061259`. Z2 is SATISFIED. The earlier interactive pre-push
+failure and its false later `PASS` markers remain historical, non-certifying evidence only.
 
 ## 1. Purpose and boundary
 
@@ -2361,12 +2361,13 @@ profile probes with byte-identical canonical stdout, committed-golden validate, 
 external-request rejection path as `browser_resource_failure / external_request`. Before/after
 snapshots proved the exact eight PNGs plus manifest unchanged; cleanup proved zero owned
 containers, run-unique images, and host run-root residue. Task 5 uses completion policy Z2: this
-user-host evidence is satisfied, while at least one actual hosted-CI PASS remains required before
-Task 5 completion.
+user-host evidence is satisfied, and actual hosted-CI run `36426191848` passed on final
+implementation commit `eba3f5852aa34b4fe60f0db0649994ad9e061259`. Z2 is satisfied and Task 5 is
+COMPLETE AND LIVE-CERTIFIED.
 
 Phase 5 closes only after the authoritative profile, Linux CI, all lower-layer regressions, command and
 filesystem security, cleanup/redaction, dependency/import/public-export boundaries, and a final
 audit pass. The independent documentation gate passed at `0/0/0/0`; Task 2 is COMPLETE AND
 LIVE-CERTIFIED, Task 3 is COMPLETE AND LIVE-CERTIFIED, Task 4 is COMPLETE AND LIVE-CERTIFIED, Task
-5 is IMPLEMENTED, CERTIFICATION PENDING, Task 6 is NOT STARTED, and Phase 5 remains implementation
-in progress.
+5 is COMPLETE AND LIVE-CERTIFIED, Task 6 is NOT STARTED, and Phase 5 remains implementation in
+progress.

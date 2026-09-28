@@ -2,12 +2,16 @@
 
 ## Status
 
-COMPLETE — INDEPENDENT REVIEW PASSED; TASK 2 COMPLETE AND LIVE-CERTIFIED
+COMPLETE — INDEPENDENT REVIEW PASSED; TASKS 2–5 COMPLETE AND LIVE-CERTIFIED; TASK 6 NOT STARTED
 
 The independent source-of-truth review certified the self-contained normative V1 contract with
 final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Task 2 subsequently passed prepare
 and profile-probe in the user-host Windows PowerShell + Docker Desktop environment and is COMPLETE
-AND LIVE-CERTIFIED. Task 3 is NOT STARTED.
+AND LIVE-CERTIFIED. Tasks 3 and 4 subsequently completed their user-host live certification. Task 5
+subsequently passed its final fail-fast user-host certification and hosted GitHub Actions run
+`36426191848` on final implementation commit `eba3f5852aa34b4fe60f0db0649994ad9e061259`.
+Task 5 is COMPLETE AND LIVE-CERTIFIED, Z2 is SATISFIED, Task 6 is NOT STARTED, and Phase 5 remains
+implementation in progress.
 
 ## 1. Purpose
 

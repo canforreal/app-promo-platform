@@ -3,16 +3,17 @@
 ## Status
 
 IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE AND LIVE-CERTIFIED; TASK 3 COMPLETE AND
-LIVE-CERTIFIED; TASK 4 COMPLETE AND LIVE-CERTIFIED; TASK 5 IMPLEMENTED, CERTIFICATION PENDING
+LIVE-CERTIFIED; TASK 4 COMPLETE AND LIVE-CERTIFIED; TASK 5 COMPLETE AND LIVE-CERTIFIED
 
 Phase 4 Browser Live Preview is COMPLETE AND CLOSED. The independent Phase 5 documentation review
 passed at `Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate. Task 2 is
 COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Desktop authority. Task 3
 is COMPLETE AND LIVE-CERTIFIED from the same authority. Task 4 is COMPLETE AND LIVE-CERTIFIED from
 the same authority; its four mandatory-preflight documentation blockers and seven pre-live audit
-blockers remain resolved. Task 5 is IMPLEMENTED, CERTIFICATION PENDING; Task 6 is NOT STARTED.
-Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final base-preflight focused
-re-check — PENDING. Task 5 hosted CI certification — PENDING.
+blockers remain resolved. Task 5 is COMPLETE AND LIVE-CERTIFIED; Task 6 is NOT STARTED. Task 5 final
+user-host Docker/Chromium certification — PASSED. Task 5 hosted GitHub Actions certification —
+PASSED in run `36426191848` (run number 8) on final implementation commit
+`eba3f5852aa34b4fe60f0db0649994ad9e061259`; Z2 is SATISFIED.
 
 Canonical contract:
 [`LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`](../architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md).
@@ -320,7 +321,9 @@ No dependency, public API, writer, profile, resource, fixture, or golden semanti
 user-host Docker/Chromium sequence passed prepare, two raw-byte-identical profile probes, validate,
 and the private external-request hardening proof. The exact eight-PNG-plus-manifest golden set was
 unchanged, and cleanup reported zero owned containers, run-unique images, and host run-root residue.
-Under completion policy Z2, one actual hosted-CI PASS remains pending.
+Under completion policy Z2, Task 5 required one actual hosted-CI PASS. That requirement is satisfied
+by run `36426191848` on final implementation commit
+`eba3f5852aa34b4fe60f0db0649994ad9e061259`.
 
 The user-host evidence recorded Docker Engine `29.8.0`, Docker Desktop `4.92.0`, and Buildx
 `v0.37.1` as host observations only; the frozen derived-image/profile contract remains raster
@@ -333,8 +336,8 @@ Hosted CI attempt `36404866511` for commit `059ccb3` failed before scheduling th
 because `${{ runner.temp }}` was referenced from `jobs.quality.env`, where that context is not
 available. The startup fix removes only those two invalid job-level storage entries and exports
 the same runner-local storage paths from `RUNNER_TEMP` through `GITHUB_ENV` after pnpm/Node setup.
-The authoritative Task 5 gate order and semantics are otherwise unchanged. A new actual hosted CI
-PASS remains required under Z2.
+The authoritative Task 5 gate order and semantics are otherwise unchanged. At that checkpoint, a
+new actual hosted CI PASS remained required under Z2.
 
 Hosted CI attempt `36407738583` for commit `6c40f33` scheduled the quality job and confirmed the
 startup fix. It passed setup through lint, then failed at clean-checkout typecheck because public
@@ -342,15 +345,16 @@ workspace type entrypoints require dependency `dist/index.d.ts` files while Turb
 only no-emit dependency typechecks. The repository graph now makes typecheck depend exactly on
 `^build` and `^typecheck`; the CI workflow order is unchanged. An isolated checkout beginning with
 no workspace `dist/**` outputs passed all 18 package typechecks and produced the declarations
-required by `@app-promo/testing`. A new actual hosted CI PASS remains required under Z2.
+required by `@app-promo/testing`. At that checkpoint, a new actual hosted CI PASS remained required
+under Z2.
 
 Hosted CI attempt `36409954705` for commit `a29b638` passed startup through clean-checkout
 typecheck and unit/foundation tests, confirming both prior fixes. It failed only because the
 POSIX-only symlink test expected `/symbolic link/u` from an identity verifier whose canonical
 closed message is the generic file-type error. The focused test now proves both existing security
 boundaries on the same symlink: identity verification rejects with `/file type/u`, and exact-set
-enumeration rejects with `/redirected entry/u`. Production semantics remain unchanged. A new
-actual hosted CI PASS remains required under Z2.
+enumeration rejects with `/redirected entry/u`. Production semantics remain unchanged. At that
+checkpoint, a new actual hosted CI PASS remained required under Z2.
 
 Hosted CI attempt `36416507429` for commit `4f0e392` passed every repository gate through queue
 integration and failed only at prepare with `unsupported_environment / base_image`. Because that
@@ -371,7 +375,7 @@ preflight now inspects the same compound immutable reference after the mandatory
 only the then-known closed `{bc6ab0... manifest, 2c1f4e... config}` local-ID set with exact
 Linux/amd64 fields. A subsequent user-host check expanded that set as recorded below.
 The temporary diagnostic job/tooling is removed. Final corrected semantics require a focused
-user-host pre-push live check; hosted certification remains pending.
+user-host pre-push live check; at that checkpoint hosted certification remained pending.
 
 The first focused pre-push check on Docker Desktop `4.92.0` / Engine `29.8.0` proved a second
 cross-store local representation beyond hosted overlay2: inspection of the exact immutable
@@ -381,8 +385,14 @@ profile probes were not produced and validate failed as a cascade. Golden/profil
 cleanup passed. Later `PASS` markers printed by the interactive PowerShell paste are not
 certification evidence: the terminating error ended one pasted statement while subsequent pasted
 statements still ran. ACTIVE V1 now accepts only the closed `{eff16c... index, bc6ab0... manifest,
-2c1f4e... config}` set after the mandatory immutable pull and same-reference inspect. A new
-fail-fast executable `.ps1` live check is required.
+2c1f4e... config}` set after the mandatory immutable pull and same-reference inspect. At that
+checkpoint, a new fail-fast executable `.ps1` live check was required.
+
+The subsequent final fail-fast user-host sequence passed prepare, raw profile reproducibility,
+validate for all eight tuples, real external-request rejection, frozen-identity immutability, and
+corrected cleanup verification. Hosted CI run `36426191848` then passed all 25 authoritative steps,
+including prepare, raw profile reproducibility, validate 8/8, external-request rejection, and owned
+cleanup. Task 5 is therefore COMPLETE AND LIVE-CERTIFIED and Z2 is SATISFIED.
 
 ### Task 6 — Final Audit & Phase Closure
 
@@ -390,8 +400,7 @@ Independently audit source, tests, fixtures/resources/goldens/manifests, declara
 security, filesystem behavior, public boundaries, and docs. Close only at zero findings. Do not
 begin Template Studio automatically.
 
-Tasks 2, 3, and 4 are COMPLETE AND LIVE-CERTIFIED. Task 5 is IMPLEMENTED, CERTIFICATION PENDING.
-Task 6 is NOT STARTED.
+Tasks 2, 3, 4, and 5 are COMPLETE AND LIVE-CERTIFIED. Task 6 is NOT STARTED.
 
 ## 7. Planned commands
 
@@ -457,12 +466,13 @@ contracts, regressions, and Task 6 counts `Blocker 0 / High 0 / Medium 0 / Low 0
 TASK 2 — COMPLETE AND LIVE-CERTIFIED
 TASK 3 — COMPLETE AND LIVE-CERTIFIED
 TASK 4 — COMPLETE AND LIVE-CERTIFIED
-TASK 5 — IMPLEMENTED, CERTIFICATION PENDING
+TASK 5 — COMPLETE AND LIVE-CERTIFIED
 TASK 6 — NOT STARTED
 
 TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
-TASK 5 HOSTED CI CERTIFICATION — PENDING
+TASK 5 HOSTED CI CERTIFICATION — PASSED (RUN 36426191848)
+Z2 — SATISFIED
 ```
 
-Next: run the focused user-host Docker Desktop pre-push live check on the uncommitted corrected
-worktree. Do not commit or push yet. Do not start Task 6.
+Next: review and commit the Task 5 documentation-only closure, then prepare/review the canonical
+Task 6 scope before implementation. Do not start Task 6 as part of this closure.

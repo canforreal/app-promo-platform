@@ -75,7 +75,7 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_4_PREVIEW_DOCUMENTATION_REVIEW.md` | AVAILABLE   | Phase 4 implementation gate evidence                  |
 | `/docs/plans/PHASE_4_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 4 closure                                       |
 | `/docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 documentation review and implementation       |
-| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–4 live-certified; Task 5 identity model corrected from hosted diagnostic evidence, pre-push Docker re-check and hosted CI pending |
+| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–5 complete and live-certified; Task 6 not started |
 | `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 gate evidence; independent review passed 0/0/0/0 |
 | `/docs/architecture/TEMPLATE_STUDIO.md`    | REQUIRED BEFORE PHASE | Template Studio implementation                         |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
@@ -662,15 +662,14 @@ The independent review passed at `0/0/0/0`. Phase 5 implementation is in progres
 LIVE-CERTIFIED`. Task 4's four mandatory-preflight documentation blockers and seven pre-live
 implementation/audit blockers remain resolved. Its user-host Docker/Chromium sequence passed the
 initial eight-PNG update, validate, both matching inspect runs, the controlled shadow-projection
-mismatch proof, final validate, and exact cleanup checks. Task 5 is `IMPLEMENTED, CERTIFICATION
-PENDING`; its private security/determinism/lifecycle hardening and authoritative CI workflow are in
-place. Its real user-host Docker/Chromium certification passed prepare, raw-byte-identical probes,
-validate, external-request rejection, golden immutability, and cleanup checks. Hosted CI evidence
-remains pending under Z2. Diagnostic run #7 proved and the repository corrected the frozen
-index/manifest/config identity model. The first focused user-host pre-push check failed because
-Docker Desktop returned the valid index-digest `.Id`, which the then-active two-ID set omitted;
-later interactive `PASS` markers were false and are not certification evidence. The final closed
-three-ID model requires a new fail-fast executable `.ps1` check. Task 6 is `NOT STARTED`.
+mismatch proof, final validate, and exact cleanup checks. Task 5's private
+security/determinism/lifecycle hardening and authoritative CI workflow were subsequently certified.
+The final fail-fast user-host sequence
+passed prepare, raw-byte-identical probes, validate 8/8, external-request rejection, frozen-identity
+immutability, and corrected cleanup verification. Hosted CI run `36426191848` (run number 8) passed
+all 25 authoritative steps on final implementation commit
+`eba3f5852aa34b4fe60f0db0649994ad9e061259`. Task 5 is now `COMPLETE AND LIVE-CERTIFIED`, Z2 is
+satisfied, Task 6 is `NOT STARTED`, and Phase 5 implementation remains in progress.
 
 ---
 
@@ -680,12 +679,10 @@ Defines the independent Phase 5 documentation review protocol and implementation
 the repaired normative V1 contract. The source-of-truth review recorded final unresolved
 Blocker/High/Medium/Low counts of `0/0/0/0`, which opened Task 2 implementation; Task 2 subsequently
 completed its user-host live certification. Task 3 subsequently completed its user-host live
-certification; Task 4 subsequently completed its user-host live certification. Task 5 is
-implemented; its earlier user-host Docker/Chromium proof remains historical evidence, while a
-hosted diagnostic established the final base-image root cause and corrected identity model. A
-failed first pre-push check then established the additional Docker Desktop index-digest local-ID
-representation. A new fail-fast `.ps1` re-check and one actual hosted CI PASS remain pending before
-completion. Task 6 is not started.
+certification; Task 4 subsequently completed its user-host live certification. Task 5 subsequently
+completed its final fail-fast user-host certification and passed hosted CI run `36426191848` on the
+final implementation commit. Task 5 is `COMPLETE AND LIVE-CERTIFIED`, Z2 is satisfied, Task 6 is
+`NOT STARTED`, and Phase 5 implementation remains in progress.
 
 ---
 

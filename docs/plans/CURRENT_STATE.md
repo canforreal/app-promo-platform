@@ -18,10 +18,11 @@ Documentation Review & Implementation Gate: Complete at final unresolved counts
 Foundation: COMPLETE AND LIVE-CERTIFIED. Task 3 — Deterministic Resources, Exact-Six Fixtures &
 Final Profile: COMPLETE AND LIVE-CERTIFIED. Task 4 — Golden Oracle, Validation Commands & Safe
 Host Write-Back: COMPLETE AND LIVE-CERTIFIED. Task 5 — CI, Security, Determinism & Lifecycle
-Hardening: IMPLEMENTED, CERTIFICATION PENDING. Task 6: NOT STARTED.
+Hardening: COMPLETE AND LIVE-CERTIFIED. Task 6: NOT STARTED.
 
-Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final base-preflight focused
-re-check — PENDING. Task 5 hosted CI certification — PENDING.
+Task 5 final user-host Docker/Chromium certification — PASSED. Task 5 hosted GitHub Actions
+certification — PASSED in run `36426191848` (run number 8) on final implementation commit
+`eba3f5852aa34b4fe60f0db0649994ad9e061259`. Z2 is SATISFIED.
 
 Task 4 mandatory preflight documentation blockers are resolved by documentation-only remediation:
 profile zero-match failure ownership, inspect complete-replacement/rollback semantics, the exact
@@ -64,7 +65,7 @@ remain unchanged. The user-host Task 5 certification subsequently passed real Do
 prepare, two raw-byte-identical profile probes, committed-golden validate, and the private live
 external-request hardening proof. The exact eight PNGs plus manifest remained byte-identical, and
 cleanup left zero owned containers, run-unique images, or host run-root residue. Hosted CI
-certification remains pending under Z2; Task 6 is NOT STARTED.
+certification later passed under Z2 in run `36426191848`; Task 6 is NOT STARTED.
 
 The recorded user-host authority used Docker Engine `29.8.0`, Docker Desktop `4.92.0`, and Buildx
 `v0.37.1`; these are execution evidence, not raster identity. `prepare` and `validate` exited `0`,
@@ -85,7 +86,8 @@ then failed because workspace public type entrypoints resolve through dependency
 files while Turbo typecheck depended only on no-emit dependency typechecks. The repository graph is
 now fixed at `dependsOn: ["^build", "^typecheck"]`. An isolated worktree with no initial workspace
 `dist/**` outputs passed all 18 package typechecks and generated the required `shared`, `billing`,
-and `storage` declarations through dependency builds. Hosted CI certification remains pending.
+and `storage` declarations through dependency builds. At that checkpoint, hosted CI certification
+remained pending.
 
 Hosted CI attempt `36409954705` for commit `a29b638` passed startup, install, audit, format, lint,
 clean-checkout typecheck, and unit/foundation tests. It failed only in the POSIX symlink hardening
@@ -128,8 +130,8 @@ inspection of the same compound reference, exact Linux/amd64 checks, and closed
 `{bc6ab0... manifest, 2c1f4e... config}` `.Id` membership. That was the initial correction based on
 hosted evidence; subsequent user-host evidence expands the final closed set below. Derived-image exact-ID proof remains
 singular. Environment Bootstrap V1 now names both digests and canonically hashes to `54f1f380...`.
-The temporary diagnostic job/tooling is removed. A focused user-host pre-push live check remains
-required before committing or requesting hosted certification.
+The temporary diagnostic job/tooling is removed. At that checkpoint, a focused user-host pre-push
+live check remained required before committing or requesting hosted certification.
 
 The first focused pre-push check on Docker Desktop `4.92.0` / Engine `29.8.0` inspected the exact
 immutable compound reference successfully and returned `.Id = eff16c...`, the OCI index digest,
@@ -141,7 +143,9 @@ those markers are historical output, not certification evidence. The first pre-p
 FAILED / NOT CERTIFIED. Final base acceptance is the closed
 `{eff16c... index, bc6ab0... manifest, 2c1f4e... config}` set after mandatory immutable
 linux/amd64 pull and same-reference inspect. Derived-image exact singular-ID proof and the
-three-level bootstrap model remain unchanged. A new fail-fast executable `.ps1` check is pending.
+three-level bootstrap model remain unchanged. At that checkpoint, a new fail-fast executable `.ps1`
+check was pending.
+That requirement was subsequently satisfied by the final user-host certification recorded above.
 
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
@@ -150,8 +154,8 @@ and private comparison-aware Browser Bridge V1. It reuses the existing public Ca
 browser resource session, and Task 5 controller; it adds no public package export, final profile,
 canonical resource set, exact-six fixture registry, golden writer, or production export path.
 
-The final Task 2 base-image compatibility model distinguishes the frozen OCI index, Linux/amd64
-manifest, and config identities while tolerating only the two cryptographically bound local `.Id`
+The final base-image compatibility model distinguishes the frozen OCI index, Linux/amd64 manifest,
+and config identities while tolerating only the three cryptographically bound local `.Id`
 representations after the mandatory immutable pull. The user-host Windows PowerShell + Docker Desktop authority
 successfully ran `pnpm image:validate:prepare` and `pnpm image:validate:profile-probe -- --json`.
 The observed profile matched the frozen `pw-1.63.0-noble-amd64-v1` raster contract, including
@@ -703,27 +707,29 @@ complete without changing either canonical architecture document.
 - Phase 5 Task 5 frozen base-image identity correction: diagnostic run #7 proved the three-level
   index/manifest/config chain and exposed the prior manifest/config conflation. Focused code and
   contract tests cover the closed two-ID base set, strict derived ID, immutable pull anti-bypass,
-  exact bootstrap keys, stale-key rejection, and canonical bootstrap SHA. The final user-host
-  Docker Desktop pre-push live check remains pending. Focused tests passed 50/50; the full
+  exact bootstrap keys, stale-key rejection, and canonical bootstrap SHA. At that checkpoint, the
+  final user-host Docker Desktop pre-push live check remained pending. Focused tests passed 50/50; the full
   image-validation suite passed 149 tests with two intentional Docker-only skips. Format, lint,
   typecheck, immutable profile/golden checks, and `git diff --check` passed.
 - Phase 5 Task 5 cross-store base-ID closed-set correction: the failed first pre-push check proved
   Docker Desktop exposes the same frozen compound reference with local `.Id = eff16c...` index,
   while hosted overlay2 exposed `2c1f4e...` config. Base-only acceptance now covers the exact
-  index/manifest/config set; derived-image identity and bootstrap SHA remain unchanged. A new
-  fail-fast `.ps1` live check is pending.
+  index/manifest/config set; derived-image identity and bootstrap SHA remain unchanged. At that
+  checkpoint, a new fail-fast `.ps1` live check was pending.
+- Phase 5 Task 5 final certification closure: the fail-fast user-host sequence passed prepare,
+  raw-byte-identical profile probes, validate for all eight tuples, external-request rejection,
+  identity immutability, and corrected residue verification. Hosted CI run `36426191848` (run number
+  8) passed all 25 authoritative steps on final implementation commit
+  `eba3f5852aa34b4fe60f0db0649994ad9e061259`. Z2 is satisfied; Task 5 is COMPLETE AND
+  LIVE-CERTIFIED.
 
 ## Known Issues
 
-Diagnostic run #7 and the failed first pre-push check identified the complete cross-store local-ID
-set. User-host Docker/Chromium live certification remains historical PASS, but the latest
-interactive pre-push attempt is FAILED / NOT CERTIFIED and its later false `PASS` markers are not
-evidence. Task 5 stays IMPLEMENTED, CERTIFICATION PENDING until a new fail-fast `.ps1` check and one
-actual hosted CI PASS are obtained.
+No remaining Task 5 certification blocker is known. Task 6 has not started.
 
 ## Next Recommended Task
 
-> Phase 5 Task 5 fail-fast cross-store pre-push live check.
+> Prepare/review the canonical Phase 5 Task 6 scope before implementation.
 
-Run a new fail-fast user-host Docker Desktop check from an executable `.ps1` file on the uncommitted
-corrected worktree. Do not commit or push yet. Task 6 remains NOT STARTED.
+Review and commit the Task 5 documentation-only closure first. Task 6 remains NOT STARTED; do not
+start it as part of this closure.
