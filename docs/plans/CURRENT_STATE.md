@@ -8,6 +8,14 @@ Status: COMPLETE AND CLOSED
 
 Phase 4 — Browser Live Preview remains COMPLETE AND CLOSED.
 
+## Next Phase Preparation
+
+Phase 6 — Template Studio documentation preparation is complete for independent review.
+
+Architecture and dependency-ordered implementation-plan documentation are prepared. Template
+Studio production implementation is NOT STARTED. The independent documentation /
+pre-implementation review is PENDING, so the Phase 6 implementation gate remains CLOSED.
+
 ## Phase 5 Planning
 
 Phase 5 — Local/Test Image Output Validation: COMPLETE AND CLOSED.
@@ -565,6 +573,8 @@ evidence is recorded in `/docs/plans/PHASE_3_COMPLETION_AUDIT.md`.
 
 - `SCENE_RENDERER.md` — AVAILABLE
 - `PHASE_3_SCENE_RENDERER.md` — AVAILABLE
+- `TEMPLATE_STUDIO.md` — AVAILABLE for independent review
+- `PHASE_6_TEMPLATE_STUDIO.md` — AVAILABLE for independent review
 
 B1, B2, and B3 are closed. Canonical documentation now defines the dimensionless text line-height
 multiplier and vertical metrics, exact prepared Device ratio geometry, and Scene Graph 1.1 Device
@@ -734,7 +744,7 @@ None within the closed Phase 5 scope.
 
 ## Next Recommended Task
 
-> Prepare/review the required Template Studio architecture and implementation plan before beginning
-> Template Studio implementation.
+> Run the independent Template Studio documentation / pre-implementation review. Do not begin
+> implementation until Blocker 0 / High 0 / Medium 0 / Low 0.
 
-Do not start Template Studio automatically from the Phase 5 closure.
+Template Studio production implementation remains NOT STARTED.

@@ -78,7 +78,8 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 COMPLETE AND CLOSED; Tasks 2–5 complete/live-certified; Task 6 complete |
 | `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 pre-implementation gate evidence; independent review passed 0/0/0/0 |
 | `/docs/plans/PHASE_5_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 5 closure                                         |
-| `/docs/architecture/TEMPLATE_STUDIO.md`    | REQUIRED BEFORE PHASE | Template Studio implementation                         |
+| `/docs/architecture/TEMPLATE_STUDIO.md`    | AVAILABLE             | Phase 6 documentation preparation; implementation gated by independent review |
+| `/docs/plans/PHASE_6_TEMPLATE_STUDIO.md`   | AVAILABLE             | Phase 6 documentation preparation; implementation gated by independent review |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
 | `/docs/architecture/RENDER_PIPELINE.md`    | REQUIRED BEFORE PHASE | Production render pipeline                             |
 | `/docs/seo/SEO_AND_PUBLIC_SITE.md`         | PLANNED               | Public site / SEO phase                                |
@@ -161,6 +162,8 @@ Local/Test Image Output Validation phase
 
 Template Studio phase
 → TEMPLATE_STUDIO.md
+→ PHASE_6_TEMPLATE_STUDIO.md
+→ independent documentation review before implementation
 
 Render phase
 → RENDER_PIPELINE.md
@@ -361,7 +364,9 @@ closure gates have passed. Read before modifying:
 
 ## `/docs/architecture/TEMPLATE_STUDIO.md`
 
-Defines the admin/template-editor architecture.
+Defines the canonical Phase 6 administrator/authorized-Template-Editor architecture, including
+TemplateV1/editor-metadata separation, draft revision and publication lifecycle, concurrency,
+history, RBAC, preview reuse, authoring semantics, and explicit future-phase boundaries.
 
 Read before modifying:
 
@@ -374,6 +379,17 @@ Read before modifying:
 * component insertion,
 * template save/load,
 * editor-specific state.
+
+---
+
+## `/docs/plans/PHASE_6_TEMPLATE_STUDIO.md`
+
+Defines dependency-ordered Phase 6 Tasks 0–14. Task 0 documentation preparation is complete for
+independent review. Production implementation is `NOT STARTED`; the independent documentation /
+pre-implementation review is `PENDING`, and the implementation gate remains closed until that
+separate review reports Blocker/High/Medium/Low `0/0/0/0`.
+
+Read after `TEMPLATE_STUDIO.md` and before reviewing or implementing any Phase 6 task.
 
 ---
 
