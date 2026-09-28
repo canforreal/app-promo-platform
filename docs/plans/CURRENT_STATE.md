@@ -72,6 +72,13 @@ validate reported `match` for all eight tuples, and the opt-in real-Chromium ext
 passed `1/1` with `browser_resource_failure / external_request`. Two consecutive probe stdout
 buffers were byte-identical canonical one-LF JSON without normalization.
 
+Hosted CI attempt `36404866511` for commit `059ccb3` failed before job scheduling (`jobs = []`).
+The cause was the unsupported `${{ runner.temp }}` reference in `jobs.quality.env`. The workflow
+startup fix removes the two invalid job-level storage entries and publishes `RUNNER_TEMP`-derived
+storage paths through `GITHUB_ENV` immediately after pnpm/Node setup. Local regression coverage is
+present; a new actual hosted run remains pending, so Task 5 remains IMPLEMENTED, CERTIFICATION
+PENDING.
+
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
 Dockerfile/runtime, exact host launcher and cleanup boundaries, development-only validation route,
@@ -134,8 +141,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: obtain and review one actual hosted CI PASS for the final Task 5 change set.
-Do not start Task 6.
+Next recommended task: commit and push the hosted-CI startup fix, then obtain and review one actual
+hosted CI PASS for the final Task 5 change set. Do not start Task 6.
 
 ## Phase 4 Planning
 
@@ -602,6 +609,9 @@ complete without changing either canonical architecture document.
 - Phase 5 Task 5 user-host live-certification recording: format, `git diff --check`, 26-entry
   AVAILABLE-target, five changed-document local-link, and four-document Task 5 status-consistency
   gates passed. Docker and hosted CI were not rerun by the recording task.
+- Phase 5 Task 5 hosted-CI startup-context fix: focused Task 5 hardening 20/20, full image-validation
+  142/142 with two Docker-only skips, format, lint, and `git diff --check` passed. Docker and hosted
+  CI were not run by this configuration-only fix.
 
 ## Known Issues
 

@@ -39,8 +39,6 @@ jobs:
       LOG_LEVEL: silent
       CORS_ORIGINS: http://127.0.0.1:3000
       DATABASE_URL: postgresql://app_promo_ci:app_promo_ci_password@127.0.0.1:5432/app_promo_ci_test
-      STORAGE_ROOT: ${{ runner.temp }}/app-promo/storage
-      TEMP_STORAGE_ROOT: ${{ runner.temp }}/app-promo/tmp
       WORKER_NAME: ci-worker
       WORKER_CONCURRENCY: "1"
       QUEUE_POLL_INTERVAL_MS: "100"
@@ -60,6 +58,12 @@ jobs:
           runtime: node@24
           cache: true
           install: false
+
+      - name: Configure runner-local storage paths
+        shell: bash
+        run: |
+          echo "STORAGE_ROOT=${RUNNER_TEMP}/app-promo/storage" >> "$GITHUB_ENV"
+          echo "TEMP_STORAGE_ROOT=${RUNNER_TEMP}/app-promo/tmp" >> "$GITHUB_ENV"
 
       - name: Install frozen dependencies
         run: pnpm install --frozen-lockfile

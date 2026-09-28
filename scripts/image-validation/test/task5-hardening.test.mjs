@@ -796,6 +796,33 @@ describe("Task 5 canonical matrix, CI, and immutable evidence", () => {
       path.resolve(".github/workflows/ci.yml"),
       "utf8",
     );
+    const jobEnvStart = workflow.indexOf(
+      "    env:\n",
+      workflow.indexOf("jobs:"),
+    );
+    const stepsStart = workflow.indexOf("    steps:\n", jobEnvStart);
+    const jobEnv = workflow.slice(jobEnvStart, stepsStart);
+    expect(jobEnvStart).toBeGreaterThan(-1);
+    expect(stepsStart).toBeGreaterThan(jobEnvStart);
+    expect(jobEnv).not.toContain("${{ runner.temp }}");
+    expect(jobEnv).not.toMatch(/^\s+(?:STORAGE_ROOT|TEMP_STORAGE_ROOT):/gmu);
+
+    const setupIndex = workflow.indexOf("- name: Set up Node.js and pnpm");
+    const storageIndex = workflow.indexOf(
+      "- name: Configure runner-local storage paths",
+    );
+    const installIndex = workflow.indexOf(
+      "- name: Install frozen dependencies",
+    );
+    expect(setupIndex).toBeGreaterThan(-1);
+    expect(storageIndex).toBeGreaterThan(setupIndex);
+    expect(installIndex).toBeGreaterThan(storageIndex);
+    expect(workflow).toContain(
+      'echo "STORAGE_ROOT=${RUNNER_TEMP}/app-promo/storage" >> "$GITHUB_ENV"',
+    );
+    expect(workflow).toContain(
+      'echo "TEMP_STORAGE_ROOT=${RUNNER_TEMP}/app-promo/tmp" >> "$GITHUB_ENV"',
+    );
     expect(workflow).toContain("pnpm install --frozen-lockfile");
     expect(workflow).toContain("pnpm image:validate:prepare");
     expect(workflow.match(/image:validate:profile-probe/gmu)).toHaveLength(2);

@@ -326,6 +326,13 @@ with one LF and no normalization; validate exited `0` with `outcome=match`, prof
 `linux-x64-726837e5b87a`, and eight validated tuples; and the opt-in real-Chromium hardening test
 passed `1/1` through `browser_resource_failure / external_request`.
 
+Hosted CI attempt `36404866511` for commit `059ccb3` failed before scheduling the quality job
+because `${{ runner.temp }}` was referenced from `jobs.quality.env`, where that context is not
+available. The startup fix removes only those two invalid job-level storage entries and exports
+the same runner-local storage paths from `RUNNER_TEMP` through `GITHUB_ENV` after pnpm/Node setup.
+The authoritative Task 5 gate order and semantics are otherwise unchanged. A new actual hosted CI
+PASS remains required under Z2.
+
 ### Task 6 — Final Audit & Phase Closure
 
 Independently audit source, tests, fixtures/resources/goldens/manifests, declarations, lockfile, CI,
@@ -406,5 +413,5 @@ TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
 TASK 5 HOSTED CI CERTIFICATION — PENDING
 ```
 
-Next: obtain and review one actual hosted CI PASS for the final Task 5 change set. Do not start
-Task 6.
+Next: commit and push the hosted-CI startup fix, then obtain and review one actual hosted CI PASS
+for the final Task 5 change set. Do not start Task 6.
