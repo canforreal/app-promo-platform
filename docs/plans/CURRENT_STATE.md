@@ -87,6 +87,13 @@ now fixed at `dependsOn: ["^build", "^typecheck"]`. An isolated worktree with no
 `dist/**` outputs passed all 18 package typechecks and generated the required `shared`, `billing`,
 and `storage` declarations through dependency builds. Hosted CI certification remains pending.
 
+Hosted CI attempt `36409954705` for commit `a29b638` passed startup, install, audit, format, lint,
+clean-checkout typecheck, and unit/foundation tests. It failed only in the POSIX symlink hardening
+assertion because the identity verifier correctly returned its canonical generic file-type error
+while the test expected a noncanonical symbolic-link message. The test now checks `/file type/u`
+for identity verification and additionally checks `/redirected entry/u` through exact-set
+enumeration on the same symlink. Production behavior is unchanged; hosted CI remains pending.
+
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
 Dockerfile/runtime, exact host launcher and cleanup boundaries, development-only validation route,
@@ -149,8 +156,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: commit and push the clean-checkout typecheck graph fix, then inspect hosted
-CI attempt #3. Do not start Task 6.
+Next recommended task: commit and push the POSIX symlink assertion fix, then inspect hosted CI
+attempt #4. Do not start Task 6.
 
 ## Phase 4 Planning
 
@@ -625,6 +632,10 @@ complete without changing either canonical architecture document.
   typechecks, and produced the three declaration entrypoints required by `@app-promo/testing`.
   Current-worktree format, lint, typecheck, image-validation, and diff gates passed. Docker and
   hosted CI were not run.
+- Phase 5 Task 5 POSIX symlink assertion fix: focused Task 5 hardening 21/21 and full
+  image-validation 143/143 passed with two intentional Docker-only skips; format, lint, typecheck,
+  and `git diff --check` passed. The available Docker Desktop WSL distribution has no repository
+  mount or Node runtime, so the corrected POSIX-only branch still requires hosted CI attempt #4.
 
 ## Known Issues
 

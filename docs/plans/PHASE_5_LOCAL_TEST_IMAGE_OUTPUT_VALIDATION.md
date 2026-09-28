@@ -341,6 +341,14 @@ only no-emit dependency typechecks. The repository graph now makes typecheck dep
 no workspace `dist/**` outputs passed all 18 package typechecks and produced the declarations
 required by `@app-promo/testing`. A new actual hosted CI PASS remains required under Z2.
 
+Hosted CI attempt `36409954705` for commit `a29b638` passed startup through clean-checkout
+typecheck and unit/foundation tests, confirming both prior fixes. It failed only because the
+POSIX-only symlink test expected `/symbolic link/u` from an identity verifier whose canonical
+closed message is the generic file-type error. The focused test now proves both existing security
+boundaries on the same symlink: identity verification rejects with `/file type/u`, and exact-set
+enumeration rejects with `/redirected entry/u`. Production semantics remain unchanged. A new
+actual hosted CI PASS remains required under Z2.
+
 ### Task 6 — Final Audit & Phase Closure
 
 Independently audit source, tests, fixtures/resources/goldens/manifests, declarations, lockfile, CI,
@@ -421,5 +429,5 @@ TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
 TASK 5 HOSTED CI CERTIFICATION — PENDING
 ```
 
-Next: commit and push the clean-checkout typecheck graph fix, then inspect hosted CI attempt #3.
-Do not start Task 6.
+Next: commit and push the POSIX symlink assertion fix, then inspect hosted CI attempt #4. Do not
+start Task 6.

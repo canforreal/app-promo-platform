@@ -256,7 +256,14 @@ describe("Task 5 source and context isolation", () => {
           context.contextRoot,
           context.manifest.files,
         ),
-      ).rejects.toThrow(/symbolic link/u);
+      ).rejects.toThrow(/file type/u);
+      await expect(
+        verifyContextExactSetsV1(
+          context.contextRoot,
+          context.contextFileSet,
+          context.contextDirectorySet,
+        ),
+      ).rejects.toThrow(/redirected entry/u);
       await rm(target);
       await rm(linkTarget);
     }
