@@ -3,8 +3,10 @@ export const PLAYWRIGHT_IMAGE_TAG = "v1.63.0-noble";
 export const PLAYWRIGHT_IMAGE_DIGEST =
   "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27";
 export const PLAYWRIGHT_BASE_IMAGE_REFERENCE = `mcr.microsoft.com/playwright:${PLAYWRIGHT_IMAGE_TAG}@${PLAYWRIGHT_IMAGE_DIGEST}`;
-export const EXPECTED_LINUX_AMD64_IMAGE_ID =
+export const PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST =
   "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7";
+export const PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST =
+  "sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35";
 export const TARGET_PLATFORM = "linux/amd64";
 export const RASTER_CONTRACT_ID = "pw-1.63.0-noble-amd64-v1";
 export const NEXT_VERSION = "16.3.5";

@@ -103,22 +103,45 @@ that immutable reference without the incompatible option, and still requires the
 
 Hosted CI attempt `36414608766` for commit `777da37` again passed every repository gate through
 queue integration and failed only at Phase 5 prepare with `unsupported_environment / base_image`.
-Removing the API-1.49 flag was insufficient because the classic local store did not preserve the
-compound tag/index-digest reference as an inspectable local name. Base proof is now strict and
-sequence-bound: the exact immutable linux/amd64 pull must succeed, then the frozen content-addressed
-image/config ID is inspected and must match exact ID/OS/architecture. Pull failure never reaches
-inspect, no fallback exists, and the previous user-host PASS remains historical evidence pending a
-focused final-code base-preflight re-check.
+Removing the API-1.49 flag was insufficient. At that checkpoint, compound tag/index-digest local
+addressability was suspected and a config-ID-only inspect was introduced. This was a historical
+hypothesis, not established root cause; diagnostic run #7 later proved the compound reference is
+inspectable on the hosted classic store. The exact immutable pull remained mandatory throughout.
 
 Hosted CI attempt `36416507429` for commit `4f0e392` passed every repository gate through queue
 integration and again failed only at Phase 5 prepare with `unsupported_environment / base_image`.
 The closed public failure combines exact-pull, local-addressability, inspect-parse, selected-object,
 ID, OS, and architecture failures, so this attempt does not identify the failing Docker
 sub-operation and does not justify another production semantic change. A temporary independent
-`ubuntu-24.04` diagnostic job now collects Docker client/server/store data, pre/post-pull inventory,
-local addressability, actual listed-ID inspection, and registry-side OCI identity evidence. The
-authoritative quality job and frozen base-image verification remain unchanged; hosted certification
-is pending until that diagnostic evidence is reviewed.
+`ubuntu-24.04` diagnostic job was added to collect Docker client/server/store data, pre/post-pull
+inventory, local addressability, actual listed-ID inspection, and registry-side OCI identity
+evidence. At that checkpoint the authoritative quality job and frozen base-image verification
+remained unchanged and hosted certification was pending diagnostic evidence.
+
+Hosted diagnostic run `36418746646` for commit `896fbda` supplied the missing direct evidence. On
+the hosted overlay2 store, the immutable linux/amd64 pull, compound tag/index-digest inspect, and
+repository/index-digest inspect all passed. Raw OCI data proves `eff16c...` is the multi-platform
+index, `bc6ab0...` is the Linux/amd64 manifest, and `2c1f4e...` is its config digest and hosted local
+Docker `.Id`. The final root cause was the repository's conflation of the manifest digest with the
+image/config identity. Base preflight now performs mandatory immutable platform pull followed by
+inspection of the same compound reference, exact Linux/amd64 checks, and closed
+`{bc6ab0... manifest, 2c1f4e... config}` `.Id` membership. That was the initial correction based on
+hosted evidence; subsequent user-host evidence expands the final closed set below. Derived-image exact-ID proof remains
+singular. Environment Bootstrap V1 now names both digests and canonically hashes to `54f1f380...`.
+The temporary diagnostic job/tooling is removed. A focused user-host pre-push live check remains
+required before committing or requesting hosted certification.
+
+The first focused pre-push check on Docker Desktop `4.92.0` / Engine `29.8.0` inspected the exact
+immutable compound reference successfully and returned `.Id = eff16c...`, the OCI index digest,
+with exact Linux/amd64 fields. Prepare failed only because the initial two-ID correction omitted
+this valid image-store representation; profile probes were not produced and validate failed as a
+cascade. Cleanup and golden/profile immutability passed. Interactive PowerShell later printed false
+`PASS` markers because separately pasted statements continued after an earlier terminating error;
+those markers are historical output, not certification evidence. The first pre-push attempt is
+FAILED / NOT CERTIFIED. Final base acceptance is the closed
+`{eff16c... index, bc6ab0... manifest, 2c1f4e... config}` set after mandatory immutable
+linux/amd64 pull and same-reference inspect. Derived-image exact singular-ID proof and the
+three-level bootstrap model remain unchanged. A new fail-fast executable `.ps1` check is pending.
 
 Task 2 added the exact root test-only `playwright@1.63.0` dependency, sanitized command-context
 builder, Source Identity V1 and Build Context Manifest V1 tooling, immutable Playwright OCI
@@ -127,8 +150,9 @@ and private comparison-aware Browser Bridge V1. It reuses the existing public Ca
 browser resource session, and Task 5 controller; it adds no public package export, final profile,
 canonical resource set, exact-six fixture registry, golden writer, or production export path.
 
-The Task 2 base-image preflight compatibility fix removes the invalid standalone inspection of the
-selected Linux/amd64 config/image digest. The user-host Windows PowerShell + Docker Desktop authority
+The final Task 2 base-image compatibility model distinguishes the frozen OCI index, Linux/amd64
+manifest, and config identities while tolerating only the two cryptographically bound local `.Id`
+representations after the mandatory immutable pull. The user-host Windows PowerShell + Docker Desktop authority
 successfully ran `pnpm image:validate:prepare` and `pnpm image:validate:profile-probe -- --json`.
 The observed profile matched the frozen `pw-1.63.0-noble-amd64-v1` raster contract, including
 Playwright `1.63.0`, Chromium `153.0.8010.12`, the pinned immutable image digest, Linux/x64,
@@ -182,8 +206,8 @@ run proved exact sentinels, font readiness, image/device mapping, dimensions, an
 transition midpoint, deterministic repeats, six quiescent disposals, and zero external requests.
 Post-run cleanup reported zero owned containers, zero run-unique image tags, and zero host run roots.
 
-Next recommended task: commit and push the diagnostic-only change once, then inspect the dedicated
-hosted base-image diagnostic job before proposing any further semantic fix. Do not start Task 6.
+Next recommended task: run the focused user-host Docker Desktop pre-push live check on the
+uncommitted corrected worktree. Do not commit or push yet. Do not start Task 6.
 
 ## Phase 4 Planning
 
@@ -673,20 +697,33 @@ complete without changing either canonical architecture document.
   pending for hosted CI attempt #6 and focused user-host re-check.
 - Phase 5 Task 5 hosted base-image diagnostic: attempt #6 passed all repository gates through queue
   integration and failed prepare at the unchanged `unsupported_environment / base_image` boundary.
-  A separate temporary `ubuntu-24.04` job and deterministic parser/classifier tests collect the
-  missing Docker/MCR evidence without changing the quality job, production verifier, or frozen
-  identities. Hosted evidence has not yet been collected by this local task.
+  A separate temporary `ubuntu-24.04` job and deterministic parser/classifier tests collected the
+  missing Docker/MCR evidence in run #7 without changing the quality job, production verifier, or
+  frozen identities; that temporary tooling is now removed.
+- Phase 5 Task 5 frozen base-image identity correction: diagnostic run #7 proved the three-level
+  index/manifest/config chain and exposed the prior manifest/config conflation. Focused code and
+  contract tests cover the closed two-ID base set, strict derived ID, immutable pull anti-bypass,
+  exact bootstrap keys, stale-key rejection, and canonical bootstrap SHA. The final user-host
+  Docker Desktop pre-push live check remains pending. Focused tests passed 50/50; the full
+  image-validation suite passed 149 tests with two intentional Docker-only skips. Format, lint,
+  typecheck, immutable profile/golden checks, and `git diff --check` passed.
+- Phase 5 Task 5 cross-store base-ID closed-set correction: the failed first pre-push check proved
+  Docker Desktop exposes the same frozen compound reference with local `.Id = eff16c...` index,
+  while hosted overlay2 exposed `2c1f4e...` config. Base-only acceptance now covers the exact
+  index/manifest/config set; derived-image identity and bootstrap SHA remain unchanged. A new
+  fail-fast `.ps1` live check is pending.
 
 ## Known Issues
 
-The hosted runner still fails Phase 5 prepare at `unsupported_environment / base_image`, and the
-closed public failure does not identify the internal Docker operation. User-host Docker/Chromium
-live certification remains historical PASS. Task 5 stays IMPLEMENTED, CERTIFICATION PENDING until
-the dedicated hosted diagnostic evidence is reviewed and one actual hosted CI PASS is obtained.
+Diagnostic run #7 and the failed first pre-push check identified the complete cross-store local-ID
+set. User-host Docker/Chromium live certification remains historical PASS, but the latest
+interactive pre-push attempt is FAILED / NOT CERTIFIED and its later false `PASS` markers are not
+evidence. Task 5 stays IMPLEMENTED, CERTIFICATION PENDING until a new fail-fast `.ps1` check and one
+actual hosted CI PASS are obtained.
 
 ## Next Recommended Task
 
-> Phase 5 Task 5 hosted base-image diagnostic.
+> Phase 5 Task 5 fail-fast cross-store pre-push live check.
 
-Commit and push the diagnostic-only change once, then inspect the independent hosted diagnostic
-job before proposing another base-image semantic fix. Task 6 remains NOT STARTED.
+Run a new fail-fast user-host Docker Desktop check from an executable `.ps1` file on the uncommitted
+corrected worktree. Do not commit or push yet. Task 6 remains NOT STARTED.

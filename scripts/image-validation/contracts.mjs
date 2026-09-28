@@ -1,9 +1,10 @@
 import { createHash } from "node:crypto";
 
 import {
-  EXPECTED_LINUX_AMD64_IMAGE_ID,
   PLAYWRIGHT_IMAGE_DIGEST,
   PLAYWRIGHT_IMAGE_TAG,
+  PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+  PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST,
   PLAYWRIGHT_VERSION,
   RASTER_CONTRACT_ID,
 } from "./constants.mjs";
@@ -91,7 +92,8 @@ export function parseEnvironmentBootstrapV1(bytes) {
     "arch",
     "linuxContainerImage",
     "playwrightVersion",
-    "expectedLinuxAmd64ImageId",
+    "linuxAmd64ManifestDigest",
+    "linuxAmd64ConfigDigest",
     "locale",
     "timezone",
     "deviceScaleFactor",
@@ -110,7 +112,8 @@ export function parseEnvironmentBootstrapV1(bytes) {
     value.linuxContainerImage.tag === PLAYWRIGHT_IMAGE_TAG &&
     value.linuxContainerImage.digest === PLAYWRIGHT_IMAGE_DIGEST &&
     value.playwrightVersion === PLAYWRIGHT_VERSION &&
-    value.expectedLinuxAmd64ImageId === EXPECTED_LINUX_AMD64_IMAGE_ID &&
+    value.linuxAmd64ManifestDigest === PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST &&
+    value.linuxAmd64ConfigDigest === PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST &&
     value.locale === "en-US" &&
     value.timezone === "UTC" &&
     value.deviceScaleFactor === 1 &&

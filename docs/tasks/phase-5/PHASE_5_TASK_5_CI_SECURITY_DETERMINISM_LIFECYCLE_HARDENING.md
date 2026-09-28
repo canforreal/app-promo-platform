@@ -294,7 +294,7 @@ activeProfileId =
 linux-x64-726837e5b87a
 
 environmentBootstrapSha256 =
-62103af4a9e2bc21ae38fd1d1b447ad5a69a7cbb3466da899bbb919fbbf7b3c4
+54f1f380b104dfe438c4ec6c506edf301dd2504f5d68634709c84e31fe7ed5bf
 ```
 
 Also retain:
@@ -486,9 +486,9 @@ At minimum:
 ```text
 pull uses immutable repository@digest
 pull uses exact platform linux/amd64
-inspect targets immutable reference
-inspect uses linux/amd64
-observed .Id exact expected selected image ID
+inspect targets the same immutable compound reference
+inspect does not use the API-1.49-only --platform flag
+observed .Id is exactly the frozen index, manifest, or config digest
 observed .Os == linux
 observed .Architecture == amd64
 wrong ID rejected

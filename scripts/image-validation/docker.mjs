@@ -4,9 +4,11 @@ import path from "node:path";
 
 import {
   BASE_IMAGE_LABELS,
-  EXPECTED_LINUX_AMD64_IMAGE_ID,
   PHASE5_IMAGE_LABEL_PREFIX,
   PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+  PLAYWRIGHT_IMAGE_DIGEST,
+  PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+  PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST,
   TARGET_PLATFORM,
 } from "./constants.mjs";
 
@@ -20,7 +22,7 @@ export function pullArgsV1() {
 }
 
 export function baseInspectArgsV1() {
-  return ["image", "inspect", EXPECTED_LINUX_AMD64_IMAGE_ID];
+  return ["image", "inspect", PLAYWRIGHT_BASE_IMAGE_REFERENCE];
 }
 
 export function imageLabelsV1(manifest) {
@@ -131,6 +133,27 @@ export function assertImageInspectionV1(
     );
     if (phase5Keys.some((key) => !(key in expectedLabels)))
       throw new Error("Docker image has an unknown Phase 5 label.");
+  }
+  return image;
+}
+
+export function assertBaseImageInspectionV1(value) {
+  if (!Array.isArray(value) || value.length !== 1)
+    throw new Error("Docker inspect did not return exactly one base image.");
+  const image = value[0];
+  const acceptedIds = new Set([
+    PLAYWRIGHT_IMAGE_DIGEST,
+    PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST,
+    PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+  ]);
+  if (
+    !acceptedIds.has(image?.Id) ||
+    image?.Os !== "linux" ||
+    image?.Architecture !== "amd64"
+  ) {
+    throw new Error(
+      "Docker base-image identity does not match the frozen linux/amd64 contract.",
+    );
   }
   return image;
 }

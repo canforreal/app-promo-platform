@@ -120,8 +120,11 @@ playwrightImageTag = "v1.63.0-noble"
 playwrightImageIndexDigest =
 "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27"
 
-playwrightLinuxAmd64ImageId =
+playwrightLinuxAmd64ManifestDigest =
 "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7"
+
+playwrightLinuxAmd64ConfigDigest =
+"sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35"
 
 playwrightBaseImageReference =
 "mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27"
@@ -571,22 +574,27 @@ docker image pull
 mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
 ```
 
-Then verify expected Linux/amd64 local image/config ID:
+Then inspect the same immutable compound reference:
 
 ```text
-sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
+docker image inspect mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
 ```
 
 Require:
 
 ```text
-.Id exact
+.Id in the closed set {
+  sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27,
+  sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7,
+  sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35
+}
 .Os == "linux"
 .Architecture == "amd64"
 ```
 
-Also resolve/inspect the immutable reference for `linux/amd64` as defined in
-the docs and require it resolves to the same expected image ID.
+The first accepted ID is the frozen OCI index digest, the second is the frozen Linux/amd64 manifest
+digest, and the third is its frozen config digest. No `--platform` inspect option, digest-only
+inspect, fallback, or fourth ID is accepted.
 
 `.RepoDigests` is diagnostic-only.
 

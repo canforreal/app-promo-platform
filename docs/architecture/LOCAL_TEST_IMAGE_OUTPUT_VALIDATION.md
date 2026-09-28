@@ -13,7 +13,9 @@ shadow-projection mismatch proof, and final validate. It produced the exact eigh
 profile plus manifest, preserved all frozen identities, and left zero owned containers,
 run-unique images, or host run roots. Task 5 is IMPLEMENTED, CERTIFICATION PENDING; Task 6 is NOT
 STARTED. Task 5 user-host Docker/Chromium live certification — HISTORICAL PASS; final
-base-preflight focused re-check — PENDING. Task 5 hosted CI certification — PENDING.
+base-preflight focused re-check — PENDING. The first interactive pre-push attempt is FAILED / NOT
+CERTIFIED because Docker Desktop returned the valid index-digest `.Id` omitted by the then-active
+two-ID set; its later false `PASS` markers are not evidence. Task 5 hosted CI certification — PENDING.
 
 ## 1. Purpose and boundary
 
@@ -180,7 +182,8 @@ playwrightVersion = "1.63.0"
 playwrightImageTag = "v1.63.0-noble"
 playwrightImageDigest = "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27"
 playwrightBaseImageReference = "mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27"
-expectedLinuxAmd64ImageId = "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7"
+linuxAmd64ManifestDigest = "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7"
+linuxAmd64ConfigDigest = "sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35"
 targetPlatform = "linux/amd64"
 rasterContractId = "pw-1.63.0-noble-amd64-v1"
 ```
@@ -199,7 +202,8 @@ interface ImageValidationEnvironmentBootstrapV1 {
     readonly digest: "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27";
   }>;
   readonly playwrightVersion: "1.63.0";
-  readonly expectedLinuxAmd64ImageId: "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7";
+  readonly linuxAmd64ManifestDigest: "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7";
+  readonly linuxAmd64ConfigDigest: "sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35";
   readonly locale: "en-US";
   readonly timezone: "UTC";
   readonly deviceScaleFactor: 1;
@@ -209,17 +213,20 @@ interface ImageValidationEnvironmentBootstrapV1 {
 
 There are no optional or unknown fields. The exact immutable base reference is
 `mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27`,
-the expected selected Linux/amd64 image/config `.Id` is
+the selected Linux/amd64 OCI manifest digest is
 `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
-the target platform is `linux/amd64`, and callers have no override. The immutable OCI index digest
-and the platform-specific image/config ID are distinct identities and are never treated as
-interchangeable. The compound tag/index-digest reference is not required to remain locally
-inspectable after pull. Instead, a successful exact platform-bound immutable pull is mandatory,
-after which the frozen content-addressed image/config ID must be locally inspectable and is verified
-again as the returned `.Id`. `environmentBootstrapSha256`
+and its OCI config digest is
+`sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35`.
+The target platform is `linux/amd64`, and callers have no override. The index, platform manifest,
+and config are three distinct cryptographically linked identities and are never treated as
+interchangeable. A successful exact platform-bound immutable pull is mandatory; the same compound
+tag/index-digest reference is then locally inspected. Its `.Id` must be exactly one member of the
+closed set containing the index, manifest, and config digests. `environmentBootstrapSha256`
 is lowercase SHA-256 over compact UTF-8 JSON after exact
 schema validation and recursive Unicode-code-unit object-key sorting, with arrays preserved, no
-BOM, and no final LF. The bootstrap is independent of `profiles.json`. Normal commands require the
+BOM, and no final LF. The corrected canonical bootstrap hash is
+`54f1f380b104dfe438c4ec6c506edf301dd2504f5d68634709c84e31fe7ed5bf`. The bootstrap is independent
+of `profiles.json`. Normal commands require the
 selected profile's OCI, Playwright, locale, timezone, DPR, and raster fields to match it exactly.
 
 ### 4.3 Repository Source Identity V1
@@ -389,9 +396,9 @@ Those four labels are absent from `prepare` and `profile-probe`. The subject is 
 prepare, `profile-probe` for probe, and the active profile ID for normal commands. Unknown image
 labels below `com.app-promo.image-validation.*` are rejected.
 
-Before every derived-image build, the host distinguishes the immutable OCI index identity from the
-selected Linux/amd64 local image/config identity. It executes this exact direct-argv pull; a mutable
-tag-only pull or omitted platform is forbidden:
+Before every derived-image build, the host distinguishes the immutable OCI index, selected
+Linux/amd64 manifest, and selected config identities. It executes this exact direct-argv pull; a
+mutable tag-only pull or omitted platform is forbidden:
 
 ```text
 docker
@@ -401,28 +408,37 @@ pull
 mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
 ```
 
-Only after that pull succeeds, it performs this exact direct-argv local-object inspection:
+Only after that pull succeeds, it performs this exact direct-argv local-object inspection of the
+same immutable compound reference:
 
 ```text
-docker image inspect sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
+docker image inspect mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
 ```
 
-This inspection is permitted only after the preceding immutable pull succeeds; an already-present
-ID never bypasses a failed pull. The command must return exactly one selected object whose `.Id` is
-`sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
-`.Os` is `"linux"`, and `.Architecture` is `"amd64"`. Platform selection and registry/index binding
-remain authoritative at immutable-reference pull time; the post-pull ID inspection proves the exact
-local selected object across classic and containerd image-store reference representations. Pull
-failure, post-pull exact-ID inspect failure, a missing selected object, or any field mismatch is
+This inspection is permitted only after the preceding immutable pull succeeds; a pre-existing
+local object never bypasses a failed pull. The command must return exactly one selected object with
+`.Os == "linux"`, `.Architecture == "amd64"`, and `.Id` in this closed set:
+
+```text
+sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
+sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35
+```
+
+The first value is the frozen OCI index digest and the `.Id` observed on Docker Desktop 4.92 / Engine
+29.8; the second is the frozen Linux/amd64 OCI manifest digest; the third is its frozen OCI config
+digest and the `.Id` observed on the hosted overlay2 store. No fourth representation is accepted.
+Pull failure, post-pull compound-reference inspect failure, a missing selected object, or any field
+mismatch is
 `unsupported_environment` at `base_image`; there is no fallback to another version, tag, platform,
-or locally related Playwright object. There is no mutable-tag-only correctness gate. The exact-ID
-inspection alone is never authority and is never attempted after pull failure.
+or locally related Playwright object. There is no mutable-tag-only correctness gate. Local inspect
+alone is never authority and is never attempted after pull failure.
 `.RepoDigests` is diagnostic-only because Docker stores may
 expose the OCI index or platform-child representation differently; it is not a Phase 5 correctness
 authority and no exact `.RepoDigests` string is required.
 
 The Dockerfile `FROM` remains the immutable index reference and the build remains
-`--platform=linux/amd64`; the image/config ID never replaces `FROM`. Unrelated pre-existing
+`--platform=linux/amd64`; neither platform manifest nor config digest replaces `FROM`. Unrelated pre-existing
 Playwright images are neither accepted nor cleaned up. After build,
 `docker image inspect <derivedImageId>` must prove `.Id == derivedImageId`, `.Os == "linux"`,
 `.Architecture == "amd64"`, and every required label value. Unsupported linux/amd64 build/load
@@ -2159,11 +2175,11 @@ No other active table maps an operation to a primary code or stage.
 | sanitized context final file/directory enumeration and manifest verification | all/context | `filesystem_write_failure` | `build_context` | `observedFiles` or `observedDirectories` differs from its exact set, or length/SHA/Linux mode normalization fails; no transport-byte identity exists. |
 | Docker executable or daemon | all/host | `unsupported_environment` | `oci_launcher` | Fails before base-image pull. |
 | exact immutable index/platform pull | all/base preflight | `unsupported_environment` | `base_image` | Pull failure; mutable tag or omitted platform has no fallback. |
-| selected Linux/amd64 object presence | all/base preflight | `unsupported_environment` | `base_image` | After and only after a successful immutable platform-bound pull, exact frozen image/config-ID inspect must return exactly one object; compound tag/index-digest local addressability is not required. |
-| expected object `.Id` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal the frozen Linux/amd64 image/config ID. |
+| selected Linux/amd64 object presence | all/base preflight | `unsupported_environment` | `base_image` | After and only after a successful immutable platform-bound pull, inspection of the same compound tag/index-digest reference must return exactly one object. |
+| expected object `.Id` membership | all/base preflight | `unsupported_environment` | `base_image` | Must equal the frozen OCI index, Linux/amd64 manifest, or config digest; no fourth representation is accepted. |
 | expected object `.Os` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal `linux`. |
 | expected object `.Architecture` equality | all/base preflight | `unsupported_environment` | `base_image` | Must equal `amd64`. |
-| immutable index reference Linux/amd64 resolution | all/base preflight | `unsupported_environment` | `base_image` | Platform-specific inspect must resolve the immutable reference to the expected ID; `.RepoDigests` is not authority. |
+| immutable index reference Linux/amd64 resolution | all/base preflight | `unsupported_environment` | `base_image` | The exact platform pull followed by compound-reference inspect must resolve to the closed frozen local-ID set; `.RepoDigests` is not authority. |
 | dependency install | all/build | `prepared_build_failure` | `dependency_install` | Frozen-lockfile install spawn, timeout, or nonzero exit. |
 | workspace dependency build | all/build | `prepared_build_failure` | `dependency_build` | Spawn, timeout, nonzero exit, or missing declared dist entry. |
 | validation Next build | all/build | `prepared_build_failure` | `next_build` | Exact validation flag and build output are required. |

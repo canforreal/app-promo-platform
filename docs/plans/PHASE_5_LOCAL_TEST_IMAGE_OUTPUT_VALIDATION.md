@@ -62,12 +62,11 @@ superseded and non-authoritative.
 - One authoritative Linux/x64 OCI raster profile is used from Linux CI and Windows Docker hosts.
 - Base is exactly `mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27`
   for `linux/amd64`; raster contract is `pw-1.63.0-noble-amd64-v1`.
-- The OCI index digest is distinct from the exact expected selected Linux/amd64 image/config `.Id`
-  `sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`;
-  exact platform pull plus post-pull frozen image/config-ID inspection and exact
-  ID/OS/architecture proof are authoritative. The compound tag/index-digest reference need not
-  remain locally inspectable after pull; the frozen config ID must be content-addressable only
-  after the mandatory pull succeeds;
+- The OCI index digest, Linux/amd64 manifest digest, and Linux/amd64 config digest are distinct:
+  `eff16c...` is the index, `bc6ab0...` is the manifest, and `2c1f4e...` is the config and hosted
+  overlay2 local `.Id`. Exact platform pull plus post-pull inspection of the same immutable
+  tag/index-digest reference is authoritative. The selected object must have exact Linux/amd64
+  OS/architecture and `.Id` in the closed `{eff16c... index, bc6ab0... manifest, 2c1f4e... config}` set;
   `.RepoDigests` remains diagnostic-only.
 - Exact direct root devDependency is `playwright@1.63.0`; Task 2 chooses no environment version.
 - The image-supplied Chromium is used; no browser install/download occurs.
@@ -155,16 +154,14 @@ by image ID or prunes shared state.
 
 Before build, direct argv runs exactly
 `docker image pull --platform=linux/amd64 <immutable-index-reference>`, then runs exactly one
-post-pull `docker image inspect
-sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`. The inspect is reached
-only after the immutable pull succeeds; a pre-existing expected ID cannot bypass pull failure. The
-selected object must resolve to
-`.Id == sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7`,
-`.Os == "linux"`, and `.Architecture == "amd64"`. `.RepoDigests` is diagnostic-only. Pull failure,
-post-pull exact-ID inspect failure, absence, or identity mismatch is
+post-pull `docker image inspect <same-immutable-tag@index-reference>`. The inspect is reached only
+after the immutable pull succeeds; a pre-existing local object cannot bypass pull failure. The
+selected object must resolve to `.Os == "linux"`, `.Architecture == "amd64"`, and `.Id` equal to
+the frozen index digest `eff16c...`, Linux/amd64 manifest digest `bc6ab0...`, or config digest
+`2c1f4e...`—no fourth representation. `.RepoDigests` is diagnostic-only. Pull failure, post-pull compound-reference
+inspect failure, absence, or identity mismatch is
 `unsupported_environment / base_image`.
-The expected ID inspect alone is not authority; there is no fallback and no mutable-tag-only
-correctness gate.
+Local inspect alone is not authority; there is no fallback and no mutable-tag-only correctness gate.
 Runtime inherits exact root UID/GID `0:0`; Dockerfile `USER` changes and `docker run --user`/`-u`
 are forbidden. Entrypoint verifies UID/GID before creating root:root mode-0700 `/tmp/home`; identity
 mismatch is `unsupported_environment / runtime_identity`.
@@ -205,8 +202,8 @@ The simplification does not change:
 ### Task 2 — Immutable Validation Image & Browser Capture Foundation
 
 **Complete and live-certified.** The cross-store compatibility model requires a successful
-platform-bound immutable pull followed by exact frozen image/config-ID inspection and exact
-ID/OS/architecture proof. The ID inspection alone is never authority. On the user-host Windows PowerShell +
+platform-bound immutable pull followed by inspection of the same compound immutable reference and
+closed index/manifest/config `.Id` membership plus exact OS/architecture proof. Local inspection alone is never authority. On the user-host Windows PowerShell +
 Docker Desktop authority, `pnpm image:validate:prepare` passed, then
 `pnpm image:validate:profile-probe -- --json` passed and matched the frozen
 `pw-1.63.0-noble-amd64-v1` raster environment contract.
@@ -214,8 +211,8 @@ Docker Desktop authority, `pnpm image:validate:prepare` passed, then
 Owns `source-files.json`, literal pinned bootstrap, Dockerfile, exact `playwright@1.63.0`
 dependency/lockfile change, sanitized directory context builder, Source Identity V1, Build Context
 Manifest V1, separate exact file/directory sets, canonical path comparator, Linux-normalized modes,
-base operational ENV verification, exact index/platform pull and expected Linux/amd64 image/config
-ID proof, root `0:0` runtime identity, root-owned `/tmp/home`, exact buildx
+base operational ENV verification, exact index/platform pull and closed index/manifest/config
+local-ID proof, root `0:0` runtime identity, root-owned `/tmp/home`, exact buildx
 platform/load/iidfile/tag flow, per-`RUN` network boundary, derived-image proof,
 Prepared Runtime V1, private runtime entrypoint, sanitized Next/browser environment, validation
 route/readiness, direct Node/verified Next CLI launch, comparison-aware Private Browser Bridge V1,
@@ -359,11 +356,33 @@ Hosted CI attempt `36416507429` for commit `4f0e392` passed every repository gat
 integration and failed only at prepare with `unsupported_environment / base_image`. Because that
 closed public failure intentionally combines pull, local-addressability, inspect-parse,
 selected-object, ID, OS, and architecture failures, attempt #6 is not sufficient evidence for
-another production base-image change. A temporary independent `ubuntu-24.04` diagnostic job now
-measures Docker client/server/API/store state, pre/post-pull inventory, the three local inspect
-targets, every actual listed image ID, and the registry-side linux/amd64 manifest/config chain. It
-does not alter or gate the authoritative quality job. Task 5 remains IMPLEMENTED, CERTIFICATION
-PENDING until hosted diagnostic evidence is reviewed and the Z2 hosted PASS is obtained.
+another production base-image change. A temporary independent `ubuntu-24.04` diagnostic job was
+added to measure Docker client/server/API/store state, pre/post-pull inventory, the three local
+inspect targets, every actual listed image ID, and the registry-side linux/amd64 manifest/config
+chain. It did not alter or gate the authoritative quality job. At that checkpoint Task 5 remained
+IMPLEMENTED, CERTIFICATION PENDING until hosted diagnostic evidence and the Z2 hosted PASS.
+
+Hosted diagnostic run `36418746646` for commit `896fbda` proved the final root cause. The immutable
+linux/amd64 pull passed, and both compound tag/index-digest and repository/index-digest inspection
+succeeded on hosted overlay2. Raw OCI evidence identifies `eff16c...` as the multi-platform index,
+`bc6ab0...` as the Linux/amd64 manifest, and `2c1f4e...` as that manifest's config plus hosted local
+Docker `.Id`. The repository had mislabeled the manifest digest as an image/config ID. Base
+preflight now inspects the same compound immutable reference after the mandatory pull and accepts
+only the then-known closed `{bc6ab0... manifest, 2c1f4e... config}` local-ID set with exact
+Linux/amd64 fields. A subsequent user-host check expanded that set as recorded below.
+The temporary diagnostic job/tooling is removed. Final corrected semantics require a focused
+user-host pre-push live check; hosted certification remains pending.
+
+The first focused pre-push check on Docker Desktop `4.92.0` / Engine `29.8.0` proved a second
+cross-store local representation beyond hosted overlay2: inspection of the exact immutable
+compound reference returned `.Id = eff16c...`, the OCI index digest, with exact Linux/amd64 fields.
+Prepare therefore failed because the then-active two-ID set omitted the index representation;
+profile probes were not produced and validate failed as a cascade. Golden/profile immutability and
+cleanup passed. Later `PASS` markers printed by the interactive PowerShell paste are not
+certification evidence: the terminating error ended one pasted statement while subsequent pasted
+statements still ran. ACTIVE V1 now accepts only the closed `{eff16c... index, bc6ab0... manifest,
+2c1f4e... config}` set after the mandatory immutable pull and same-reference inspect. A new
+fail-fast executable `.ps1` live check is required.
 
 ### Task 6 — Final Audit & Phase Closure
 
@@ -445,5 +464,5 @@ TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
 TASK 5 HOSTED CI CERTIFICATION — PENDING
 ```
 
-Next: commit and push the diagnostic-only change once, then inspect the dedicated hosted diagnostic
-job before proposing any further base-image semantic fix. Do not start Task 6.
+Next: run the focused user-host Docker Desktop pre-push live check on the uncommitted corrected
+worktree. Do not commit or push yet. Do not start Task 6.

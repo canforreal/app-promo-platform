@@ -82,12 +82,11 @@ The review must explicitly verify every item below.
 
 - Bootstrap fixes Playwright `1.63.0`, tag `v1.63.0-noble`, the official immutable digest,
   `linux/amd64`, locale/timezone/DPR, and `pw-1.63.0-noble-amd64-v1` with no Task 2 choice.
-- Base-image preflight distinguishes the immutable OCI index digest from the frozen expected
-  Linux/amd64 image/config `.Id`, performs the exact platform pull and one platform-aware
-  immutable-reference inspection, and proves exact `.Id`/`.Os`/`.Architecture`. The expected
-  config/image digest is not required to be independently addressable by
-  `docker image inspect <digest>` under the containerd image store; `.RepoDigests` is explicitly
-  diagnostic-only.
+- Base-image preflight distinguishes the immutable OCI index, frozen Linux/amd64 manifest, and
+  frozen config digests. It performs the exact platform pull and then inspects the same compound
+  immutable reference without the API-1.49-only platform flag. `.Id` must be in the closed
+  `{index digest, manifest digest, config digest}` set, while `.Os` and `.Architecture` remain exact;
+  `.RepoDigests` is explicitly diagnostic-only.
 - `pnpm@11.19.0` Corepack activation/verification and frozen install are exact.
 - Workspace build order and validation-flagged Next build are feasible from a clean checkout.
 - Exact direct root dependency is `playwright@1.63.0` without range or browser download.
@@ -220,9 +219,9 @@ Answer all sixteen with evidence:
 ```text
 A. Is Environment Bootstrap physically present in all five contexts?
 B. Are architecture and plan matrices identical?
-C. Is the OCI index digest distinct from the expected amd64 image/config ID?
+C. Are the OCI index, amd64 manifest, and config digests distinct and exact?
 D. Is the exact pull command fixed?
-E. Is the exact expected amd64 image ID fixed?
+E. Is the closed index/manifest/config local-ID set fixed?
 F. Are Os and Architecture exact?
 G. Is RepoDigests explicitly non-authoritative?
 H. Can Task 2 perform base preflight without designing a digest relationship?

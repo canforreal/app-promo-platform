@@ -23,7 +23,9 @@ describe("Phase 5 Task 2 canonical contracts", () => {
       JSON.stringify({ ...parsed.value, version: 1 }),
     );
     expect(parseEnvironmentBootstrapV1(reordered).sha256).toBe(parsed.sha256);
-    expect(parsed.sha256).toMatch(/^[a-f0-9]{64}$/u);
+    expect(parsed.sha256).toBe(
+      "54f1f380b104dfe438c4ec6c506edf301dd2504f5d68634709c84e31fe7ed5bf",
+    );
   });
 
   it.each([
@@ -52,6 +54,33 @@ describe("Phase 5 Task 2 canonical contracts", () => {
             ...value.linuxContainerImage,
             digest: "sha256:bad",
           },
+        }),
+    ],
+    [
+      "stale singular image-ID key",
+      (value) => {
+        const stale = { ...value };
+        delete stale.linuxAmd64ConfigDigest;
+        delete stale.linuxAmd64ManifestDigest;
+        stale.expectedLinuxAmd64ImageId =
+          "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7";
+        return canonicalJsonBytesV1(stale);
+      },
+    ],
+    [
+      "wrong linux/amd64 manifest digest",
+      (value) =>
+        canonicalJsonBytesV1({
+          ...value,
+          linuxAmd64ManifestDigest: `sha256:${"0".repeat(64)}`,
+        }),
+    ],
+    [
+      "wrong linux/amd64 config digest",
+      (value) =>
+        canonicalJsonBytesV1({
+          ...value,
+          linuxAmd64ConfigDigest: `sha256:${"0".repeat(64)}`,
         }),
     ],
     [

@@ -17,10 +17,12 @@ import {
   verifyContextFileIdentitiesV1,
 } from "../context.mjs";
 import {
-  EXPECTED_LINUX_AMD64_IMAGE_ID,
   FAILURE_CODES,
   FAILURE_STAGES,
   PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+  PLAYWRIGHT_IMAGE_DIGEST,
+  PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+  PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST,
 } from "../constants.mjs";
 import {
   canonicalJsonBytesV1,
@@ -88,8 +90,10 @@ async function minimalRepository(files) {
         digest:
           "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27",
       },
-      expectedLinuxAmd64ImageId:
+      linuxAmd64ManifestDigest:
         "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7",
+      linuxAmd64ConfigDigest:
+        "sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35",
       locale: "en-US",
       timezone: "UTC",
       deviceScaleFactor: 1,
@@ -643,7 +647,7 @@ describe("Task 5 identity, isolation, and cleanup ownership", () => {
 });
 
 describe("Task 5 canonical matrix, CI, and immutable evidence", () => {
-  it("keeps base proof sequence-bound to immutable pull then exact-ID inspect", async () => {
+  it("keeps base proof sequence-bound to immutable pull then compound-reference inspect", async () => {
     expect(pullArgsV1()).toEqual([
       "image",
       "pull",
@@ -653,12 +657,17 @@ describe("Task 5 canonical matrix, CI, and immutable evidence", () => {
     expect(baseInspectArgsV1()).toEqual([
       "image",
       "inspect",
-      EXPECTED_LINUX_AMD64_IMAGE_ID,
+      PLAYWRIGHT_BASE_IMAGE_REFERENCE,
     ]);
     expect(baseInspectArgsV1()).not.toContain("--platform=linux/amd64");
-    expect(pullArgsV1()).not.toContain(EXPECTED_LINUX_AMD64_IMAGE_ID);
-    expect(EXPECTED_LINUX_AMD64_IMAGE_ID).toBe(
+    expect(PLAYWRIGHT_IMAGE_DIGEST).toBe(
+      "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27",
+    );
+    expect(PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST).toBe(
       "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7",
+    );
+    expect(PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST).toBe(
+      "sha256:2c1f4e0fd6450f43ddb46d60c2a6df30855a8588e165b1f2559fb0eda8d7ff35",
     );
     const calls = [];
     await expect(

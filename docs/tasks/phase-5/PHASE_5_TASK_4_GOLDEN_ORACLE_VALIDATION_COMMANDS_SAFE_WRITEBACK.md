@@ -261,7 +261,7 @@ activeProfileId =
 linux-x64-726837e5b87a
 
 environmentBootstrapSha256 =
-62103af4a9e2bc21ae38fd1d1b447ad5a69a7cbb3466da899bbb919fbbf7b3c4
+54f1f380b104dfe438c4ec6c506edf301dd2504f5d68634709c84e31fe7ed5bf
 ```
 
 Authoritative raster environment remains:

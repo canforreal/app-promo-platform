@@ -75,7 +75,7 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_4_PREVIEW_DOCUMENTATION_REVIEW.md` | AVAILABLE   | Phase 4 implementation gate evidence                  |
 | `/docs/plans/PHASE_4_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 4 closure                                       |
 | `/docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 documentation review and implementation       |
-| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–4 live-certified; Task 5 historical user-host PASS, final base re-check and hosted CI pending |
+| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–4 live-certified; Task 5 identity model corrected from hosted diagnostic evidence, pre-push Docker re-check and hosted CI pending |
 | `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 gate evidence; independent review passed 0/0/0/0 |
 | `/docs/architecture/TEMPLATE_STUDIO.md`    | REQUIRED BEFORE PHASE | Template Studio implementation                         |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
@@ -631,8 +631,9 @@ verifying the closed Phase 4 baseline or planning the next phase.
 ## `/docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md`
 
 Defines the single self-contained Phase 5 normative V1 PNG-only local/test validation contract:
-Playwright `1.63.0`, the exact digest-pinned v1.63.0 Noble OCI index, and the separately frozen
-Linux/amd64 image/config ID; exact platform pull/inspect and buildx
+Playwright `1.63.0`, the exact digest-pinned v1.63.0 Noble OCI index, separately frozen
+Linux/amd64 manifest and config digests, and the closed `{index, manifest, config}` cross-store
+local-ID set; exact platform pull/compound-reference inspect and buildx
 Linux/amd64/load/iidfile/tag flow; sanitized command-specific directory contexts with
 common physical bootstrap, separate exact file/directory sets, manifest-semantic identity,
 platform-independent path ordering, and Linux mode normalization; dependency-install-only build network;
@@ -665,7 +666,11 @@ mismatch proof, final validate, and exact cleanup checks. Task 5 is `IMPLEMENTED
 PENDING`; its private security/determinism/lifecycle hardening and authoritative CI workflow are in
 place. Its real user-host Docker/Chromium certification passed prepare, raw-byte-identical probes,
 validate, external-request rejection, golden immutability, and cleanup checks. Hosted CI evidence
-remains pending under Z2. Task 6 is `NOT STARTED`.
+remains pending under Z2. Diagnostic run #7 proved and the repository corrected the frozen
+index/manifest/config identity model. The first focused user-host pre-push check failed because
+Docker Desktop returned the valid index-digest `.Id`, which the then-active two-ID set omitted;
+later interactive `PASS` markers were false and are not certification evidence. The final closed
+three-ID model requires a new fail-fast executable `.ps1` check. Task 6 is `NOT STARTED`.
 
 ---
 
@@ -677,7 +682,9 @@ Blocker/High/Medium/Low counts of `0/0/0/0`, which opened Task 2 implementation;
 completed its user-host live certification. Task 3 subsequently completed its user-host live
 certification; Task 4 subsequently completed its user-host live certification. Task 5 is
 implemented; its earlier user-host Docker/Chromium proof remains historical evidence, while a
-focused final-code base-preflight re-check and one actual hosted CI PASS remain pending before
+hosted diagnostic established the final base-image root cause and corrected identity model. A
+failed first pre-push check then established the additional Docker Desktop index-digest local-ID
+representation. A new fail-fast `.ps1` re-check and one actual hosted CI PASS remain pending before
 completion. Task 6 is not started.
 
 ---

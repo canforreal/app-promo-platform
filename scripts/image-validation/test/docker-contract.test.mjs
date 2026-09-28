@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 import {
+  assertBaseImageInspectionV1,
   assertImageInspectionV1,
   baseInspectArgsV1,
   buildArgsV1,
@@ -16,10 +17,12 @@ import {
 } from "../docker.mjs";
 import { discoverRepositoryRootV1 } from "../filesystem.mjs";
 import { verifyBaseImageV1 } from "../host.mjs";
-import { PLAYWRIGHT_BASE_IMAGE_REFERENCE } from "../constants.mjs";
-
-const expectedBaseId =
-  "sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7";
+import {
+  PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+  PLAYWRIGHT_IMAGE_DIGEST,
+  PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+  PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST,
+} from "../constants.mjs";
 
 const manifest = {
   command: "prepare",
@@ -36,12 +39,15 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
       "--platform=linux/amd64",
       PLAYWRIGHT_BASE_IMAGE_REFERENCE,
     ]);
-    expect(baseInspectArgsV1()).toEqual(["image", "inspect", expectedBaseId]);
+    expect(baseInspectArgsV1()).toEqual([
+      "image",
+      "inspect",
+      PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+    ]);
     expect(pullArgsV1()).toContain("--platform=linux/amd64");
     expect(baseInspectArgsV1()).not.toContain("--platform=linux/amd64");
     expect(pullArgsV1().at(-1)).toContain("v1.63.0-noble@sha256:");
-    expect(baseInspectArgsV1().at(-1)).toBe(expectedBaseId);
-    expect(baseInspectArgsV1().at(-1)).not.toContain("v1.63.0-noble");
+    expect(baseInspectArgsV1().at(-1)).toBe(PLAYWRIGHT_BASE_IMAGE_REFERENCE);
     const build = buildArgsV1({
       contextRoot: "C:/safe/context",
       runRoot: "C:/safe/run",
@@ -80,7 +86,58 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
     expect(imageTagRemoveArgsV1("tag")).toEqual(["image", "rm", "tag"]);
   });
 
-  it("uses the selected immutable-reference object as the sole base-image proof", () => {
+  it("accepts only the two frozen local base-image representations", () => {
+    for (const Id of [
+      PLAYWRIGHT_IMAGE_DIGEST,
+      PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST,
+      PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+    ]) {
+      expect(
+        assertBaseImageInspectionV1([
+          { Id, Os: "linux", Architecture: "amd64" },
+        ]),
+      ).toMatchObject({ Id, Os: "linux", Architecture: "amd64" });
+    }
+    expect(() =>
+      assertBaseImageInspectionV1([
+        { Id: `sha256:${"c".repeat(64)}`, Os: "linux", Architecture: "amd64" },
+      ]),
+    ).toThrow(/identity/u);
+    expect(() =>
+      assertBaseImageInspectionV1([
+        {
+          Id: PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+          Os: "windows",
+          Architecture: "amd64",
+        },
+      ]),
+    ).toThrow(/identity/u);
+    expect(() =>
+      assertBaseImageInspectionV1([
+        {
+          Id: PLAYWRIGHT_LINUX_AMD64_MANIFEST_DIGEST,
+          Os: "linux",
+          Architecture: "arm64",
+        },
+      ]),
+    ).toThrow(/identity/u);
+    expect(() =>
+      assertBaseImageInspectionV1([
+        {
+          Id: PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+          Os: "linux",
+          Architecture: "amd64",
+        },
+        {
+          Id: PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
+          Os: "linux",
+          Architecture: "amd64",
+        },
+      ]),
+    ).toThrow(/exactly one/u);
+  });
+
+  it("keeps derived-image identity exact and singular", () => {
     const expectedId = `sha256:${"b".repeat(64)}`;
     expect(
       assertImageInspectionV1(
@@ -140,7 +197,7 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
         stdout: Buffer.from(
           JSON.stringify([
             {
-              Id: expectedBaseId,
+              Id: PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
               Os: "linux",
               Architecture: "amd64",
               RepoDigests: [],
@@ -155,8 +212,12 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
       pullArgsV1(),
       baseInspectArgsV1(),
     ]);
-    expect(successCalls[1]).not.toContain(expectedBaseId);
-    expect(successCalls[2]).toEqual(["image", "inspect", expectedBaseId]);
+    expect(successCalls[1]).not.toContain(PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST);
+    expect(successCalls[2]).toEqual([
+      "image",
+      "inspect",
+      PLAYWRIGHT_BASE_IMAGE_REFERENCE,
+    ]);
 
     await expect(
       verifyBaseImageV1(async () => {
@@ -221,7 +282,7 @@ describe("Docker direct argv and Dockerfile boundaries", () => {
           stdout: Buffer.from(
             JSON.stringify([
               {
-                Id: expectedBaseId,
+                Id: PLAYWRIGHT_LINUX_AMD64_CONFIG_DIGEST,
                 Os: "linux",
                 Architecture: "amd64",
               },

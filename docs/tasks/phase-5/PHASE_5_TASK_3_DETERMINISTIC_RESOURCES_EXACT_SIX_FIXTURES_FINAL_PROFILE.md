@@ -205,7 +205,7 @@ The approved user-host Task-2 profile probe returned:
   "chromiumExecutableSha256": "8c599d43aec53f2460a31ae2f4af6bd863f8258b34ff519564bc5d4726bfaa1e",
   "chromiumVersion": "153.0.8010.12",
   "deviceScaleFactor": 1,
-  "environmentBootstrapSha256": "62103af4a9e2bc21ae38fd1d1b447ad5a69a7cbb3466da899bbb919fbbf7b3c4",
+  "environmentBootstrapSha256": "54f1f380b104dfe438c4ec6c506edf301dd2504f5d68634709c84e31fe7ed5bf",
   "linuxContainerImage": {
     "digest": "sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27",
     "repository": "mcr.microsoft.com/playwright",

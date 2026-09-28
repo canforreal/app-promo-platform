@@ -8,7 +8,6 @@ import {
   CONTAINER_STATE_POLL_INTERVAL_MS,
   CONTAINER_STATE_POLL_TIMEOUT_MS,
   CONTAINER_STOP_TIMEOUT_SECONDS,
-  EXPECTED_LINUX_AMD64_IMAGE_ID,
   HOST_RUN_ROOT_CLEANUP_TIMEOUT_MS,
   PHASE5_IMAGE_LABEL_PREFIX,
 } from "./constants.mjs";
@@ -24,6 +23,7 @@ import {
   parseEnvironmentAttestationLineV1,
 } from "./contracts.mjs";
 import {
+  assertBaseImageInspectionV1,
   assertImageInspectionV1,
   baseInspectArgsV1,
   buildArgsV1,
@@ -166,9 +166,8 @@ export async function verifyBaseImageV1(run) {
   }
   try {
     await run("docker", pullArgsV1());
-    assertImageInspectionV1(
+    assertBaseImageInspectionV1(
       parseInspect((await run("docker", baseInspectArgsV1())).stdout),
-      EXPECTED_LINUX_AMD64_IMAGE_ID,
     );
   } catch {
     throw new ImageValidationFailureV1(
