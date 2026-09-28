@@ -2,7 +2,7 @@
 
 ## Status
 
-COMPLETE — INDEPENDENT REVIEW PASSED; TASKS 2–5 COMPLETE AND LIVE-CERTIFIED; TASK 6 NOT STARTED
+COMPLETE — PRE-IMPLEMENTATION REVIEW PASSED; PHASE 5 SUBSEQUENTLY COMPLETE AND CLOSED
 
 The independent source-of-truth review certified the self-contained normative V1 contract with
 final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Task 2 subsequently passed prepare
@@ -10,8 +10,10 @@ and profile-probe in the user-host Windows PowerShell + Docker Desktop environme
 AND LIVE-CERTIFIED. Tasks 3 and 4 subsequently completed their user-host live certification. Task 5
 subsequently passed its final fail-fast user-host certification and hosted GitHub Actions run
 `36426191848` on final implementation commit `eba3f5852aa34b4fe60f0db0649994ad9e061259`.
-Task 5 is COMPLETE AND LIVE-CERTIFIED, Z2 is SATISFIED, Task 6 is NOT STARTED, and Phase 5 remains
-implementation in progress.
+Task 5 is COMPLETE AND LIVE-CERTIFIED and Z2 is SATISFIED. The later post-implementation Task 6
+independent A–AF audit passed at `Blocker 0 / High 0 / Medium 0 / Low 0`; Task 6 is COMPLETE and
+Phase 5 is COMPLETE AND CLOSED. This closure result is distinct from the pre-implementation review
+recorded by this document.
 
 ## 1. Purpose
 
@@ -271,8 +273,10 @@ Implementation Gate: CLOSED
 ```
 
 The passing review authorized only the documented Task 2 execution; it did not automatically
-implement Task 2, begin Template Studio, or begin Production Render Infrastructure. Task 2 later
-completed its user-host live certification. Task 3 remains NOT STARTED.
+implement Task 2, begin Template Studio, or begin Production Render Infrastructure. Tasks 2–5 later
+completed their required implementation and certification. The separate post-implementation Task 6
+audit passed at `0/0/0/0`, closing Phase 5 without starting Template Studio or Production Render
+Infrastructure.
 
 ## 7. Evidence required
 

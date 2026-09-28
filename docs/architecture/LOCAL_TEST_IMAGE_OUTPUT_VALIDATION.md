@@ -3,15 +3,15 @@
 ## Status
 
 AVAILABLE — self-contained canonical Phase 5 normative V1 contract. The independent review recorded
-exact final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Phase 5 implementation is in
-progress: Task 2 is COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker
+exact final unresolved counts `Blocker 0 / High 0 / Medium 0 / Low 0`. Phase 5 is COMPLETE AND
+CLOSED: Task 2 is COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker
 Desktop authority; Task 3 is COMPLETE AND LIVE-CERTIFIED from the same authority; and Task 4 is
 COMPLETE AND LIVE-CERTIFIED from the same authority. Task 4's four mandatory-preflight
 documentation blockers and seven pre-live audit blockers remain resolved in this ACTIVE V1. The
 live sequence passed prepare, profile-probe, update, both matching inspect runs, the controlled
 shadow-projection mismatch proof, and final validate. It produced the exact eight-PNG canonical
 profile plus manifest, preserved all frozen identities, and left zero owned containers,
-run-unique images, or host run roots. Task 5 is COMPLETE AND LIVE-CERTIFIED; Task 6 is NOT STARTED.
+run-unique images, or host run roots. Task 5 is COMPLETE AND LIVE-CERTIFIED; Task 6 is COMPLETE.
 The final fail-fast user-host Docker/Chromium certification passed, and hosted GitHub Actions run
 `36426191848` (run number 8) passed all authoritative steps on final implementation commit
 `eba3f5852aa34b4fe60f0db0649994ad9e061259`. Z2 is SATISFIED. The earlier interactive pre-push
@@ -2369,5 +2369,5 @@ Phase 5 closes only after the authoritative profile, Linux CI, all lower-layer r
 filesystem security, cleanup/redaction, dependency/import/public-export boundaries, and a final
 audit pass. The independent documentation gate passed at `0/0/0/0`; Task 2 is COMPLETE AND
 LIVE-CERTIFIED, Task 3 is COMPLETE AND LIVE-CERTIFIED, Task 4 is COMPLETE AND LIVE-CERTIFIED, Task
-5 is COMPLETE AND LIVE-CERTIFIED, Task 6 is NOT STARTED, and Phase 5 remains implementation in
-progress.
+5 is COMPLETE AND LIVE-CERTIFIED, and Task 6 is COMPLETE. The final independent A–AF audit passed
+at `0/0/0/0`; Phase 5 is COMPLETE AND CLOSED. No next phase started automatically.

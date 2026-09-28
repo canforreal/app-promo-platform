@@ -75,8 +75,9 @@ The document may not exist yet, but implementation of the stated phase must not 
 | `/docs/plans/PHASE_4_PREVIEW_DOCUMENTATION_REVIEW.md` | AVAILABLE   | Phase 4 implementation gate evidence                  |
 | `/docs/plans/PHASE_4_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 4 closure                                       |
 | `/docs/architecture/LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 documentation review and implementation       |
-| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 implementation; Tasks 2–5 complete and live-certified; Task 6 not started |
-| `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 gate evidence; independent review passed 0/0/0/0 |
+| `/docs/plans/PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md` | AVAILABLE | Phase 5 COMPLETE AND CLOSED; Tasks 2–5 complete/live-certified; Task 6 complete |
+| `/docs/plans/PHASE_5_DOCUMENTATION_REVIEW.md` | AVAILABLE          | Phase 5 pre-implementation gate evidence; independent review passed 0/0/0/0 |
+| `/docs/plans/PHASE_5_COMPLETION_AUDIT.md` | AVAILABLE             | Phase 5 closure                                         |
 | `/docs/architecture/TEMPLATE_STUDIO.md`    | REQUIRED BEFORE PHASE | Template Studio implementation                         |
 | `/docs/architecture/TEMPLATE_FACTORY.md`   | REQUIRED BEFORE PHASE | Template Factory implementation                        |
 | `/docs/architecture/RENDER_PIPELINE.md`    | REQUIRED BEFORE PHASE | Production render pipeline                             |
@@ -156,6 +157,7 @@ Local/Test Image Output Validation phase
 → LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md
 → PHASE_5_LOCAL_TEST_IMAGE_OUTPUT_VALIDATION.md
 → PHASE_5_DOCUMENTATION_REVIEW.md
+→ PHASE_5_COMPLETION_AUDIT.md
 
 Template Studio phase
 → TEMPLATE_STUDIO.md
@@ -657,7 +659,7 @@ Defines dependency-ordered Phase 5 Tasks 0–6 against the consolidated normativ
 including Task 2 immutable image/private bridge foundation, Task 3 deterministic resources/oracles/
 profile, Task 4 sole safe writer and initial goldens, and Task 5 CI/security hardening.
 
-The independent review passed at `0/0/0/0`. Phase 5 implementation is in progress; Task 2 is
+The independent review passed at `0/0/0/0`. Task 2 is
 `COMPLETE AND LIVE-CERTIFIED`; Task 3 is `COMPLETE AND LIVE-CERTIFIED`; and Task 4 is `COMPLETE AND
 LIVE-CERTIFIED`. Task 4's four mandatory-preflight documentation blockers and seven pre-live
 implementation/audit blockers remain resolved. Its user-host Docker/Chromium sequence passed the
@@ -668,8 +670,9 @@ The final fail-fast user-host sequence
 passed prepare, raw-byte-identical probes, validate 8/8, external-request rejection, frozen-identity
 immutability, and corrected cleanup verification. Hosted CI run `36426191848` (run number 8) passed
 all 25 authoritative steps on final implementation commit
-`eba3f5852aa34b4fe60f0db0649994ad9e061259`. Task 5 is now `COMPLETE AND LIVE-CERTIFIED`, Z2 is
-satisfied, Task 6 is `NOT STARTED`, and Phase 5 implementation remains in progress.
+`eba3f5852aa34b4fe60f0db0649994ad9e061259`. Task 5 is `COMPLETE AND LIVE-CERTIFIED` and Z2 is
+satisfied. The final Task 6 independent A–AF audit passed at `0/0/0/0`; Task 6 is `COMPLETE` and
+Phase 5 is `COMPLETE AND CLOSED`.
 
 ---
 
@@ -681,8 +684,20 @@ Blocker/High/Medium/Low counts of `0/0/0/0`, which opened Task 2 implementation;
 completed its user-host live certification. Task 3 subsequently completed its user-host live
 certification; Task 4 subsequently completed its user-host live certification. Task 5 subsequently
 completed its final fail-fast user-host certification and passed hosted CI run `36426191848` on the
-final implementation commit. Task 5 is `COMPLETE AND LIVE-CERTIFIED`, Z2 is satisfied, Task 6 is
-`NOT STARTED`, and Phase 5 implementation remains in progress.
+final implementation commit. Task 5 is `COMPLETE AND LIVE-CERTIFIED` and Z2 is satisfied. The later
+post-implementation Task 6 audit passed at `0/0/0/0`; Task 6 is `COMPLETE` and Phase 5 is
+`COMPLETE AND CLOSED`.
+
+---
+
+## `/docs/plans/PHASE_5_COMPLETION_AUDIT.md`
+
+Records the independent A–AF final audit, frozen environment/profile/resource/fixture/golden
+identities, hosted and user-host evidence, final quality/security gates, public boundary, and the
+`0/0/0/0` decision that closed Phase 5 without starting Template Studio or production export work.
+
+Read after the Phase 5 plan, canonical Local/Test Image Output Validation architecture, and
+documentation review when verifying the closed Phase 5 baseline or planning the next phase.
 
 ---
 

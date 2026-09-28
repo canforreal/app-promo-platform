@@ -2,15 +2,16 @@
 
 ## Status
 
-IMPLEMENTATION IN PROGRESS — TASK 2 COMPLETE AND LIVE-CERTIFIED; TASK 3 COMPLETE AND
-LIVE-CERTIFIED; TASK 4 COMPLETE AND LIVE-CERTIFIED; TASK 5 COMPLETE AND LIVE-CERTIFIED
+COMPLETE AND CLOSED — TASKS 2–5 COMPLETE AND LIVE-CERTIFIED; TASK 6 COMPLETE
 
 Phase 4 Browser Live Preview is COMPLETE AND CLOSED. The independent Phase 5 documentation review
 passed at `Blocker 0 / High 0 / Medium 0 / Low 0` and opened the implementation gate. Task 2 is
 COMPLETE AND LIVE-CERTIFIED from the user-host Windows PowerShell + Docker Desktop authority. Task 3
 is COMPLETE AND LIVE-CERTIFIED from the same authority. Task 4 is COMPLETE AND LIVE-CERTIFIED from
 the same authority; its four mandatory-preflight documentation blockers and seven pre-live audit
-blockers remain resolved. Task 5 is COMPLETE AND LIVE-CERTIFIED; Task 6 is NOT STARTED. Task 5 final
+blockers remain resolved. Task 5 is COMPLETE AND LIVE-CERTIFIED; Task 6 is COMPLETE. The final
+independent Task 6 audit passed at `Blocker 0 / High 0 / Medium 0 / Low 0`, so Phase 5 is COMPLETE
+AND CLOSED. Task 5 final
 user-host Docker/Chromium certification — PASSED. Task 5 hosted GitHub Actions certification —
 PASSED in run `36426191848` (run number 8) on final implementation commit
 `eba3f5852aa34b4fe60f0db0649994ad9e061259`; Z2 is SATISFIED.
@@ -400,7 +401,8 @@ Independently audit source, tests, fixtures/resources/goldens/manifests, declara
 security, filesystem behavior, public boundaries, and docs. Close only at zero findings. Do not
 begin Template Studio automatically.
 
-Tasks 2, 3, 4, and 5 are COMPLETE AND LIVE-CERTIFIED. Task 6 is NOT STARTED.
+Tasks 2, 3, 4, and 5 are COMPLETE AND LIVE-CERTIFIED. Task 6 is COMPLETE. The final independent
+audit found `Blocker 0 / High 0 / Medium 0 / Low 0`; Phase 5 is COMPLETE AND CLOSED.
 
 ## 7. Planned commands
 
@@ -467,13 +469,14 @@ TASK 2 — COMPLETE AND LIVE-CERTIFIED
 TASK 3 — COMPLETE AND LIVE-CERTIFIED
 TASK 4 — COMPLETE AND LIVE-CERTIFIED
 TASK 5 — COMPLETE AND LIVE-CERTIFIED
-TASK 6 — NOT STARTED
+TASK 6 — COMPLETE
+PHASE 5 — COMPLETE AND CLOSED
 
 TASK 5 USER-HOST DOCKER/CHROMIUM LIVE CERTIFICATION — PASSED
 TASK 5 HOSTED CI CERTIFICATION — PASSED (RUN 36426191848)
 Z2 — SATISFIED
 ```
 
-Next: run the independent Phase 5 Task 6 final audit gate. Phase 5 may close only after the audit
-reaches Blocker 0 / High 0 / Medium 0 / Low 0 and the result is reviewed. Do not begin Template
-Studio automatically.
+Next: prepare/review the required Template Studio architecture and implementation plan before any
+Template Studio implementation. Do not begin Template Studio automatically as part of Phase 5
+closure.

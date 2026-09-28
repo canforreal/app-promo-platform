@@ -4,13 +4,13 @@
 
 Phase 5 — Local/Test Image Output Validation
 
-Status: IMPLEMENTATION IN PROGRESS
+Status: COMPLETE AND CLOSED
 
 Phase 4 — Browser Live Preview remains COMPLETE AND CLOSED.
 
 ## Phase 5 Planning
 
-Phase 5 — Local/Test Image Output Validation: IMPLEMENTATION IN PROGRESS.
+Phase 5 — Local/Test Image Output Validation: COMPLETE AND CLOSED.
 
 Task 0 — Scope Recovery, Canonical Contract & Documentation Freeze: Complete. Task 1 — Independent
 Documentation Review & Implementation Gate: Complete at final unresolved counts
@@ -18,7 +18,10 @@ Documentation Review & Implementation Gate: Complete at final unresolved counts
 Foundation: COMPLETE AND LIVE-CERTIFIED. Task 3 — Deterministic Resources, Exact-Six Fixtures &
 Final Profile: COMPLETE AND LIVE-CERTIFIED. Task 4 — Golden Oracle, Validation Commands & Safe
 Host Write-Back: COMPLETE AND LIVE-CERTIFIED. Task 5 — CI, Security, Determinism & Lifecycle
-Hardening: COMPLETE AND LIVE-CERTIFIED. Task 6: NOT STARTED.
+Hardening: COMPLETE AND LIVE-CERTIFIED. Task 6 — Final Audit & Phase Closure: COMPLETE. The final
+independent A–AF audit passed at `Blocker 0 / High 0 / Medium 0 / Low 0`; Phase 5 is COMPLETE AND
+CLOSED. Canonical closure evidence is recorded in `/docs/plans/PHASE_5_COMPLETION_AUDIT.md`.
+Template Studio has not started.
 
 Task 5 final user-host Docker/Chromium certification — PASSED. Task 5 hosted GitHub Actions
 certification — PASSED in run `36426191848` (run number 8) on final implementation commit
@@ -65,7 +68,8 @@ remain unchanged. The user-host Task 5 certification subsequently passed real Do
 prepare, two raw-byte-identical profile probes, committed-golden validate, and the private live
 external-request hardening proof. The exact eight PNGs plus manifest remained byte-identical, and
 cleanup left zero owned containers, run-unique images, or host run-root residue. Hosted CI
-certification later passed under Z2 in run `36426191848`; Task 6 is NOT STARTED.
+certification later passed under Z2 in run `36426191848`. Task 6 subsequently completed its clean
+independent audit and documentation-only Phase 5 closure.
 
 The recorded user-host authority used Docker Engine `29.8.0`, Docker Desktop `4.92.0`, and Buildx
 `v0.37.1`; these are execution evidence, not raster identity. `prepare` and `validate` exited `0`,
@@ -726,11 +730,11 @@ complete without changing either canonical architecture document.
 
 ## Known Issues
 
-No remaining Task 5 certification blocker is known. Task 6 has not started.
+None within the closed Phase 5 scope.
 
 ## Next Recommended Task
 
-> Run the independent Phase 5 Task 6 final audit gate.
+> Prepare/review the required Template Studio architecture and implementation plan before beginning
+> Template Studio implementation.
 
-Do not close Phase 5 or start Template Studio unless the audit reaches Blocker 0 / High 0 / Medium
-0 / Low 0 and the result is reviewed. Task 6 remains NOT STARTED.
+Do not start Template Studio automatically from the Phase 5 closure.
