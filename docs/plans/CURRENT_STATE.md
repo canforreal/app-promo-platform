@@ -662,7 +662,8 @@ complete without changing either canonical architecture document.
 - Visual regression: 10 fixtures, 10 command-trace goldens, 21 assertions passed.
 - Format and lint: passed.
 - Typecheck and build: 18/18 workspaces passed.
-- Secret scan: 627 repository files and available browser artifacts passed.
+- Secret scan: passed on the current repository and available browser artifacts; the scanned-file
+  count is execution evidence, not a frozen Phase 5 identity.
 - Dependency audit: no known vulnerabilities found.
 - Browser Live Preview and Scene Renderer package/public-export/import boundaries: passed.
 - Template Engine and Template Schema regressions: passed.
